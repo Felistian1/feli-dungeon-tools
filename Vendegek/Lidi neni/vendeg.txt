@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Lidi néni
+Foglalkozás: nyugdíjas lich
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Kedveském, egy citromos teát. 900 éve abbahagytam a világuralmat, azóta kötögetek. Tudod, mennyivel jobb a vérnyomásomnak? Nincs is.”
+Kér: Citromos tea
+Csavar: mindegy
+Ha jó: „Pont, mint a régi tornyomban, csak itt nem sikoltozik senki. Kapsz egy sálat.”
+Ha nem jó: „Nem baj, drágám. Én is elrontottam pár apokalipszist.”
+
+--- 2. látogatás
+Mondja: „Jönnek az unokák! Mind a negyven csontváz. Fahéjas mézes tejet kérek, és valamit, amitől zörögve kacagnak.”
+Kér: Fahéjas mézes tej
+Csavar: Kuncogómoha
+Ha jó: „Úgy nevettek, hogy két karunk felcserélődött. Azóta jobban kötök!”
+Ha nem jó: „Majd mesélek nekik a régi szép pestisről.”
+
+--- 3. látogatás
+Mondja: „Itt jár egy ifjú hős, le akar győzni. Olyan lelkes, nincs szívem. Egy gyömbéres-mézes teát, és tűnjek el egy fél órára!”
+Kér: Gyömbértea
+Csavar: Árnycsepp
+Ha jó: „Körbejárta a tornyot, megivott egy kakaót, és nyertnek nyilvánította. Ugye, milyen aranyos?”
+Ha nem jó: „Akkor adok neki sütit. Az is működni szokott.”

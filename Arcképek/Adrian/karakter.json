@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Adrian/Adrian.png",
+  "name": "Adrian",
+  "epithet": "Sergant Damzerkopf Aladrian (Adrian / Ádi / Ádám)",
+  "race": "Human",
+  "role": "Fighter / Artificer",
+  "age": "18 év",
+  "home": "Való világ, a náci Németország ideje",
+  "desc": "Természet: Visszafogott, halk szavú, próbál komoly lenni, de gyakran nem sikerül; gyerekekkel rendkívül kedves.\n\nEredet: A való világ egyik történetéből, a náci Németország idejéből. Megtagadta a parancsot, és emiatt kivégezték – fejbelőtték.",
+  "ability": "A halott katonák serege\n• Megidézi a halott német katonák seregét.\n• Képes irányítani és parancsokat adni nekik.\n• A sereg harcban követi a parancsait.",
+  "note": "Sebhely a homlokán (a sapka alatt).",
+  "tags": [],
+  "accent": "ash",
+  "createdAt": 1795987528201,
+  "updatedAt": 1795989531882,
+  "image": "Adrian.png"
+}

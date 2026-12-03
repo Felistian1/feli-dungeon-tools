@@ -1,0 +1,459 @@
+<!doctype html>
+<!-- 🍲 Feli üstje: nyugodt italkeverős játék, időnyomás nélkül. Tartalom: ust-adatok.js · mentés: feli.ustje -->
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Feli üstje – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#140d0b;--line:rgba(214,170,100,.26);--brass:#c6a15b;--hi:#f1d896;--bone:#f2e6cf;--mute:#b5a488;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;color:var(--bone);font:15px/1.45 var(--sans);background:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:9px;border:1px solid rgba(214,170,100,.42);background:rgba(214,170,100,.09)}
+.btn:hover:not(:disabled){background:rgba(214,170,100,.2);border-color:var(--brass)}
+.btn:disabled{opacity:.42;cursor:default}
+.btn.p{color:#21170b;font-weight:700;border-color:#f0d491;background:linear-gradient(180deg,#f1d896,#c29a50)}
+.btn.p:hover:not(:disabled){background:linear-gradient(180deg,#f8e6b4,#d0a95d)}
+header{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 14px;background:#1a110e;border-bottom:1px solid var(--line)}
+header h1{margin:0 8px;font:400 25px/1.1 var(--serif);color:var(--hi)}
+header .gap{flex:1}
+.pill{padding:5px 12px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line);white-space:nowrap}
+
+/* ivó */
+#room{position:relative;flex:1 1 45%;min-height:210px;background:#241410}
+#room .bg{position:absolute;inset:0;overflow:hidden}
+#room .bg svg{width:100%;height:100%;display:block}
+#room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,176,90,.1),transparent 40%,rgba(10,5,4,.35));pointer-events:none;transition:background .8s;z-index:1}
+#room.meleg::after{background:radial-gradient(1000px 420px at 50% 20%,rgba(255,178,84,.28),transparent 75%)}
+.gl{animation:gl 3.1s ease-in-out infinite alternate}.fl{animation:fl .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}.tw{animation:tw 3.4s ease-in-out infinite}.cl{animation:cl 70s linear infinite}.sw{animation:sw 3.6s ease-in-out infinite alternate}.lel{animation:lel 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.sp{animation:sp 4s linear infinite}
+@keyframes gl{from{opacity:.72}to{opacity:1}}@keyframes fl{from{transform:scale(1,.92)}to{transform:scale(.93,1.07)}}@keyframes tw{50%{opacity:.2}}@keyframes cl{to{transform:translateX(420px)}}@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes lel{50%{transform:scaleY(1.04)}}@keyframes sp{50%{transform:scaleX(-1)}}
+.deco{position:absolute;border:0;background:none;padding:0;z-index:4;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.deco svg{display:block;width:100%;height:100%;overflow:visible}
+#d-fuzer{left:0;right:0;top:0;height:88px;z-index:3;pointer-events:none;overflow:hidden}
+#d-cica{right:21%;bottom:34px;width:118px;height:64px}#d-noveny{left:2%;bottom:36px;width:96px;height:112px}
+#d-kep{left:67.3%;top:25%;width:104px;height:90px;z-index:2}#d-kandallo{right:1%;bottom:40px;width:156px;height:164px;z-index:2}#d-lanc{left:13%;bottom:38px;width:68px;height:62px}
+.mote{position:absolute;z-index:2;width:4px;height:4px;border-radius:50%;background:#ffdf9e;opacity:0;animation:mote linear infinite;pointer-events:none}
+@keyframes mote{20%,70%{opacity:.6}to{transform:translate(50px,-150px);opacity:0}}
+.pult{position:absolute;left:0;right:0;bottom:0;height:54px;z-index:3;background:repeating-linear-gradient(91deg,rgba(40,18,8,.2) 0 2px,transparent 2px 37px,rgba(255,210,150,.05) 37px 39px,transparent 39px 83px),linear-gradient(180deg,#d09055 0 3px,#a5683a 4px,#7d4c29 58%,#4b2b17 60%,#5f3a20);box-shadow:0 -10px 26px rgba(0,0,0,.45)}
+#guest{position:absolute;left:26%;bottom:30px;height:min(88%,360px);aspect-ratio:1;transform:translateX(-50%);z-index:2;transition:transform .7s cubic-bezier(.2,.9,.3,1),opacity .6s;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+#guest.out{transform:translateX(-190%);opacity:0}
+#guest svg{width:100%;height:100%;overflow:visible}
+#guest img{position:absolute;left:-7.7%;top:-15.4%;width:115.4%;height:115.4%;object-fit:contain;object-position:50% 100%;user-select:none}
+#guest .bust{transform-origin:50% 100%;animation:lel 3.6s ease-in-out infinite}
+.eye{animation:pis 4.6s infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes pis{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+#guest.lebeg{animation:leb 3s ease-in-out infinite}@keyframes leb{0%,100%{margin-bottom:22px}50%{margin-bottom:50px}}
+#guest.vidam .bust{animation:ned .22s ease-in-out infinite alternate}@keyframes ned{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-5px)}}
+#guest.arny :is(svg,img){opacity:.2;transition:opacity 1.2s}#guest.fenylik :is(svg,img){filter:drop-shadow(0 0 22px #ffe38a) brightness(1.2)}#guest.alom :is(svg,img){filter:saturate(.75) brightness(.88)}#guest.emlek :is(svg,img){filter:sepia(.6) drop-shadow(0 0 18px #c79bff)}
+#mug{position:absolute;left:35%;bottom:14px;width:74px;height:80px;z-index:5;animation:mugin .45s cubic-bezier(.2,1.5,.5,1)}@keyframes mugin{from{transform:translate(130px,60px) scale(.6);opacity:0}}
+.stm path{animation:stm 2.2s ease-in-out infinite}@keyframes stm{50%{transform:translateY(-7px);opacity:.35}}
+.fly{position:absolute;z-index:5;font-size:26px;pointer-events:none}
+#bubble{position:absolute;left:39%;width:min(430px,36%);top:11%;z-index:6;padding:14px 18px;border-radius:18px;background:linear-gradient(180deg,#fdf4dd,#efdfba);color:#33220f;font:400 17px/1.45 var(--serif);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 2px rgba(160,110,50,.35)}
+#bubble::before{content:"";position:absolute;left:-15px;top:46px;border:9px solid transparent;border-right:16px solid #f8ecce;border-left:0}
+#bubble b{display:block;font:700 13px/1.3 var(--sans);color:#8a5317;margin-bottom:3px}
+#bubble .st{font-size:21px;letter-spacing:3px}
+#bubble p{margin:0 0 7px;white-space:pre-line;overflow-wrap:anywhere}#bubble .szov{max-height:23vh;overflow:auto}
+#bubble .btn{margin-top:4px;color:#2d1d0b;border-color:#a8772f;background:#eccf8d;font:700 14px var(--sans)}
+
+/* munkapult: balra alapok és ízek, középen az üst, jobbra csavarok és vezérlés */
+#work{flex:1 1 55%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,43%) minmax(0,1fr);gap:6px;padding:8px 14px 10px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 2px,transparent 2px 150px),radial-gradient(760px 420px at 50% 60%,rgba(255,140,50,.15),transparent 75%),linear-gradient(180deg,#5f3a20,#3a2214 35%,#22130c)}
+.shelf{min-height:0;min-width:0;overflow:auto}
+.shelf h2{margin:0 0 2px;font:600 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#d3b98d}
+.shelf h2 small{letter-spacing:0;text-transform:none;font-weight:400}
+.its{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:3px 1px;margin-bottom:8px;padding:3px 3px 0;border-radius:8px 8px 0 0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.06));border-bottom:7px solid #8a5a35;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.it{display:grid;justify-items:center;align-content:start;min-width:0;width:100%;overflow-wrap:anywhere;hyphens:auto;padding:0 0 2px;border:0;border-radius:9px;background:none;font-size:11px;line-height:1.15;text-align:center;color:#f4e6c8;text-shadow:0 1px 3px #000;cursor:grab;touch-action:none;user-select:none;transition:transform .15s}
+.it svg{height:clamp(42px,7.6vh,82px);display:block;pointer-events:none}
+#shelfL .it svg{height:clamp(46px,9.6vh,104px);max-width:100%}
+.it:hover{transform:translateY(-4px) rotate(-2deg)}
+.it.on svg{opacity:.42}.it.on::after{content:"✓ benne";font-size:10.5px;color:#f1d896}.it.on span{display:none}
+.it.held{opacity:.22}
+.it.nono{animation:nono .4s}@keyframes nono{25%{transform:translateX(-6px) rotate(-5deg)}75%{transform:translateX(6px) rotate(5deg)}}
+#ghost{position:fixed;z-index:30;left:0;top:0;width:96px;height:104px;margin:-52px 0 0 -48px;pointer-events:none;filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+#ghost svg{width:100%;height:100%;transition:transform .2s}
+#ghost.over svg{transform:rotate(-38deg) scale(1.08)}
+#pot{position:relative;min-width:0;min-height:0;z-index:7;pointer-events:none}
+#cv{position:absolute;left:50%;bottom:-6px;height:calc(100% + 50px);max-width:112%;aspect-ratio:900/780;object-fit:contain;transform:translateX(-50%);touch-action:none;cursor:grab;pointer-events:auto;filter:drop-shadow(0 16px 20px rgba(0,0,0,.55));transition:filter .2s}
+#cv:active{cursor:grabbing}
+#cv.cel{filter:drop-shadow(0 0 26px rgba(255,214,130,.85))}
+#side{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;padding-left:6px}
+#side .shelf{flex:0 1 auto}
+#mix{flex:1 1 60px;min-height:58px;overflow:auto;padding:8px 11px;border-radius:10px;background:linear-gradient(180deg,#f7ebcd,#e7d3a4);color:#3a2712;font-size:13px;box-shadow:inset 0 0 0 2px rgba(150,100,45,.35)}
+#mix b{display:block;font:400 18px/1.2 var(--serif);color:#6b3a12;margin-bottom:3px}
+#mix .chip{display:inline-flex;align-items:center;gap:4px;margin:0 4px 4px 0;padding:2px 4px 2px 8px;border-radius:99px;background:#fff7e2;border:1px solid #c39a58}
+#mix .chip button{width:20px;height:20px;padding:0;border:0;border-radius:50%;background:#d9b878;color:#3a2712;font-weight:700;line-height:1}
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}.temps .btn{padding:0;font-size:13px;gap:3px}.temps .on{border-color:var(--hi);background:rgba(241,216,150,.3);color:var(--hi)}
+.bar{height:10px;border-radius:9px;background:rgba(0,0,0,.5);overflow:hidden;flex:none}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c29a50,#f8e6b4);transition:width .15s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}.two .btn{padding:0 6px}
+#serveB{min-height:42px;flex:none}
+
+dialog{width:min(860px,94vw);max-height:90vh;overflow:auto;padding:20px 22px;border-radius:16px;border:1px solid var(--brass);background:linear-gradient(172deg,#2b1c14,#150e0a);color:var(--bone)}
+dialog::backdrop{background:rgba(8,5,4,.72)}
+dialog h2{margin:0 0 4px;font:400 28px/1.2 var(--serif);color:var(--hi)}
+dialog h3{margin:15px 0 7px;font:400 19px/1.2 var(--serif);color:var(--hi)}
+dialog .sub{margin:0 0 12px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px}
+.card{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.24)}
+.card i{font-style:normal;font-size:27px}.card span{flex:1;font-size:13px;line-height:1.35}.card span b{display:block;font-size:14.5px;color:var(--hi)}.card .btn{min-height:32px;padding:0 9px;font-size:13px;white-space:nowrap}
+.card.no{opacity:.5}
+.toast{position:fixed;left:19%;bottom:14px;transform:translateX(-50%);z-index:20;padding:10px 17px;border-radius:11px;background:#2b1c14;border:1px solid var(--brass);opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
+@media (max-height:720px){#work{flex-basis:60%}#room{flex-basis:40%;min-height:180px}.it{font-size:10px}#bubble{font-size:15px;padding:9px 13px;top:4%}#side .btn{min-height:31px}#d-kandallo{width:118px;height:124px}}
+@media (max-width:1150px){.it{font-size:9.5px}#bubble{width:44%}#d-kep{display:none}}
+@media (max-width:820px){body{overflow:auto;height:auto}#room{flex:none;height:320px}#work{flex:none;grid-template-columns:1fr}#pot{height:330px;order:-1}#cv{max-width:100%}#bubble{left:44%;width:53%;font-size:14px}#guest{left:22%;height:58%}#side{padding:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="back" type="button">← Vissza</button><h1>🍲 Feli üstje</h1>
+  <span class="pill" id="nightP"></span><span class="pill" id="coinP"></span><span class="gap"></span>
+  <button class="btn" id="bookB" type="button">📖 Receptkönyv</button><button class="btn" id="peopleB" type="button">👥 Vendégek</button><button class="btn" id="shopB" type="button">🛒 Bolt</button>
+  <button class="btn" id="helpB" type="button" aria-label="Hogyan játszd?">❔</button><button class="btn" id="sndB" type="button"></button>
+</header>
+<section id="room" aria-label="Ivó">
+  <div class="bg" id="bg"></div><div class="deco" id="d-kep" hidden></div><div class="deco" id="d-kandallo" hidden></div>
+  <div id="guest" class="out"></div><div class="pult"></div><div class="deco" id="d-fuzer" hidden aria-hidden="true"></div>
+  <button class="deco" id="d-cica" type="button" hidden aria-label="Cica megsimogatása"></button><button class="deco" id="d-noveny" type="button" hidden aria-label="Ásító páfrány"></button><button class="deco" id="d-lanc" type="button" hidden aria-label="Zenélő doboz be- vagy kikapcsolása"></button>
+  <div id="mug" hidden></div><div id="bubble" hidden role="status"></div>
+</section>
+<section id="work" aria-label="Munkapult">
+  <div class="shelf" id="shelfL"></div>
+  <div id="pot"><canvas id="cv" width="900" height="780" aria-label="Az üst. Húzd körbe az egeret a keveréshez, vagy használd a Keverés gombot."></canvas></div>
+  <div id="side">
+    <div class="shelf" id="shelfR"></div>
+    <div id="mix"></div>
+    <div class="temps" id="temps" role="group" aria-label="Hőfok"></div>
+    <div class="bar" title="Mennyire van elkeverve"><i id="stirI"></i></div>
+    <div class="two"><button class="btn" id="stirB" type="button">🥄 Keverés</button><button class="btn" id="dumpB" type="button">🚿 Kiöntés</button></div>
+    <div class="two"><button class="btn" id="hintB" type="button">💡 Segíts!</button><button class="btn p" id="serveB" type="button">🍵 Felszolgálás</button></div>
+  </div>
+</section>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="ust-adatok.js"></script>
+<script src="ust-rajz.js"></script>
+<script src="ust-vendeg.js"></script>
+<script>
+'use strict';
+const { BASE, FLAV, FX, TEMP, DRINKS, START, REG, PASS, DECO } = window.UST;
+const $ = id => document.getElementById(id), EMBED = window.parent !== window;
+const any = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + Math.random() * (b - a), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let tT; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tT); tT = setTimeout(() => $('toast').classList.remove('on'), 3600); };
+const all = { ...BASE, ...FLAV, ...FX }, RAJZ = window.USTRAJZ, jars = {};
+
+// ───── mentés ─────
+const KEY = 'feli.ustje', free = o => Object.keys(o).filter(k => !o[k][3] && !k.startsWith('x_'));
+const fresh = () => ({ v: 1, night: 1, coins: 0, own: [...free(BASE), ...free(FLAV), ...free(FX)], deco: [], known: DRINKS.slice(0, START).map(d => d[0]), fx: [], reg: {}, met: [], turn: {}, sig: {}, queue: null, qi: 0, earned: 0, stars: 0, served: 0, mute: false, music: true, seen: false });
+let S = fresh(); try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t && t.v === 1) S = Object.assign(S, t); } catch (e) { /* új játék */ }
+S.own = S.own.filter(k => !k.startsWith('x_'));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Nem sikerült menteni.'); } };
+const has = k => S.own.includes(k) || LENT.includes(k), drink = n => DRINKS.find(d => d[0] === n), can = d => has(d[1]) && d[2].every(has);
+
+// ───── hang ─────
+let AC = null;
+function tone(f, t = 0, d = .3, type = 'sine', v = .06, to) {
+  if (S.mute) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const n = AC.currentTime + t, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d);
+    g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .015); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d + .03); } catch (e) { /* hang nélkül is megy */ }
+}
+const SND = { plop: () => tone(420, 0, .16, 'sine', .11, 110), bub: () => tone(rnd(160, 300), 0, .09, 'sine', .025, 520), good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .4)), mid: () => [523, 587].forEach((f, i) => tone(f, i * .12)), bad: () => [330, 262].forEach((f, i) => tone(f, i * .16, .35, 'triangle')), coin: () => [1319, 1760].forEach((f, i) => tone(f, i * .07, .22, 'triangle', .05)), door: () => [880, 1109].forEach((f, i) => tone(f, i * .13, .7, 'sine', .04)), pour: () => tone(700, 0, .55, 'sine', .04, 260) };
+// zenélő doboz: lassú, véletlen pentaton dallam
+setInterval(() => { if (!S.deco.includes('lanc') || !S.music || S.mute || document.hidden || !AC || Math.random() < .25) return; tone(any([392, 440, 523, 587, 659, 784]), 0, 1.6, 'sine', .022); if (Math.random() < .35) tone(any([196, 220, 262]), .1, 2.2, 'sine', .022); }, 620);
+
+// ───── vendégek sorsolása (a vendégek a Vendegek mappából jönnek: ust-vendeg.js) ─────
+let GUESTS = [], FROG = null, LIVE = true, LENT = [], forced = null;
+const byId = id => GUESTS.find(x => x.id === id), wantKeys = w => [w.base, ...w.flav, w.fx].filter(Boolean), owns = k => S.own.includes(k);
+const done = x => (S.reg[x.id] || 0) >= x.visits.length, shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+// egy vendég sorra kerül: melyik rendelésével jön (v), vagy kitalált rendelés (d), ha nincs szövege
+function slot(x, used) {
+  const s = { g: x.id, n: Math.floor(Math.random() * 1000) };
+  // saját vendég: a rendelései sorban jönnek, az elsővel kezdve (a szöveg átírása után elölről)
+  if (x.own && !x.story && x.visits.length) { const t = S.turn[x.id] || 0, l = x.visits.length; return { ...s, v: t % l, n: Math.floor(t / l) }; }
+  if (x.visits.length) { if (x.story && !done(x)) s.v = S.reg[x.id] || 0; else { s.v = x.story && !x.own ? 0 : Math.floor(Math.random() * x.visits.length); if (x.story && !x.own) s.again = true; } return s; }
+  const ok = DRINKS.filter(d => owns(d[1]) && d[2].every(owns)), left = ok.filter(d => !used.includes(d[0])), news = left.filter(d => !S.known.includes(d[0])), d = news.length && Math.random() < .45 ? any(news) : any(left.length ? left : ok); used.push(d[0]);
+  return { ...s, d: d[0], fx: Math.random() < .25 ? '' : any(Object.keys(FX).filter(owns)), who: any(PASS.who), blind: !S.known.includes(d[0]) };
+}
+const newcomers = () => GUESTS.filter(x => x.own && !S.met.includes(x.id));
+function makeQueue() {
+  const pick = [], put = x => { if (x && pick.length < 5 && !pick.includes(x)) pick.push(x); };
+  if (S.night === 1) put(byId('elenora'));
+  // a kezdeti történetek megvárják, hogy meglegyen hozzájuk a hozzávaló; a saját vendég bármikor jöhet (amit kér, az vele érkezik)
+  const ready = x => x.own || !x.visits.length || S.night > 8 || wantKeys((x.visits[x.story && !done(x) ? S.reg[x.id] || 0 : 0]).w).every(k => owns(k));
+  const pool = shuf(GUESTS.filter(ready));
+  newcomers().forEach(put); pool.filter(x => x.often).forEach(put); pool.filter(x => x.own).slice(0, 2).forEach(put); pool.filter(x => x.story && !done(x) && !x.own).slice(0, 2).forEach(put); pool.forEach(put);
+  const used = [], q = pick.map(x => slot(x, used)); while (q.length < 5 && pool.length) q.push(slot(any(pool), used));
+  while (q.length < 5) q.push({ g: '', n: 0 });   // üres mappa: titokzatos idegen
+  return S.night > 1 ? shuf(q) : q;
+}
+// az aktuális vendég minden adata egyben: w = mit kér (üres / -1 = mindegy)
+function guest() {
+  const q = S.queue && S.queue[S.qi]; if (!q) return null;
+  const x = byId(q.g) || { id: '', name: 'Titokzatos idegen', who: 'a sarokból', look: { skin: '#a7b8d8', hair: '#2f2a22', style: 'hood', cloth: '#2c2a3a', extra: '' }, file: {}, visits: [] }, G = { x, name: x.name, who: x.who || q.who || '', look: x.look, reg: '', ok: PASS.ok, mid: PASS.mid, no: PASS.no };
+  const v = q.v !== undefined && (x.visits[q.v] || x.visits[x.visits.length - 1]);
+  if (v) {
+    const w = q.again ? { ...v.w, fx: '' } : v.w, at = a => a[q.n % a.length];
+    const text = q.again ? `„A szokásosat, ha kérhetem!” (${v.w.drink || 'mint először'}, a csavart rád bízza)` : v.ask.length ? at(v.ask) : `„${label(w)} legyen, kérem!”`;
+    return { ...G, w, text, ok: q.again || !v.ok.length ? PASS.ok : v.ok, no: q.again || !v.no.length ? PASS.no : v.no, mid: q.again || !v.no.length ? PASS.mid : v.no, eff: v.eff || [], reg: x.story && !done(x) && q.v === (S.reg[x.id] || 0) ? x.id : '' };
+  }
+  const d = drink(q.d) || DRINKS[0], qf = q.fx && FX[q.fx] ? q.fx : '', f = any(PASS.fx[qf] ? [PASS.fx[qf][q.n % PASS.fx[qf].length]] : ['']), names = d[2].map(k => FLAV[k][1].toLowerCase()), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' és ' + names[names.length - 1] : names[0];
+  const T = q.blind ? PASS.blind : PASS.ask, text = T[q.n % T.length].replace('{d}', d[0].toLowerCase()).replace('{D}', d[0]).replace('{b}', BASE[d[1]][1].toLowerCase()).replace('{i}', 'van benne ' + list).replace('{t}', TEMP[d[3]][1]).replace('{f}', f);
+  return { ...G, w: { base: d[1], flav: d[2], temp: d[3], fx: qf, drink: d[0] }, text };
+}
+const label = w => { const a = [w.temp >= 0 && TEMP[w.temp][1], ...[...w.flav, w.base].filter(Boolean).map(k => (FLAV[k] || BASE[k])[1].toLowerCase())].filter(Boolean); if (!a.length) return 'Bármi'; const s = a.join(', '); return s[0].toUpperCase() + s.slice(1); };
+
+// ───── vendégek képe; hiányzó arckifejezésnél az alap látszik, kép nélkül a beépített rajz ─────
+let stamp = Date.now(), showN = 0, blinkT = 0;
+const load = u => !u ? Promise.resolve('') : new Promise(r => { const i = new Image(), s = u + '?v=' + stamp; i.onload = () => r(s); i.onerror = () => r(''); i.src = s; });
+const pics = x => x.pics = x.pics || (async () => { const k = ['alap', 'jo', 'rossz', 'alom', 'pislog'], u = await Promise.all(k.map(f => load((x.file || {})[f]))); return u[0] ? Object.fromEntries(k.map((f, i) => [f, u[i]])) : null; })();
+async function showGuest(G, mood) {
+  const my = ++showN, el = $('guest'); clearInterval(blinkT);
+  const p = await pics(mood === 'beka' ? FROG || {} : G.x); if (my !== showN) return;
+  if (!p) { el.innerHTML = face(G.look, mood); return; }
+  const src = p[{ vidam: 'jo', jo: 'jo', rossz: 'rossz', alom: 'alom' }[mood]] || p.alap; el.innerHTML = `<img class="bust" alt="${esc(G.name)}" draggable="false" src="${esc(src)}">`;
+  if (src === p.alap && p.pislog && !calm) blinkT = setInterval(() => { const i = el.querySelector('img'); if (!i) return; i.src = p.pislog; setTimeout(() => { if (my === showN) i.src = src; }, 140); }, 4300);
+}
+async function readGuests() { const r = await window.USTVENDEG.load(); GUESTS = r.guests; FROG = r.frog; LIVE = r.live; stamp = Date.now(); Object.assign(all, FLAV, FX);
+  // akinek átírtad a szövegét, az már az új szöveggel ül itt
+  let changed = false;
+  for (const x of GUESTS) {
+    const t = JSON.stringify([x.name, x.who, x.story, x.visits]); let h = t.length; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0;
+    if (S.sig[x.id] === h) continue; const was = S.sig[x.id] !== undefined; S.sig[x.id] = h; if (!was && !x.own) continue;
+    changed = true; delete S.turn[x.id]; if (x.story && S.reg[x.id] > x.visits.length) S.reg[x.id] = x.visits.length;
+    if (S.queue) S.queue.forEach((q, i) => { if (q.g === x.id && i >= S.qi) S.queue[i] = slot(x, []); });
+  }
+  save();
+  // akit most tettél be, még ma este sorra kerül: a hátralévő (nem éppen ott ülő) helyekre ül
+  if (S.queue) { const f = newcomers().filter(x => !S.queue.slice(S.qi).some(q => q.g === x.id)); for (let i = S.qi + 1; i < S.queue.length && f.length; i++) S.queue[i] = slot(f.shift(), []); save(); }
+  return changed;
+}
+// szerkesztés után elég visszakattintani a játékba: magától újraolvas
+let reading = false;
+addEventListener('focus', async () => { if (reading || !GUESTS.length) return; reading = true; try { if (await readGuests() && phase === 'brew' && !pot.base && !pot.flav.length && !pot.fx && !atNight()) arrive(); } finally { reading = false; } });
+
+// ───── rajzolt vendég (ha nincs PNG-je) ─────
+const face = RAJZ.face;   // ust-rajz.js
+
+// ───── üst ─────
+const pot = { base: '', flav: [], fx: '', temp: 1, stir: 0 }, cv = $('cv'), g = cv.getContext('2d');
+let phase = 'wait', hinted = false;   // wait: érkezik · brew: keverhetsz · done: megitta
+const empty = () => { Object.assign(pot, { base: '', flav: [], fx: '', temp: 1, stir: 0 }); Object.assign(anim, { spin: 0, pour: null, fall: [] }); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function liquid() { if (!pot.base) return [52, 40, 36]; let c = rgb(BASE[pot.base][2]).map(v => v * 1.7), n = 1.7; for (const k of pot.flav) { rgb(FLAV[k][2]).forEach((v, i) => { c[i] += v * .6; }); n += .6; } if (pot.fx) { rgb(FX[pot.fx][2]).forEach((v, i) => { c[i] += v * .75; }); n += .75; } return c.map(v => v / n); }
+const anim = { c: [52, 40, 36], a: 0, spin: 0, bubs: [], parts: [], rings: [], drops: [], fall: [], pour: null, lvl: 0 };
+const W = 900, H = 780, CX = 450, CY = 262, RX = 306, RY = 96;
+// az üst teste egyszer, részletesen kirajzolva
+const body = (() => {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const b = c.getContext('2d'), G = (x0, y0, r0, x1, y1, r1, st) => { const q = b.createRadialGradient(x0, y0, r0, x1, y1, r1); st.forEach(([o, k]) => q.addColorStop(o, k)); return q; };
+  const shape = () => { b.beginPath(); b.moveTo(CX - RX - 18, CY); b.bezierCurveTo(CX - 432, 512, CX - 238, 704, CX, 704); b.bezierCurveTo(CX + 238, 704, CX + 432, 512, CX + RX + 18, CY); b.closePath(); };
+  for (const s of [-1, 1]) {   // cicafülek
+    b.beginPath(); b.moveTo(CX + s * 276, CY - 22); b.quadraticCurveTo(CX + s * 300, CY - 108, CX + s * 284, CY - 168); b.quadraticCurveTo(CX + s * 216, CY - 130, CX + s * 146, CY - 74); b.closePath(); b.fillStyle = G(CX + s * 220, CY - 120, 8, CX + s * 220, CY - 70, 120, [[0, '#5a5056'], [1, '#17130f']]); b.fill(); b.lineWidth = 8; b.lineJoin = 'round'; b.strokeStyle = '#c99f55'; b.stroke();
+    b.beginPath(); b.moveTo(CX + s * 260, CY - 60); b.quadraticCurveTo(CX + s * 274, CY - 104, CX + s * 266, CY - 138); b.quadraticCurveTo(CX + s * 222, CY - 110, CX + s * 188, CY - 80); b.closePath(); b.fillStyle = '#8d5362'; b.fill();
+    b.fillStyle = '#100d0e'; b.beginPath(); b.moveTo(CX + s * 150, 640); b.lineTo(CX + s * 214, 612); b.lineTo(CX + s * 222, 742); b.quadraticCurveTo(CX + s * 198, 756, CX + s * 176, 742); b.closePath(); b.fill();   // lábak
+  }
+  shape(); b.fillStyle = G(300, 390, 30, 440, 450, 400, [[0, '#7d7076'], [.22, '#4e454a'], [.55, '#272125'], [1, '#0b0809']]); b.fill(); b.save(); b.clip();
+  for (let i = 0; i < 620; i++) { b.fillStyle = Math.random() < .5 ? 'rgba(255,240,225,.035)' : 'rgba(0,0,0,.1)'; b.beginPath(); b.ellipse(rnd(60, 840), rnd(CY, 704), rnd(5, 19), rnd(4, 12), rnd(0, 3), 0, 7); b.fill(); }   // kalapált vas
+  b.lineWidth = 24; b.strokeStyle = 'rgba(255,225,190,.13)'; b.beginPath(); b.moveTo(146, 350); b.bezierCurveTo(128, 470, 190, 590, 290, 650); b.stroke();
+  b.lineWidth = 20; b.strokeStyle = '#8a6630'; b.beginPath(); b.ellipse(CX, CY + 84, RX + 46, RY + 12, 0, .05, Math.PI - .05); b.stroke(); b.lineWidth = 5; b.strokeStyle = '#eccb84'; b.beginPath(); b.ellipse(CX, CY + 77, RX + 46, RY + 12, 0, .05, Math.PI - .05); b.stroke();
+  for (let i = 0; i < 9; i++) { const a = .28 + i * .323, x = CX + Math.cos(a) * (RX + 46), y = CY + 84 + Math.sin(a) * (RY + 12); b.fillStyle = G(x - 3, y - 3, 1, x, y, 9, [[0, '#fff0c4'], [1, '#8a6630']]); b.beginPath(); b.arc(x, y, 8, 0, 7); b.fill(); }
+  b.restore();
+  b.lineWidth = 7; b.strokeStyle = '#c99f55'; b.fillStyle = 'rgba(20,14,12,.55)'; b.beginPath(); b.arc(CX, 548, 72, 0, 7); b.fill(); b.stroke(); b.font = '400 104px "Palatino Linotype",Georgia,serif'; b.textAlign = 'center'; b.fillStyle = '#eccb84'; b.fillText('F', CX, 584);
+  return c;
+})();
+function frame() {
+  if (document.hidden) return;
+  const L = liquid(), t = performance.now() / 1000; anim.c = anim.c.map((v, i) => v + (L[i] - v) * .07); anim.lvl += ((pot.base ? 1 : 0) - anim.lvl) * .07; anim.a += anim.spin; anim.spin *= .965;
+  const col = (k = 1, al = 1) => `rgba(${anim.c.map(v => Math.max(0, Math.min(255, v * k)) | 0)},${al})`, ly = CY + 52 * (1 - anim.lvl) + 8;
+  g.clearRect(0, 0, W, H);
+  if (pot.temp === 2) for (const [n, hh, c] of [[15, 120, 'rgba(236,72,20,.85)'], [13, 84, 'rgba(255,150,40,.9)'], [10, 50, 'rgba(255,232,150,.95)']]) for (let i = 0; i < n; i++) { const x = CX + (i - (n - 1) / 2) * (420 / n), h = hh * (.75 + .3 * Math.sin(t * 7 + i * 2.3)), w = 250 / n; g.fillStyle = c; g.beginPath(); g.moveTo(x - w, 762); g.quadraticCurveTo(x - w * .9, 762 - h * .5, x + Math.sin(t * 5 + i) * 9, 762 - h); g.quadraticCurveTo(x + w * .9, 762 - h * .5, x + w, 762); g.fill(); }
+  g.drawImage(body, 0, 0);
+  if (pot.temp !== 1) { const f = g.createRadialGradient(CX, 742, 20, CX, 700, 330), k = .42 + .08 * Math.sin(t * 9), c = pot.temp === 2 ? '255,120,30' : '130,205,255'; f.addColorStop(0, `rgba(${c},${k})`); f.addColorStop(1, `rgba(${c},0)`); g.globalCompositeOperation = 'source-atop'; g.fillStyle = f; g.fillRect(0, 300, W, H); g.globalCompositeOperation = 'source-over'; }
+  if (pot.temp === 0) { g.font = '54px serif'; g.textAlign = 'center'; for (let i = 0; i < 7; i++) g.fillText('🧊', CX - 180 + i * 60, 760 - (i % 2) * 12); }
+  // perem és folyadék
+  const rim = g.createLinearGradient(CX - RX, 0, CX + RX, 0); [[0, '#2b2326'], [.25, '#8d8086'], [.5, '#4a4045'], [.8, '#6d6167'], [1, '#1d1719']].forEach(([o, c]) => rim.addColorStop(o, c));
+  g.fillStyle = rim; g.beginPath(); g.ellipse(CX, CY, RX + 27, RY + 20, 0, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#d9b164'; g.stroke();
+  g.save(); g.beginPath(); g.ellipse(CX, CY, RX, RY, 0, 0, 7); g.clip();
+  const inn = g.createLinearGradient(0, CY - RY, 0, CY + RY); inn.addColorStop(0, '#060404'); inn.addColorStop(1, '#3b3034'); g.fillStyle = inn; g.fillRect(0, 100, W, 320);
+  g.globalAlpha = Math.min(1, anim.lvl * 1.4);
+  const lg = g.createRadialGradient(CX - 90, ly - 40, 12, CX, ly, RX); lg.addColorStop(0, col(1.32)); lg.addColorStop(.6, col(1)); lg.addColorStop(1, col(.58)); g.fillStyle = lg; g.beginPath(); g.ellipse(CX, ly, RX, RY, 0, 0, 7); g.fill();
+  const sw = Math.min(1, .25 + Math.abs(anim.spin) * 9); for (let k = 0; k < 5; k++) { g.strokeStyle = col(k % 2 ? 1.45 : .66, .22 + sw * .34); g.lineWidth = 11 - k; g.beginPath(); for (let i = 0; i <= 54; i++) { const q = i / 54, an = anim.a + k * 1.257 + q * (3.4 + sw * 2.4), r = .08 + q * .87, x = CX + Math.cos(an) * RX * r, y = ly + Math.sin(an) * RY * r + Math.abs(anim.spin) * 110 * (1 - r); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  for (const r of anim.rings) { g.strokeStyle = `rgba(255,255,255,${.55 * r.l})`; g.lineWidth = 5 * r.l; g.beginPath(); g.ellipse(r.x, ly + r.y, r.r, r.r * .32, 0, 0, 7); g.stroke(); r.r += 3.4; r.l -= .024; } anim.rings = anim.rings.filter(r => r.l > 0);
+  if (pot.flav.includes('hab')) for (let i = 0; i < 9; i++) { const an = anim.a * .7 + i * .7, x = CX + Math.cos(an) * 138, y = ly + Math.sin(an) * 42; g.fillStyle = 'rgba(225,205,175,.6)'; g.beginPath(); g.ellipse(x, y + 5, 45, 17, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,251,241,.94)'; g.beginPath(); g.ellipse(x, y, 43, 16, 0, 0, 7); g.fill(); }
+  g.font = '42px serif'; g.textAlign = 'center'; pot.flav.filter(k => k !== 'hab' && !anim.fall.some(f => f.k === k)).forEach((k, i) => { for (let j = 0; j < 2; j++) { const an = anim.a * (.85 + j * .12) + i * 1.5 + j * 2.6; g.globalAlpha = anim.lvl * Math.max(.16, 1 - pot.stir / 112); g.fillText(FLAV[k][0], CX + Math.cos(an) * (185 - j * 62), ly + 14 + Math.sin(an) * (55 - j * 18) + Math.sin(t * 2 + i + j) * 3); } });
+  g.globalAlpha = Math.min(1, anim.lvl) * .3; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(CX - 128, ly - 44, 76, 11, -.13, 0, 7); g.fill(); g.globalAlpha = 1;
+  if (pot.base && Math.random() < [.03, .06, .34][pot.temp]) { anim.bubs.push({ x: CX + rnd(-235, 235), y: rnd(-48, 48), r: 0, m: rnd(7, 21) }); if (Math.random() < .08 && phase === 'brew') SND.bub(); }
+  anim.bubs = anim.bubs.filter(b => { if ((b.r += .55) < b.m) return true; anim.rings.push({ x: b.x, y: b.y, r: b.m * .7, l: .45 }); return false; });
+  for (const b of anim.bubs) { g.lineWidth = 2.5; g.strokeStyle = col(1.6, .9); g.fillStyle = col(1.2, .55); g.beginPath(); g.arc(b.x, ly + b.y, b.r, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(b.x - b.r * .35, ly + b.y - b.r * .35, b.r * .2, 0, 7); g.fill(); }
+  if (pot.fx) { const q = g.createRadialGradient(CX, ly, 10, CX, ly, RX), c = rgb(FX[pot.fx][2]); q.addColorStop(0, `rgba(${c},${.26 + .13 * Math.sin(t * 3)})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(0, 100, W, 320); }
+  g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,235,200,.3)'; g.beginPath(); g.ellipse(CX, CY + 5, RX + 14, RY + 10, 0, .4, Math.PI - .4); g.stroke();
+  // kanál
+  const sx = CX + Math.cos(anim.a) * RX * .6, sy = CY + 14 + Math.sin(anim.a) * RY * .5; g.lineCap = 'round'; for (const [c, w, o] of [['#3b2210', 27, 0], ['#94602f', 20, 0], ['#d19a5c', 6, -4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(sx + o, sy); g.lineTo(sx + 78 + o, sy - 236); g.stroke(); } g.fillStyle = '#c99f55'; g.beginPath(); g.arc(sx + 78, sy - 240, 12, 0, 7); g.fill(); g.lineCap = 'butt';
+  if (pot.base) { g.fillStyle = col(1.05, .85); g.beginPath(); g.ellipse(sx - 2, sy + 4, 24, 8, 0, 0, 7); g.fill(); }
+  // öntés, belehulló hozzávalók, cseppek
+  if (anim.pour) { const p = anim.pour; p.l -= .022; const end = ly + 6, top = Math.max(10, p.y - 10), w = 15 * Math.min(1, p.l * 4); g.fillStyle = p.c; g.beginPath(); g.moveTo(p.x - w * .6, top); g.quadraticCurveTo(p.x - w, (top + end) / 2, p.x - w, end); g.lineTo(p.x + w, end); g.quadraticCurveTo(p.x + w * .8, (top + end) / 2, p.x + w * .6, top); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(p.x - w * .4, top, 4, end - top); if (Math.random() < .5) splash(p.x, 2, p.c); if (p.l <= 0) anim.pour = null; }
+  g.font = '48px serif'; g.textAlign = 'center'; anim.fall = anim.fall.filter(f => { if ((f.w -= 1) > 0) return true; f.v += 1.5; f.y += f.v; if (f.y >= ly + f.dy) { splash(f.x, 9, col(1.25)); anim.rings.push({ x: f.x, y: f.dy, r: 14, l: 1 }); return false; } g.save(); g.translate(f.x, f.y); g.rotate(f.y / 70 * f.s); g.fillText(f.e, 0, 14); g.restore(); return true; });
+  anim.drops = anim.drops.filter(d => { d.vy += .6; d.x += d.vx; d.y += d.vy; g.fillStyle = d.c; g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill(); return d.vy < 0 || d.y < ly + 30; });
+  // gőz és a csavar szikrái
+  if (pot.base && pot.temp > 0 && Math.random() < pot.temp * .11) anim.parts.push({ x: CX + rnd(-190, 190), y: CY - 24, vx: rnd(-.5, .5), vy: rnd(-2.1, -1.1), l: 1, s: rnd(22, 46), k: 0 });
+  if (pot.fx && Math.random() < .3) anim.parts.push({ x: CX + rnd(-240, 240), y: CY, vx: rnd(-.8, .8), vy: rnd(-3.1, -1.4), l: 1, s: rnd(5, 11), k: 1, c: FX[pot.fx][2] });
+  anim.parts = anim.parts.filter(p => (p.l -= p.k ? .013 : .009) > 0); for (const p of anim.parts) { p.x += p.vx; p.y += p.vy; if (p.k) { g.globalAlpha = p.l; g.fillStyle = p.c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * 2, r = i % 2 ? p.s * .35 : p.s; g.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } g.fill(); } else { const s = p.s * (1.8 - p.l), q = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, s); q.addColorStop(0, `rgba(255,250,240,${p.l * .26})`); q.addColorStop(1, 'rgba(255,250,240,0)'); g.fillStyle = q; g.fillRect(p.x - s, p.y - s, s * 2, s * 2); } g.globalAlpha = 1; }
+}
+function splash(x, n, c) { for (let i = 0; i < n; i++) anim.drops.push({ x: x + rnd(-14, 14), y: CY + 4, vx: rnd(-4.5, 4.5), vy: rnd(-11, -4), r: rnd(3, 8), c }); }
+setInterval(frame, calm ? 110 : 33);
+function stir(n, spin) {
+  if (phase !== 'brew' || !pot.base) { if (phase === 'brew') toast('Előbb húzz bele egy alapot: tejet, teát, vizet…'); return; }
+  const was = pot.stir; pot.stir = Math.min(100, pot.stir + n); anim.spin = Math.max(-.16, Math.min(.16, anim.spin + spin)); $('stirI').style.width = pot.stir + '%';
+  if (was < 100 && pot.stir === 100) { tone(988, 0, .5, 'sine', .05); side(); }
+}
+// a vászon pontja, ami az egér alatt van
+const at = e => { const r = cv.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H); return { x: (e.clientX - r.left - r.width / 2) / k + W / 2, y: (e.clientY - r.top - r.height / 2) / k + H / 2 }; };
+let drag = null; const ang = e => { const p = at(e); return Math.atan2((p.y - CY) * RX / RY * .7, p.x - CX); };
+cv.onpointerdown = e => { drag = ang(e); cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (drag === null) return; const a = ang(e); let d = a - drag; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; drag = a; if (Math.abs(d) > .004) stir(Math.abs(d) * 4.4, d * .25); };
+cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+$('stirB').onclick = () => stir(20, .1);
+
+// belekerül egy hozzávaló (p: hol engedted el a vásznon)
+function add(k, p = { x: CX, y: 60 }) {
+  if (phase !== 'brew') return false; const x = Math.max(CX - 210, Math.min(CX + 210, p.x)), y = Math.min(p.y, CY - 60);
+  if (BASE[k]) { if (pot.base === k) { toast('Ez már benne van.'); return false; } pot.base = k; anim.pour = { x, y, l: 1, c: BASE[k][2] }; SND.pour(); }
+  else if (!pot.base) { toast('Előbb önts bele egy alapot: tejet, teát, vizet…'); return false; }
+  else if (FLAV[k]) { if (pot.flav.includes(k)) { toast('Ez már benne van. A cetlin a × kiveszi.'); return false; } if (pot.flav.length >= 4) { toast('Négy íznél több már leves.'); return false; } pot.flav.push(k); for (let i = 0; i < 3; i++) anim.fall.push({ k, e: FLAV[k][0], x: x + rnd(-46, 46), y, v: 0, w: i * 4, dy: rnd(-26, 40), s: rnd(-1, 1) }); setTimeout(SND.plop, 260); }
+  else { if (pot.fx === k) { toast('Ez a csavar már benne van.'); return false; } pot.fx = k; for (let i = 0; i < 34; i++) anim.parts.push({ x: x + rnd(-50, 50), y: CY - rnd(0, 60), vx: rnd(-3.4, 3.4), vy: rnd(-5, -1), l: 1, s: rnd(6, 15), k: 1, c: FX[k][2] }); [784, 1175, 1568].forEach((f, i) => tone(f, i * .07, .4, 'sine', .04)); }
+  pot.stir = Math.min(pot.stir, 40);   // ami most került bele, azt el kell keverni
+  shelf(); side(); return true;
+}
+// húzás a polcról az üstbe (billentyűzettel: Enter a kijelölt üvegen)
+let held = null;
+const overPot = e => { const p = at(e); return Math.abs(p.x - CX) < RX + 70 && p.y > -70 && p.y < 640; };
+for (const id of ['shelfL', 'shelfR']) {
+  const box = $(id);
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-k]'); if (!b || e.button) return; e.preventDefault(); b.focus({ preventScroll: true });
+    if (phase !== 'brew') { toast('Várd meg a következő vendéget.'); return; }
+    held = { b, k: b.dataset.k, x: e.clientX, y: e.clientY, moved: false, g: null }; box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!held) return; if (!held.moved && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 6) return;
+    if (!held.g) { held.moved = true; const q = document.createElement('div'); q.id = 'ghost'; q.innerHTML = held.b.querySelector('svg').outerHTML; document.body.appendChild(q); held.g = q; held.b.classList.add('held'); tone(640, 0, .08, 'sine', .04); }
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, o = overPot(e); held.g.style.transform = `translate(${e.clientX / z}px,${e.clientY / z}px)`; held.g.classList.toggle('over', o); cv.classList.toggle('cel', o);
+  });
+  const end = (e, ok) => {
+    if (!held) return; const h = held; held = null; cv.classList.remove('cel'); h.b.classList.remove('held');
+    if (!h.moved) { h.b.classList.remove('nono'); void h.b.offsetWidth; h.b.classList.add('nono'); toast('Fogd meg, és húzd az üstbe!'); return; }
+    if (h.g) h.g.remove(); if (ok && overPot(e)) add(h.k, at(e));
+  };
+  box.addEventListener('pointerup', e => end(e, true)); box.addEventListener('pointercancel', e => end(e, false));
+  box.addEventListener('keydown', e => { const b = e.target.closest('[data-k]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const k = b.dataset.k; add(k); box.querySelector(`[data-k="${k}"]`)?.focus(); } });
+}
+const norm = a => a.slice().sort().join(), match = () => DRINKS.find(d => d[1] === pot.base && norm(d[2]) === norm(pot.flav) && d[3] === pot.temp);
+function brewName() {
+  if (!pot.base) return 'Üres üst'; const d = match(); if (d && S.known.includes(d[0])) return d[0];
+  const n = [TEMP[pot.temp][1], ...pot.flav.map(k => FLAV[k][4]), BASE[pot.base][4]].join(' '); return n[0].toUpperCase() + n.slice(1);
+}
+function shelf() {
+  const row = (o, kind, t, note, on) => `<h2>${t} <small>${note}</small></h2><div class="its" style="--n:${{ base: 7, flav: 6, fx: 5 }[kind]}">${Object.keys(o).filter(has).map(k => `<button class="it ${on(k) ? 'on' : ''}" type="button" data-k="${k}" aria-label="${o[k][1]}${on(k) ? ', már benne van' : ', húzd az üstbe, vagy nyomj Entert'}" title="${o === FX ? (S.fx.includes(k) ? FX[k][4] : 'Hogy mit csinál? Próbáld ki valakin!') : o[k][1]}">${jars[k] = jars[k] || RAJZ.glass(kind, o[k][0], o[k][2])}<span>${o[k][1]}</span></button>`).join('')}</div>`;
+  $('shelfL').innerHTML = row(BASE, 'base', 'Alap', '(egy, húzd az üstbe)', k => pot.base === k) + row(FLAV, 'flav', 'Ízek', '(legfeljebb négy)', k => pot.flav.includes(k));
+  $('shelfR').innerHTML = row(FX, 'fx', 'Csavar', '(egy csipet varázslat)', k => pot.fx === k);
+}
+$('mix').onclick = e => { const b = e.target.closest('[data-x]'); if (!b || phase !== 'brew') return; const k = b.dataset.x; if (pot.fx === k) pot.fx = ''; else pot.flav = pot.flav.filter(f => f !== k); pot.stir = Math.min(pot.stir, 70); SND.plop(); shelf(); side(); };
+function side() {
+  $('mix').innerHTML = `<b>${esc(brewName())}</b>${pot.base ? `<span class="chip" style="padding-right:8px">${BASE[pot.base][0]} ${BASE[pot.base][1]}</span>` + [...pot.flav, pot.fx].filter(Boolean).map(k => `<span class="chip">${all[k][0]} ${all[k][1]}<button type="button" data-x="${k}" aria-label="${all[k][1]} kivétele">×</button></span>`).join('') : 'Fogj meg egy palackot balról, és húzd az üstbe. Aztán jöhet az íz és egy csipet varázslat.'}${pot.fx && S.fx.includes(pot.fx) ? `<br>✨ ${FX[pot.fx][4]}` : ''}${pot.base ? `<br><span style="color:#7a5a30">${pot.stir < 100 ? 'Még el kell keverni.' : 'Szépen elkeverve.'}</span>` : ''}`;
+  $('temps').innerHTML = TEMP.map((t, i) => `<button class="btn ${pot.temp === i ? 'on' : ''}" type="button" data-t="${i}" aria-pressed="${pot.temp === i}">${t[0]} ${t[1]}</button>`).join('');
+  $('stirI').style.width = pot.stir + '%'; const b = phase === 'brew'; $('serveB').disabled = !(b && pot.base && pot.stir >= 100); $('stirB').disabled = $('dumpB').disabled = !(b && pot.base); $('hintB').disabled = !b || hinted;
+  $('nightP').textContent = `🌙 ${S.night}. este · ${Math.min(5, S.qi + 1)}/5`; $('coinP').textContent = `🪙 ${S.coins} garas`; $('sndB').textContent = S.mute ? '🔇' : '🔊'; $('sndB').setAttribute('aria-label', S.mute ? 'Hang bekapcsolása' : 'Hang kikapcsolása');
+}
+$('temps').onclick = e => { const b = e.target.closest('[data-t]'); if (b && phase === 'brew') { pot.temp = +b.dataset.t; tone([1200, 500, 180][pot.temp], 0, .2, 'triangle', .04); side(); } };
+$('dumpB').onclick = () => { empty(); SND.pour(); shelf(); side(); };
+
+// ───── kiszolgálás ─────
+const bubble = (h, btn, fn) => { const b = $('bubble'); b.hidden = false; b.innerHTML = h + (btn ? `<button class="btn" type="button">${btn}</button>` : ''); if (btn) { b.lastChild.onclick = fn; b.lastChild.focus({ preventScroll: true }); } };
+let wT = 0;
+function arrive() {
+  if (!S.queue) { S.queue = makeQueue(); S.qi = 0; S.earned = 0; S.stars = 0; save(); }
+  if (S.qi >= S.queue.length) { night(); return; }
+  empty(); hinted = false; phase = 'wait'; $('mug').hidden = $('bubble').hidden = true; shelf(); side(); const G = guest(), el = $('guest'); el.className = 'out'; showGuest(G, ''); if (FROG) pics(FROG);
+  if (G.x.id && !S.met.includes(G.x.id)) { S.met.push(G.x.id); save(); }
+  LENT = wantKeys(G.w).filter(k => !owns(k)); shelf();   // amit a vendég kér, de nincs a polcodon, azt magával hozza
+  clearTimeout(wT); wT = setTimeout(() => { el.className = ''; SND.door(); wT = setTimeout(() => { phase = 'brew'; bubble(`<b>${esc(G.name)}${G.who ? ', ' + esc(G.who) : ''}</b><p class="szov">${esc(G.text)}</p>${LENT.length ? `<p style="font:13px var(--sans);color:#7a5a30">Hozott magával: ${esc(LENT.map(k => all[k][0] + ' ' + all[k][1]).join(', '))}. Ott van a polcon.</p>` : ''}`); side(); }, calm ? 50 : 650); }, calm ? 50 : 420);
+}
+$('hintB').onclick = () => { const G = guest(); if (!G || phase !== 'brew') return; hinted = true; const w = G.w; toast(`Elenora súgja: ${w.any ? 'bármit elfogad, csak legyen íze' : (w.drink ? w.drink + ' = ' : '') + [w.base, ...w.flav].filter(Boolean).map(k => all[k][1].toLowerCase()).join(' + ') + (w.temp >= 0 ? ', ' + TEMP[w.temp][1] : ', a hőfok mindegy')}${w.fx ? ', és ' + FX[w.fx][1].toLowerCase() : ', bármilyen csavarral'}. (Fele borravaló)`); side(); };
+function rate(G) {
+  const w = G.w, hit = w.flav.filter(k => pot.flav.includes(k)).length, extra = pot.flav.length - hit;
+  return (!w.base || pot.base === w.base ? 3 : 0) + (w.flav.length ? Math.max(0, 3 * hit / w.flav.length - extra * .6) : w.any && !pot.flav.length ? 1.5 : 3) + (w.temp < 0 || pot.temp === w.temp ? 1.5 : Math.abs(pot.temp - w.temp) === 1 ? .7 : 0) + (w.fx ? (pot.fx === w.fx ? 2.5 : 0) : pot.fx ? 2.5 : 1.5);
+}
+function fly(list, n) { if (calm) return; const r = $('room'), q = $('guest').getBoundingClientRect(), o = r.getBoundingClientRect(); for (let i = 0; i < n; i++) { const e = document.createElement('span'); e.className = 'fly'; e.textContent = any(list); e.style.left = q.left - o.left + q.width * rnd(.15, .85) + 'px'; e.style.top = q.top - o.top + q.height * rnd(.25, .6) + 'px'; r.appendChild(e); e.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: `translate(${rnd(-70, 70)}px,${rnd(-150, -70)}px) scale(1.2)` }], { duration: rnd(1300, 2600), delay: i * 130, fill: 'both' }).onfinish = () => e.remove(); } }
+const FLY = { alom: ['💤', '🌙'], bator: ['🔥', '🔥', '💪'], vidam: ['😂', '🎈'], lebeg: ['☁️', '🪶'], beka: ['💚', '🫧'], szerencse: ['🍀', '🪙'], fenylik: ['✨', '⭐'], oszinte: ['💬', '🪞'], emlek: ['🔮', '💜'], arny: ['🌫', '🫥'] };
+$('serveB').onclick = () => {
+  const G = guest(); if (!G || phase !== 'brew' || !pot.base || pot.stir < 100) return; phase = 'done';
+  const pts = rate(G), st = pts >= 9 ? 3 : pts >= 5.5 ? 2 : 1, d = match(), fx = pot.fx, news = [];
+  if (d && !S.known.includes(d[0])) { S.known.push(d[0]); news.push(`📖 Új recept: ${d[0]}`); } if (fx && !fx.startsWith('x_') && !S.fx.includes(fx)) { S.fx.push(fx); news.push(`✨ ${FX[fx][1]}: ${FX[fx][4]}`); }
+  let tip = [0, 2, 6, 10][st] + (S.deco.includes('fuzer') ? 1 : 0) + (S.deco.includes('kandallo') ? 2 : 0) + (fx === 'szerencse' ? 3 : 0); if (hinted) tip = Math.ceil(tip / 2);
+  if (G.x.own) S.turn[G.x.id] = (S.turn[G.x.id] || 0) + 1;
+  // saját szövegű vendég csak azt mondja, ami a vendeg.txt-ben van: a csavarnál a „Hatás:” sort, ha van
+  const effs = !fx ? [] : G.eff && G.eff.length && fx === G.w.fx ? G.eff : G.x.own && G.ok !== PASS.ok ? [] : FX[fx][5];
+  const line = any(st === 3 ? G.ok : st === 2 ? G.mid : G.no);
+  if (G.reg && st === 3) { S.reg[G.reg] = (S.reg[G.reg] || 0) + 1; const r = G.x; if (S.reg[G.reg] === r.visits.length) { tip += 15; news.push(`💛 ${r.name} története teljes! (+15 garas)`); } }
+  S.coins += tip; S.earned += tip; S.stars += st; S.served++; S.qi++; save();   // a vendég ezzel kiszolgált: újratöltéskor sem fizet kétszer
+  $('mug').innerHTML = RAJZ.mug(`rgb(${liquid().map(v => v | 0)})`, pot.temp, pot.flav.includes('hab')); $('mug').hidden = false;
+  const el = $('guest'), low = st === 1 && !fx; showGuest(G, fx === 'beka' ? 'beka' : fx === 'alom' ? 'alom' : fx === 'vidam' ? 'vidam' : st === 3 ? 'jo' : low ? 'rossz' : ''); el.className = fx; fly(fx ? FLY[fx] || [FX[fx][0], '✨'] : st === 3 ? ['💛', '✨'] : ['…'], fx ? 12 : 5);
+  (st === 3 ? SND.good : st === 2 ? SND.mid : SND.bad)(); setTimeout(SND.coin, 500);
+  const w = G.w, miss = st < 3 ? [w.base && pot.base !== w.base && 'más alap', (w.flav.some(k => !pot.flav.includes(k)) || (w.flav.length && pot.flav.length > w.flav.length)) && 'más ízek', w.any && !pot.flav.length && 'legyen valami íze', w.temp >= 0 && pot.temp !== w.temp && TEMP[w.temp][1] + ' legyen', w.fx && fx !== w.fx && 'más csavar'].filter(Boolean).join(', ') : '';
+  bubble(`<b>${esc(G.name)} <span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> +${tip} 🪙</b>${effs.length ? `<p>${esc(any(effs))}</p>` : ''}<p>${esc(line)}</p>${miss ? `<p style="font:13px var(--sans);color:#7a5a30">Amire gondolt: ${esc(miss)}.${G.reg ? ' Majd visszajön!' : ''}</p>` : ''}${news.map(n => `<p style="font:700 13.5px var(--sans);color:#7a3fa0">${esc(n)}</p>`).join('')}`, S.qi >= 5 ? 'Zárás 🌙' : 'Következő vendég →', () => { if (phase !== 'done') return; phase = 'wait'; $('bubble').hidden = true; el.className = 'out'; wT = setTimeout(arrive, calm ? 30 : 600); });
+  empty(); shelf(); side();
+};
+function night() {
+  phase = 'wait'; side(); dlg(`<h2>🌙 Vége a ${S.night}. estének</h2><p class="sub">Az utolsó vendég is hazament. Az üst még dorombol egy kicsit.</p><p>Csillagok: <b>${S.stars} / 15</b> · Mai bevétel: <b>${S.earned} garas</b> · Összesen kiszolgálva: <b>${S.served}</b></p><p><i>${any(['„A kanál meleg, a szívem is. Mehetünk aludni?” – Elenora', '„Valaki itt hagyta a fél cipőjét. Lebegett, ugye?” – Elenora', '„Felírtam mindenkit a Vendégek Könyvébe. Van, aki kétszer is benne van. Egyszer békaként.” – Elenora', '„Holnap is csokitej?” – Elenora'])}</i></p><div class="two" style="margin-top:14px"><button class="btn" data-a="shop">🛒 Bolt</button><button class="btn p" data-a="next">Következő este →</button></div>`, true);
+}
+// ───── ablakok ─────
+const D = $('dlg'); let lock = false;
+function dlg(h, must) { lock = !!must; D.innerHTML = h + (must ? '' : '<div style="text-align:right;margin-top:14px"><button class="btn p" data-a="close">Bezárás</button></div>'); if (!D.open) D.showModal(); D.querySelector('[data-a=close],[data-a=next]')?.focus(); D.scrollTop = 0; }
+const atNight = () => S.queue && S.qi >= S.queue.length;
+const closeD = () => { if (atNight() && !lock) night(); else { D.close(); if (!S.seen) { S.seen = true; save(); } } };
+D.addEventListener('cancel', e => { e.preventDefault(); if (!lock) closeD(); });
+D.onclick = async e => {
+  const b = e.target.closest('[data-a],[data-buy],[data-ho],[data-come]'); if (!b) return;
+  if (b.dataset.come) { const x = GUESTS[+b.dataset.come]; if (!S.queue || atNight()) { toast('Kezdd el a következő estét, aztán hívd be.'); return; } if (phase === 'done') { toast('Előbb engedd el a mostani vendéget.'); return; } S.queue[S.qi] = slot(x, []); save(); D.close(); arrive(); return; }
+  if (b.dataset.a === 'reread') { await readGuests(); if (phase !== 'done' && S.queue && !atNight()) arrive(); people('Beolvasva: ' + GUESTS.length + ' vendég.'); return; }
+  if (b.dataset.a === 'close') closeD(); else if (b.dataset.a === 'shop') shop(); else if (b.dataset.a === 'next') { S.night++; S.queue = null; save(); D.close(); arrive(); }
+  else if (b.dataset.buy) { const k = b.dataset.buy, it = all[k] || DECO[k], cost = all[k] ? it[3] : it[2]; if (S.coins < cost || owns(k) || S.deco.includes(k)) return; S.coins -= cost; (all[k] ? S.own : S.deco).push(k); save(); SND.coin(); shelf(); side(); deco(); shop(); }
+  else if (b.dataset.ho) { const d = drink(b.dataset.ho), r = await ask('feli-wiki-to-handout', { handout: { title: 'Ital: ' + d[0], text: `${d[0]} (${TEMP[d[3]][1]})\n\n${d[4]}\n\nHozzávalók: ${[d[1], ...d[2]].map(k => all[k][1]).join(', ')}.\n\nFeli üstje – csavart a Mesélő választ hozzá.`, imageSrc: '' } }); b.textContent = r && r.ok ? '✓' : '✗'; toast(!EMBED ? 'A programból megnyitva működik.' : r && r.ok ? `📜 Handout lett a(z) „${r.campaign.name}” kampányban.` : 'Előbb nyiss meg egy kampányt a VTT-ben.'); }
+};
+function shop() {
+  const c = (k, i, n, p, t) => `<div class="card ${S.coins < p ? 'no' : ''}"><i>${i}</i><span><b>${n}</b>${t}</span><button class="btn" data-buy="${k}" ${S.coins < p ? 'disabled' : ''}>${p} 🪙</button></div>`;
+  const ing = Object.keys(all).filter(k => !owns(k) && !k.startsWith('x_')), de = Object.keys(DECO).filter(k => !S.deco.includes(k));
+  dlg(`<h2>🛒 Bolt</h2><p class="sub">Nálad van <b>${S.coins} garas</b>. Új hozzávalóval új vendégek és új történetek is jönnek, a következő estétől.</p>${ing.length ? `<h3>Hozzávalók</h3><div class="cards">${ing.map(k => c(k, all[k][0], all[k][1], all[k][3], FX[k] ? 'Csavar. A hatását ki kell tapasztalni.' : BASE[k] ? 'Új alap.' : 'Új íz.')).join('')}</div>` : ''}${de.length ? `<h3>Berendezés</h3><div class="cards">${de.map(k => c(k, ...DECO[k].slice(0, 3), DECO[k][3])).join('')}</div>` : ''}${ing.length + de.length ? '' : '<p>Mindent megvettél. A boltos elment nyaralni a pénzedből.</p>'}`);
+}
+function book() {
+  dlg(`<h2>📖 Receptkönyv</h2><p class="sub">${S.known.length} / ${DRINKS.length} ital. Az újakat kikeverve fedezed fel. A 📜 gombbal egy ital a VTT-kampányod handoutja lehet.</p><div class="cards">${DRINKS.map(d => S.known.includes(d[0]) ? `<div class="card"><i>${BASE[d[1]][0]}</i><span><b>${d[0]}</b>${[d[1], ...d[2]].map(k => all[k][1]).join(' + ')}, ${TEMP[d[3]][1]}<br><i style="font-size:12.5px;color:var(--mute)">${d[4]}</i></span><button class="btn" data-ho="${d[0]}" title="Handout a VTT-be" aria-label="${d[0]} handoutként a VTT-be">📜</button></div>` : `<div class="card no"><i>❔</i><span><b>???</b>${BASE[d[1]][1]} alapú, ${d[2].length} íz</span></div>`).join('')}</div>
+    <h3>Csavarok</h3><div class="cards">${Object.keys(FX).filter(k => !k.startsWith('x_')).map(k => `<div class="card ${owns(k) ? '' : 'no'}"><i>${FX[k][0]}</i><span><b>${FX[k][1]}</b>${S.fx.includes(k) ? FX[k][4] : owns(k) ? 'még nem próbáltad' : 'a boltban kapható'}</span></div>`).join('')}</div>
+    <h3>Történetek</h3><div class="cards">${GUESTS.filter(r => r.story && r.visits.length).map(r => { const n = Math.min(r.visits.length, S.reg[r.id] || 0); return `<div class="card ${n ? '' : 'no'}"><i>${n >= r.visits.length ? '💛' : n ? '🙂' : '❔'}</i><span><b>${n ? esc(r.name) : '???'}</b>${n && r.who ? esc(r.who) + ' · ' : ''}${'♥'.repeat(n)}${'♡'.repeat(r.visits.length - n)}</span></div>`; }).join('')}</div>`);
+}
+// 👥 kik járnak ide: mit olvasott ki a játék a mappából, újraolvasás, próba
+function people(note) {
+  const want = w => (w.any ? 'bármit elfogad' : (w.drink ? w.drink + ': ' : '') + [w.base, ...w.flav].filter(Boolean).map(k => all[k][0] + ' ' + all[k][1]).join(' + ') + (w.temp >= 0 ? ', ' + TEMP[w.temp][1] : '')) + (w.fx ? ' · csavar: ' + FX[w.fx][0] + ' ' + FX[w.fx][1] : '');
+  dlg(`<h2>👥 Vendégek</h2><p class="sub">${LIVE ? `${GUESTS.length} vendég a <b>Vendegek</b> mappából. Törölj vagy tegyél be mappát, írd át a vendeg.txt-t, aztán 🔄. Útmutató: <b>Vendegek\\_SABLON\\HOGYAN.txt</b>` : 'Most a beépített vendégek járnak ide. A mappából olvasáshoz az új exe kell: lépj ki a programból (tálcaikon → Kilépés), és indítsd újra.'}</p>${note ? `<p><b>${esc(note)}</b></p>` : ''}<p><button class="btn p" data-a="reread">🔄 Újraolvasás</button></p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">${GUESTS.map((x, i) => `<div class="card">${x.file.alap ? `<img alt="" src="${esc(x.file.alap + '?v=' + stamp)}" style="width:62px;height:62px;object-fit:contain" onerror="this.style.visibility='hidden'">` : `<i style="width:62px;text-align:center">👤</i>`}<span><b>${esc(x.name)}</b>${x.own && x.name !== x.dir.replace(/\.[^.]+$/, '') ? `<small>mappa: ${esc(x.dir)}</small><br>` : ''}${esc(x.who)}${x.often ? ' · minden este' : ''}${x.story ? ' · történet' : ''}${x.visits.length ? x.visits.map(v => `<br>▸ ${esc(want(v.w))}`).join('') : '<br>▸ nincs szövege, a játék talál ki neki rendelést'}</span><button class="btn" data-come="${i}">Jöjjön!</button></div>`).join('')}</div>`);
+}
+const help = () => dlg('<h2>🍲 Feli üstje</h2><p class="sub">Esténként öten térnek be. Nincs óra, nincs kapkodás.</p><p><b>1.</b> Hallgasd meg a vendéget: mit inna, és mi bántja?</p><p><b>2.</b> Fogd meg az üvegeket, és <b>húzd az üstbe</b>: egy <b>alapot</b>, <b>ízeket</b>, és egy <b>csavart</b>, ami az egy csipet varázslat. Amit meggondoltál, a cetlin a × kiveszi.</p><p><b>3.</b> Állítsd be a hőfokot, és <b>keverd meg</b>: húzd körbe az egeret az üstben, vagy nyomd a 🥄 gombot.</p><p><b>4.</b> Szolgáld fel, és nézd, mi történik vele.</p><p>Rontani nem lehet, csak meglepni valakit. A törzsvendégek három csillagnál mesélnek tovább, különben majd visszajönnek. A garasokból új hozzávalót és berendezést vehetsz.</p><p><button class="btn" id="resetB" type="button">Új játék elölről</button></p>');
+let reqN = 0; const waiting = new Map();
+addEventListener('message', e => { if (e.source === window.parent && e.data && waiting.has(e.data.reqId)) { waiting.get(e.data.reqId)(e.data); waiting.delete(e.data.reqId); } });
+const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = 'us' + (++reqN); waiting.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, '*'); setTimeout(() => { if (waiting.delete(reqId)) res(null); }, 4000); });
+D.addEventListener('click', e => { if (e.target.id === 'resetB' && confirm('Biztosan elölről kezded? A receptek, a garasok és a barátságok törlődnek.')) { S = Object.assign(fresh(), { mute: S.mute, seen: true }); save(); D.close(); deco(); $('guest').className = 'out'; arrive(); } });
+$('bg').innerHTML = RAJZ.room(); for (const k in DECO) $('d-' + k).innerHTML = RAJZ.DECO[k]();
+if (!calm) for (let i = 0; i < 16; i++) { const m = document.createElement('i'); m.className = 'mote'; m.style.cssText = `left:${rnd(5, 90)}%;top:${rnd(35, 80)}%;animation-duration:${rnd(7, 15)}s;animation-delay:-${rnd(0, 15)}s`; $('room').appendChild(m); }
+function deco() { for (const k in DECO) $('d-' + k).hidden = !S.deco.includes(k); $('room').classList.toggle('meleg', S.deco.includes('fuzer') || S.deco.includes('kandallo')); }
+$('d-cica').onclick = () => { for (let i = 0; i < 14; i++) tone(52, i * .055, .05, 'sawtooth', .035); toast(any(['Prrrrrr…', 'A cica rád nézett. Elfogadta.', 'A cica beleült egy üres bögrébe.'])); };
+$('d-noveny').onclick = () => { tone(300, 0, .9, 'sine', .05, 130); toast('A páfrány ásított. Ragadós, te is ásítasz.'); };
+$('d-lanc').onclick = () => { S.music = !S.music; save(); tone(523); toast(S.music ? '🎶 Szól a zenélő doboz.' : 'A zenélő doboz pihen.'); };
+$('peopleB').onclick = () => people(); $('bookB').onclick = book; $('shopB').onclick = shop; $('helpB').onclick = help;
+$('sndB').onclick = () => { S.mute = !S.mute; save(); side(); if (!S.mute) tone(660); };
+const leave = () => { save(); if (EMBED) window.parent.postMessage({ type: 'feli-tool-close' }, '*'); else location.href = 'index.html'; };
+$('back').onclick = leave; addEventListener('keydown', e => { if (e.key === 'Escape' && !D.open) leave(); });
+if (S.queue && !S.queue.every(q => 'g' in q)) S.queue = null;   // régi mentés
+deco(); readGuests().then(() => { arrive(); if (!S.seen) help(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Pris/Pris.png",
+  "name": "Pris",
+  "epithet": "Priscilla „Pris”",
+  "race": "Human",
+  "role": "Cleric",
+  "age": "18 év",
+  "home": "",
+  "desc": "Természet: Kedves, ügyetlen, kissé butus, mélyen hívő.\n\nKülönlegesség: Rendkívül erős szent erő, mely nem isteni forrásból, hanem saját, rendíthetetlen hitéből származik.",
+  "ability": "Sebek visszatükrözése\n• Saját magán okoz sérülést.\n• Ugyanez a sérülés megjelenik az ellenfelén is.\n• A saját sebeit ő viseli, a fájdalom nem tűnik el.",
+  "note": "A hátán vezeklése nyomai (önostorozás).",
+  "tags": [],
+  "accent": "brass",
+  "createdAt": 1795987528209,
+  "updatedAt": 1795989531882,
+  "image": "Pris.png"
+}

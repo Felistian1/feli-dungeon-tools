@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Korgó
+Foglalkozás: ogre költő
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Nagy kéz, kis pohár. / A szívemben málna jár. / …Ez egy rendelés volt.”
+Kér: Málnaszörp
+Csavar: mindegy
+Ha jó: „Édes, mint egy rím, / mi végre a helyén ül. / Köszönöm. Hukk. Szép.”
+Ha nem jó: „Nem málna. De hát / a költő élete ilyen. / Megiszom azért.”
+
+--- 2. látogatás
+Mondja: „A kritikusom azt mondta, nem vagyok őszinte. Adj valami forró csokisat, málnásat, és olyat, amitől az igazat írom!”
+Kér: Málnás forró csoki
+Csavar: Igazmondó zsálya
+Ha jó: „»Szeretem a kiskacsákat.« Ennyi. Ez az egész kötet. A kritikus sírt.”
+Ha nem jó: „Akkor marad a holdról szóló vers. Megint.”
+
+--- 3. látogatás
+Mondja: „Ma este felolvasok. Tömeg lesz, sötétben. Egy citromos teát, ami a torkomra jó, és ragyogjak is egy kicsit.”
+Kér: Citromos tea
+Csavar: Csillagcukor
+Ha jó: „Taps volt. És moly. Rengeteg moly. De a végén ők is tapsoltak.”
+Ha nem jó: „Majd hangosabban olvasok.”

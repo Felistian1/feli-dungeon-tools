@@ -1,0 +1,50 @@
+/* Boltok / kereskedők (shop.js) */
+.tok-shop-row { display: flex; flex-direction: column; gap: 6px; }
+
+.shop-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.shop-item { display: flex; gap: 6px; align-items: stretch; }
+.shop-item-open { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-width: 0; }
+.shop-item-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.shop-item-meta { color: var(--muted); font-size: 11px; }
+.shop-item-share { flex: 0 0 auto; }
+
+.shop-card { width: min(860px, 96vw); max-width: min(860px, 96vw); }
+.shop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shop-head h2 { margin: 0; }
+.shop-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+.shop-card textarea { width: 100%; resize: vertical; }
+
+.shop-items { display: flex; flex-direction: column; gap: 4px; }
+.shop-row {
+  display: grid; grid-template-columns: minmax(120px, 2fr) 70px 90px 64px minmax(120px, 2fr) 96px;
+  gap: 6px; align-items: center;
+}
+.shop-row input { width: 100%; min-width: 0; }
+.shop-row-head span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.shop-row.is-hidden input { opacity: .55; font-style: italic; }
+.shop-final { font-weight: 600; white-space: nowrap; color: #f5d27a; }
+.shop-acts { display: flex; gap: 2px; }
+.shop-acts button { padding: 4px 6px; min-width: 0; }
+.shop-foot { margin-top: 4px; }
+
+@media (max-width: 720px) {
+  .shop-grid { grid-template-columns: 1fr 1fr; }
+  .shop-row { grid-template-columns: 1fr 70px 80px; }
+  .shop-row-head { display: none; }
+}
+
+/* Játékos nézet */
+.shop-card-player { width: min(640px, 94vw); }
+.shop-desc { color: var(--muted); font-style: italic; margin: 0; }
+.shop-plist { display: flex; flex-direction: column; }
+.shop-prow {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;
+  padding: 8px 4px; border-bottom: 1px dashed rgba(216, 213, 227, .2);
+}
+.shop-prow:last-child { border-bottom: 0; }
+.shop-pname { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.shop-pname small { color: var(--muted); }
+.shop-pstock { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.shop-pprice { font-weight: 700; color: #f5d27a; white-space: nowrap; }
+.shop-prow.is-out { opacity: .45; }
+.shop-prow.is-out .shop-pprice { text-decoration: line-through; }

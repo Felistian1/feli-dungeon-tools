@@ -1,0 +1,140 @@
+/* Belépő képernyők (belépés, kampányválasztó, rendszerválasztó) a főmenü sötét fantasy stílusában:
+   meleg fekete háttér parázsfénnyel, sárgaréz keretek, aranyszínű talpas címek.
+   Minden szabály azonosítóval kezdődik, így a VTT témái (html[data-theme] …) sem színezik át. */
+:is(#mockAuthOverlay, #campaignOverlay, #systemPickerOverlay) {
+  --e-panel: #1f1815; --e-panel2: #110d0b; --e-brass: #c6a15b; --e-hi: #ecd08f; --e-bone: #ece2cf; --e-mute: #ab9f8b;
+  --e-line: rgba(198, 161, 91, .28); --e-line2: rgba(198, 161, 91, .5);
+  --e-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  color: var(--e-bone);
+  color-scheme: dark;
+  background:
+    radial-gradient(1100px 600px at 50% -160px, rgba(170, 82, 38, .30), transparent 68%),
+    radial-gradient(800px 600px at 8% 100%, rgba(120, 44, 30, .20), transparent 65%),
+    radial-gradient(900px 700px at 100% 100%, rgba(70, 38, 60, .22), transparent 65%),
+    #0d0b0a !important;
+}
+#systemPickerOverlay::before { display: none; }
+
+/* paneles keret */
+#mockAuthOverlay .mock-auth-shell,
+#campaignOverlay .campaign-shell,
+#systemPickerOverlay .system-picker-dialog {
+  background: linear-gradient(172deg, var(--e-panel), var(--e-panel2) 70%);
+  border: 1px solid var(--e-line);
+  border-radius: 16px;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .7), inset 0 1px rgba(255, 236, 190, .06);
+}
+#mockAuthOverlay .mock-auth-hero,
+#campaignOverlay .campaign-header-card {
+  background: radial-gradient(120% 80% at 0% 0%, rgba(198, 161, 91, .10), transparent 60%);
+}
+#mockAuthOverlay .mock-auth-hero::before,
+#campaignOverlay .campaign-header-card::before { border-color: rgba(198, 161, 91, .18); border-radius: 10px; }
+#mockAuthOverlay .mock-auth-card,
+#campaignOverlay .campaign-card { background: rgba(10, 8, 7, .5); border-color: var(--e-line); }
+
+/* feliratok */
+#mockAuthOverlay .mock-auth-kicker,
+#campaignOverlay .campaign-kicker { color: var(--e-brass); letter-spacing: .24em; }
+#mockAuthOverlay h1, #campaignOverlay h1, #systemPickerOverlay h1 {
+  font-family: var(--e-serif); font-weight: 400; letter-spacing: .02em; line-height: 1.06;
+  background: linear-gradient(180deg, #f8e9c2 10%, #c6a15b 60%, #8a6a35); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#mockAuthOverlay .mock-auth-copy, #campaignOverlay .campaign-copy { color: #c9bda8; }
+#systemPickerOverlay .system-picker-header > p { color: var(--e-mute); font-family: var(--e-serif); font-style: italic; font-size: 17px; }
+#systemPickerOverlay .system-picker-hint { color: #7d7262; }
+
+/* logók: pergamen-érme sárgaréz gyűrűvel (mint a főmenüben) */
+#mockAuthOverlay .mock-auth-logo.logo-img,
+#systemPickerOverlay .system-picker-logo {
+  border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 50% 36%, #fbf3e2 0%, #ead9b4 52%, #c4a46a 100%);
+  box-shadow: 0 0 0 2px rgba(236, 208, 143, .75), 0 0 0 6px rgba(13, 11, 10, .9), 0 0 0 7px rgba(198, 161, 91, .45), 0 0 36px rgba(255, 140, 60, .35);
+}
+#campaignOverlay .campaign-logo {
+  border-radius: 50%; background: rgba(198, 161, 91, .1); border: 1px solid var(--e-line2);
+  box-shadow: 0 0 28px rgba(255, 140, 60, .2);
+}
+
+/* jellemző-dobozok, figyelmeztetés */
+#mockAuthOverlay .mock-auth-feature-grid span { background: rgba(0, 0, 0, .28); border-color: var(--e-line); color: var(--e-bone); border-radius: 8px; }
+#mockAuthOverlay .mock-auth-warning { color: var(--e-hi); background: rgba(198, 161, 91, .08); border-color: rgba(198, 161, 91, .3); border-radius: 8px; }
+
+/* űrlapok */
+:is(#mockAuthOverlay, #campaignOverlay) .field { color: var(--e-mute); }
+:is(#mockAuthOverlay, #campaignOverlay) :is(input, select) {
+  background: rgba(0, 0, 0, .3) !important; border: 1px solid var(--e-line) !important; color: var(--e-bone) !important; border-radius: 8px;
+}
+:is(#mockAuthOverlay, #campaignOverlay) :is(input, select):focus { border-color: var(--e-brass) !important; outline: none; box-shadow: 0 0 0 3px rgba(198, 161, 91, .15); }
+#mockAuthOverlay .hint, #mockAuthOverlay code { color: var(--e-mute); }
+#mockAuthOverlay .mock-auth-tabs { background: rgba(0, 0, 0, .3); border-color: var(--e-line); border-radius: 10px; }
+
+/* gombok: elsődleges = arany, másodlagos = sárgaréz körvonal */
+:is(#mockAuthOverlay, #campaignOverlay, #systemPickerOverlay) button:not(.system-card) {
+  background: rgba(198, 161, 91, .07); color: var(--e-bone); border: 1px solid rgba(198, 161, 91, .38);
+  border-radius: 8px; filter: none; transition: background .2s, border-color .2s, box-shadow .2s, color .2s;
+}
+:is(#mockAuthOverlay, #campaignOverlay, #systemPickerOverlay) button:not(.system-card):hover { background: rgba(198, 161, 91, .17); border-color: var(--e-brass); filter: none; }
+#mockAuthOverlay button.mock-auth-tab.active,
+#mockAuthOverlay button.mock-auth-submit,
+#campaignOverlay button.campaign-primary,
+#campaignOverlay #newCampaignForm button[type="submit"],
+#campaignOverlay button.campaign-open-btn {
+  color: #21170b; font-weight: 700; border-color: #e5c67f;
+  background: linear-gradient(180deg, #ecd08f, #c29a50);
+  box-shadow: 0 2px 14px rgba(198, 161, 91, .22), inset 0 1px rgba(255, 255, 255, .4);
+}
+#mockAuthOverlay button.mock-auth-tab.active:hover,
+#mockAuthOverlay button.mock-auth-submit:hover,
+#campaignOverlay button.campaign-primary:hover,
+#campaignOverlay #newCampaignForm button[type="submit"]:hover,
+#campaignOverlay button.campaign-open-btn:hover { background: linear-gradient(180deg, #f6dea4, #cfa75c); border-color: #e5c67f; box-shadow: 0 3px 20px rgba(198, 161, 91, .4); }
+#mockAuthOverlay button.mock-auth-tab.ghost { background: transparent; border-color: transparent; color: var(--e-mute); }
+#campaignOverlay button.campaign-delete-btn { color: #f0a8a3; border-color: rgba(201, 82, 77, .55); background: rgba(201, 82, 77, .08); }
+#campaignOverlay button.campaign-delete-btn:hover { background: rgba(201, 82, 77, .2); border-color: #c9524d; }
+#systemPickerOverlay .lang-btn-picker { border-radius: 999px; }
+
+/* kampánylista — a gombok a név alá kerülnek, így keskeny panelben sem nyomják össze a nevet */
+#campaignOverlay .campaign-new-form { background: rgba(0, 0, 0, .25); border-color: var(--e-line); border-radius: 10px; }
+#campaignOverlay .campaign-item {
+  grid-template-columns: minmax(0, 1fr); gap: 9px;
+  background: rgba(0, 0, 0, .28); border: 1px solid var(--e-line); border-radius: 10px;
+  transition: border-color .2s, background .2s;
+}
+#campaignOverlay .campaign-item:hover { border-color: var(--e-line2); background: rgba(198, 161, 91, .05); }
+#campaignOverlay .campaign-item.active { border-color: var(--e-brass); background: rgba(198, 161, 91, .08); }
+#campaignOverlay .campaign-item-main strong { font-family: var(--e-serif); font-weight: 400; font-size: 17px; color: #f7edd9; white-space: normal; overflow-wrap: anywhere; }
+#campaignOverlay .campaign-item-main span, #campaignOverlay .campaign-item-main small { color: var(--e-mute); }
+#campaignOverlay .campaign-actions { max-width: none; width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+#campaignOverlay .campaign-actions button { min-height: 30px; padding: 4px 11px; font-size: 12.5px; }
+#campaignOverlay .campaign-empty { background: rgba(0, 0, 0, .25); border-color: var(--e-line); color: var(--e-mute); border-radius: 10px; }
+#campaignOverlay .campaign-message { color: var(--e-hi); }
+
+/* rendszerkártyák: a saját képük és színük marad, a keret és a betű igazodik */
+#systemPickerOverlay .system-card { border-radius: 14px; background-color: #15100d; }
+#systemPickerOverlay .system-card strong { font-family: var(--e-serif); font-weight: 400; font-size: 23px; color: #fbf1dd; }
+#systemPickerOverlay .system-card small { color: #e6d9c2; }
+
+/* Kijelentkezve csak a belépő látszik (a belépés a főmenü előtt jön); a rendszer- és kampányválasztó ne villanjon át alatta */
+body.auth-locked :is(#systemPickerOverlay, #campaignOverlay) { display: none !important; }
+/* induláskor ez az első képernyő: a háttér azonnal takar (a VTT ne villanjon át alatta) */
+#mockAuthOverlay { animation: none !important; }
+
+/* A belépő méretét nem a VTT felület-kicsinyítése szabja meg (mint a főmenünél): eredeti méret,
+   nagy képernyőn nagyobb, hogy jól olvasható legyen. */
+#mockAuthOverlay .mock-auth-shell { width: min(820px, 100%); min-height: 0; }   /* rögzített szélesség: a vw-alapú méret a nagyítással kétszer szorzódna */
+@media (min-width: 1400px) and (min-height: 820px) { #mockAuthOverlay .mock-auth-shell { width: 820px; zoom: calc(1.12 / var(--ui-zoom, 1)); } }
+@media (min-width: 1800px) and (min-height: 980px) { #mockAuthOverlay .mock-auth-shell { width: 820px; zoom: calc(1.25 / var(--ui-zoom, 1)); } }
+/* a vw-alapú betűméret és belső margó a nagyítással felszorozódna: rögzített értékek */
+#mockAuthOverlay .mock-auth-hero { padding: 36px 38px; }
+#mockAuthOverlay .mock-auth-hero h1 { font-size: 46px; padding-bottom: .12em; margin-bottom: calc(14px - .12em); }
+/* a belépő „online mód” kártyái még csak tervek: halványabbak, „hamarosan” jelöléssel */
+#mockAuthOverlay .mock-auth-soon-title { margin: 18px 0 8px; font: 600 11px/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--e-mute); }
+#mockAuthOverlay .mock-auth-feature-grid.soon { margin-top: 0; }
+#mockAuthOverlay .mock-auth-feature-grid.soon span { opacity: .62; border-style: dashed; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#mockAuthOverlay .mock-auth-feature-grid.soon em { margin-left: auto; font-style: normal; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--e-hi); border: 1px solid var(--e-line2); border-radius: 999px; padding: 0 7px; }
+/* 👁 jelszó megjelenítése */
+#mockAuthOverlay .pw-wrap { position: relative; display: block; }
+#mockAuthOverlay .pw-wrap input { width: 100%; padding-right: 40px; }
+#mockAuthOverlay .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--e-mute); font-size: 15px; line-height: 1; cursor: pointer; opacity: .55; box-shadow: none; filter: grayscale(1); }
+#mockAuthOverlay .pw-eye:hover, #mockAuthOverlay .pw-eye.on { opacity: 1; filter: none; background: rgba(198,161,91,.12); }

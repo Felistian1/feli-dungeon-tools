@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Nyx/nyx.png",
+  "name": "Liana „Nyx”",
+  "epithet": "",
+  "race": "Human",
+  "role": "DJ, hangmágus, médium",
+  "age": "19 év",
+  "home": "New York, USA",
+  "desc": "Nem: Nő.\n\nTermészet: Hangos, energikus, kaotikus, de hűséges és meglepően érzékeny. Utálja, ha a szellemek elbújnak, sunnyognak – ezért zenével és zajjal „kényszeríti” őket, hogy megmutassák magukat.\n\nEredet: New York, USA. Gyerekkora óta látja a szellemeket – még azokat is, akiket mások nem. A Könyvtárban Elenora hozta vissza az életbe, miután egy balesetben meghalt.",
+  "ability": "Spirit Summoning – Szellemidézés\n• Zenével valódi szellemeket idéz meg.\n• Vérrel aktiválja a forgó DJ-lemezt.\n• Amíg folyamatosan játszik, a szellemek vele maradnak.\n\nSong of Death\n• Képes visszahozni egy halott személyt.\n• Ennek ára a saját lelkének egy darabja.\n\nListen to My Music and Be My Slave\n• Aki hallja a zenéjét, kénytelen rá figyelni és táncolni.\n• Az áldozat tudatánál marad, de nem tud ellenállni.\n• Démonokra, istenekre és szörnyekre is hat.",
+  "note": "",
+  "tags": [],
+  "accent": "arcane",
+  "createdAt": 1795987528208,
+  "updatedAt": 1796053992041,
+  "image": "nyx.png"
+}

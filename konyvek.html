@@ -1,0 +1,527 @@
+<!doctype html>
+<!-- Könyvespolc: a „PDF BOOKS” mappa PDF-jei. Az oldalakat az exe rajzolja ki kész képnek (launcher\Konyvek.cs),
+     itt mindig csak a látható oldal és a környéke van betöltve. Állapot: localStorage feli.konyvek -->
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Könyvespolc – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#0d0b0a;--line:rgba(198,161,91,.24);--brass:#c6a15b;--hi:#ecd08f;--bone:#ece2cf;--mute:#ab9f8b;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;color:var(--bone);font:15px/1.45 var(--sans);background:radial-gradient(1100px 600px at 50% -160px,rgba(170,82,38,.24),transparent 68%),var(--ink)}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:36px;padding:0 11px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn.on{background:rgba(198,161,91,.24);border-color:var(--hi);color:var(--hi)}
+.inp{min-height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35)}
+.suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:2px 0 0;padding-bottom:.12em;font:400 clamp(26px,3vw,36px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* polc */
+#shelf{flex:1;overflow:auto;padding:14px clamp(14px,3vw,40px) 40px}
+#shelf header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+#shelf header .inp{margin-left:auto;width:min(420px,100%);min-height:42px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px}
+.book{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.cover{position:relative;aspect-ratio:.76;border-radius:4px 9px 9px 4px;overflow:hidden;background:linear-gradient(160deg,#4a2418,#1c0f0b);box-shadow:0 14px 30px rgba(0,0,0,.6);transition:transform .18s,box-shadow .18s;margin-bottom:7px}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.14) 3%,transparent 7%)}
+.cover i{position:absolute;left:0;bottom:0;height:4px;background:var(--hi);z-index:1}
+.book:hover .cover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(0,0,0,.7),0 0 20px rgba(236,208,143,.18)}
+.book b{font:400 18px/1.25 var(--serif);color:var(--hi)}
+.book small{color:var(--mute)}
+.msg{max-width:640px;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.msg b{color:var(--hi)}
+
+/* találatok (polcon és oldalsávban) */
+.hits h2{margin:18px 0 6px;font:400 19px/1.2 var(--serif);color:var(--hi)}
+.hit{display:block;width:100%;padding:8px 10px;margin-bottom:4px;border:1px solid transparent;border-radius:8px;background:rgba(198,161,91,.05);text-align:left;cursor:pointer;font-size:13.5px;overflow-wrap:anywhere}
+.hit:hover{border-color:rgba(198,161,91,.45)}
+.hit span{color:var(--hi);font-weight:600;margin-right:8px}
+.hit mark{background:rgba(236,208,143,.28);color:#fff;border-radius:3px}
+.hint{color:var(--mute);font-size:13px;margin:8px 0}
+
+/* olvasó */
+#reader{flex:1;min-height:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;background:#15100d;border-bottom:1px solid var(--line)}
+.bar .ttl{font:400 18px/1.2 var(--serif);color:var(--hi);margin:0 8px;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .gap{flex:1}
+#pageNo{width:62px;text-align:center}
+.mid{flex:1;min-height:0;display:flex}
+#side{width:300px;flex:none;overflow:auto;padding:12px;background:#120e0c;border-right:1px solid var(--line)}
+#side .inp{width:100%}
+#view{position:relative;flex:1;min-width:0;overflow:auto;background:#1b1715;outline:none;overflow-anchor:none}
+#rows{width:max-content;min-width:100%;padding:12px 0 40px}
+.row{display:flex;justify-content:center;gap:4px;padding:0 12px;margin-bottom:12px}
+.pg{position:relative;flex:none;width:var(--pw,800px);background:#efe6d2;box-shadow:0 4px 18px rgba(0,0,0,.5);color:#8d7c60;display:grid;place-items:center;font-size:15px}
+.pg img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+.este .pg img{filter:brightness(.78) sepia(.22)}
+.sotet .pg img{filter:invert(.9) hue-rotate(180deg)}
+.este .pg{background:#b9ad95}.sotet .pg{background:#22201c}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumbs button{padding:3px;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer;color:var(--mute);font-size:12px}
+.thumbs img,.thumbs div{width:100%;aspect-ratio:.76;display:block;background:#3a322a;object-fit:cover}
+.thumbs button.on{border-color:var(--hi);color:var(--hi)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs .btn{flex:1;padding:0 6px;font-size:13px}
+.mark{display:flex;gap:4px}.mark .hit{flex:1}
+@media (max-width:820px){#side{position:absolute;z-index:3;top:0;bottom:0;width:min(300px,86vw)}.mid{position:relative}.bar .ttl{display:none}}
+/* 👹 szörny a könyvből */
+#mon{width:350px;flex:none;overflow:auto;padding:12px;background:#120e0c;border-left:1px solid var(--line)}
+#mon h2{margin:0;font:400 20px/1.2 var(--serif);color:var(--hi);flex:1}
+#mon .r{display:flex;gap:6px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+#mon label.f{flex:1;min-width:58px;color:var(--mute);font-size:12px}
+#mon .inp{width:100%;min-height:34px;padding:0 8px;font-size:14px;color:var(--bone)}
+#mon textarea.inp{min-height:150px;padding:8px;resize:vertical;line-height:1.45;font-size:12.5px}
+#mon .act{display:grid;grid-template-columns:1fr 1fr 34px;gap:4px;margin-bottom:4px}
+#mon .act .btn{min-width:0;padding:0}
+#mon .ck{display:flex;gap:7px;align-items:center;font-size:13.5px;margin-bottom:5px}
+#mon .go{width:100%;margin-bottom:6px}
+#mon .go.p{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+#monPic{width:84px;height:84px;flex:none;border-radius:50%;border:2px dashed var(--line);background:#1d1713 center/cover;display:grid;place-items:center;color:var(--mute);font-size:26px}
+#monPic.has{border:3px solid var(--brass)}
+#mon .say{padding:8px 10px;border-radius:8px;background:rgba(198,161,91,.1);font-size:13px;margin:0 0 8px}
+.pick .pg{cursor:crosshair;touch-action:none}
+.pgbox{position:absolute;z-index:2;border:3px solid #d33b2f;background:rgba(211,59,47,.1);border-radius:5px;pointer-events:none}
+</style>
+</head>
+<body>
+<section id="shelf">
+  <header>
+    <button class="btn" id="back" type="button">← <span id="backText">Vissza a főmenübe</span></button>
+    <div><p class="suite">Feli's Dungeon Tools</p><h1>Könyvespolc</h1></div>
+    <button class="btn" id="mokaBtn" type="button" title="Könyvmoly és Elenora firkái olvasás közben"></button>
+    <input class="inp" id="allQ" type="search" placeholder="🔍 Keresés az összes könyvben…" aria-label="Keresés az összes könyvben" spellcheck="false">
+  </header>
+  <div class="hits" id="allHits" hidden></div>
+  <div class="books" id="books"></div>
+</section>
+
+<section id="reader" hidden>
+  <div class="bar">
+    <button class="btn" id="toShelf" type="button" title="Vissza a polcra (Esc)">← Polc</button>
+    <button class="btn" id="sideBtn" type="button" title="Oldalsáv: keresés, oldalak, könyvjelzők (Ctrl+F)">☰ Keresés</button>
+    <span class="ttl" id="ttl"></span>
+    <span class="gap"></span>
+    <button class="btn" id="prev" type="button" title="Előző oldal (←)" aria-label="Előző oldal">‹</button>
+    <input class="inp" id="pageNo" inputmode="numeric" aria-label="Oldalszám" title="Írj be egy oldalszámot, és Enter"><span id="pageOf"></span>
+    <button class="btn" id="next" type="button" title="Következő oldal (→)" aria-label="Következő oldal">›</button>
+    <button class="btn" id="star" type="button" title="Könyvjelző erre az oldalra (B)" aria-label="Könyvjelző">☆</button>
+    <span class="gap"></span>
+    <button class="btn" id="zOut" type="button" title="Kisebb (−)" aria-label="Kisebb">−</button>
+    <button class="btn" id="zIn" type="button" title="Nagyobb (+ vagy Ctrl+görgő)" aria-label="Nagyobb">+</button>
+    <button class="btn" id="fitW" type="button" title="Ablak szélességéhez">↔ Széles</button>
+    <button class="btn" id="fitP" type="button" title="Egész oldal">▯ Egész</button>
+    <button class="btn" id="two" type="button" title="Két oldal egymás mellett">📖 2 oldal</button>
+    <button class="btn" id="tone" type="button" title="Papír: nappali / esti / sötét"></button>
+    <button class="btn" id="monBtn" type="button" title="Szörny a könyvből: az oldal statblokkja tokenként a VTT-be (M)">👹 Szörny</button>
+    <button class="btn" id="firkaBtn" type="button" title="Elenora rajzol erre az oldalra (jobb klikk: könyvmoly)" aria-label="Elenora rajzol erre az oldalra">🖍</button>
+    <button class="btn" id="copy" type="button" title="Az oldal szövegének másolása" aria-label="Az oldal szövegének másolása">📋</button>
+    <a class="btn" id="orig" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" title="Az eredeti PDF megnyitása új ablakban">PDF</a>
+  </div>
+  <div class="mid">
+    <aside id="side" hidden>
+      <div class="tabs"><button class="btn" data-tab="q" type="button">🔍 Keresés</button><button class="btn" data-tab="t" type="button">▦ Oldalak</button><button class="btn" data-tab="m" type="button">★ Jelek</button></div>
+      <div id="tabQ"><input class="inp" id="q" type="search" placeholder="Keresés ebben a könyvben…" aria-label="Keresés ebben a könyvben" spellcheck="false"><div class="hits" id="hits"></div></div>
+      <div id="tabT" class="thumbs" hidden></div>
+      <div id="tabM" hidden></div>
+    </aside>
+    <div id="view" tabindex="0"><div id="rows"></div></div>
+    <aside id="mon" hidden aria-label="Szörny a könyvből">
+      <div class="r"><h2>👹 Szörny a könyvből</h2><button class="btn" id="monX" type="button" aria-label="Bezárás" title="Bezárás (Esc)">×</button></div>
+      <p class="say" id="monSay" role="status"></p>
+      <div class="r" id="monList"></div>
+      <div id="monForm" hidden>
+        <div class="r"><div id="monPic">?</div><div style="flex:1;display:grid;gap:5px"><button class="btn" id="monPicBtn" type="button">✂ Kép a könyvből</button><button class="btn" id="monPicDel" type="button">Kép nélkül</button></div></div>
+        <div class="r"><label class="f" style="flex-basis:100%">Név<input class="inp" data-m="name" maxlength="80"></label></div>
+        <div class="r"><label class="f">AC<input class="inp" data-m="ac" inputmode="numeric"></label><label class="f">HP<input class="inp" data-m="hp" inputmode="numeric"></label><label class="f" style="min-width:104px">HP-kocka<input class="inp" data-m="hpFormula"></label></div>
+        <div class="r"><label class="f">Kezd.<input class="inp" data-m="init" inputmode="numeric"></label><label class="f">CR<input class="inp" data-m="cr" maxlength="6"></label><label class="f" style="min-width:104px">Méret<select class="inp" data-m="cells"><option value="1">1 mező</option><option value="2">2×2</option><option value="3">3×3</option><option value="4">4×4</option></select></label></div>
+        <p class="hint">Dobások (a tokenen a körmenü ⚔ gombja)</p>
+        <div id="monActs"></div>
+        <button class="btn go" id="monAdd" type="button">＋ Dobás</button>
+        <label class="f">Leírás (a token jegyzete, csak a GM látja)<textarea class="inp" data-m="notes" spellcheck="false"></textarea></label>
+        <div class="r" style="margin-top:9px"><label class="f" style="max-width:90px">Darab<input class="inp" id="monN" type="number" min="1" max="20" value="1"></label></div>
+        <label class="ck"><input type="checkbox" id="monHide" checked> Rejtve a játékosok elől</label>
+        <label class="ck"><input type="checkbox" id="monRoll"> HP kidobva, tokenenként</label>
+        <label class="ck"><input type="checkbox" id="monIni"> Kezdeményezésre is dobjon</label>
+        <button class="btn go p" id="monScene" type="button">⚔ Lerakás a térképre</button>
+        <button class="btn go" id="monLib" type="button">➕ Token könyvtárba</button>
+      </div>
+      <button class="btn go" id="monAgain" type="button">↻ A most látott oldal felismerése</button>
+      <button class="btn go" id="monSel" type="button" title="Ha nem vagy rosszul ismerte fel: húzz keretet a statblokk köré">▭ Statblokk bekeretezése kézzel</button>
+      <button class="btn go" id="monMore" type="button" hidden title="Ha a statblokk a másik hasábban vagy a következő oldalon folytatódik">＋ Folytatás bekeretezése</button>
+    </aside>
+  </div>
+</section>
+
+<script src="szorny.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const EMBED = window.parent !== window;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ───── állapot: { opt: { two, fit, w, tone }, b: { fájl: { p, marks: [] } } } ─────
+const KEY = 'feli.konyvek';
+let ST = {}; try { ST = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* üresen indul */ }
+ST.opt = Object.assign({ two: false, fit: 'w', w: 900, tone: 0 }, ST.opt); ST.b = ST.b || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { /* nem kritikus */ } };
+const bst = f => (ST.b[f] = ST.b[f] || { p: 1, marks: [] });
+
+let BOOKS = [], cur = null, page = 1;
+const title = f => f.replace(/\.pdf$/i, '').replace(/^\[[^\]]*\]\s*/, '').replace(/_/g, ' ');
+const pageUrl = (b, p, w) => `__konyv/oldal?k=${encodeURIComponent(b.file)}&o=${p}&w=${w}&v=${b.v}`;
+
+// ───── polc ─────
+async function loadShelf() {
+  try {
+    const r = await fetch('__konyvek.json', { cache: 'no-store' }); if (!r.ok) throw 0;
+    BOOKS = (await r.json()).books;
+  } catch (e) {
+    $('books').innerHTML = '<div class="msg">A könyvekhez az új <b>Feli\'s Dungeon Tools.exe</b> kell. Lépj ki a programból (a tálcaikonon jobb klikk → Kilépés), és indítsd el újra.</div>'; return;
+  }
+  renderShelf();
+}
+function renderShelf() {
+  if (!BOOKS.length) { $('books').innerHTML = '<div class="msg">Még nincs könyv. Másold a PDF-eket a program <b>PDF BOOKS</b> mappájába, és nyisd meg újra ezt az oldalt.</div>'; return; }
+  $('books').innerHTML = BOOKS.map((b, i) => {
+    const p = ST.b[b.file] && ST.b[b.file].p || 0;
+    return `<button class="book" type="button" data-i="${i}" ${b.error ? 'disabled' : ''}><span class="cover">${b.error ? '' : `<img src="${esc(pageUrl(b, 1, 220))}" alt="" decoding="async">`}${p > 1 ? `<i style="width:${(p / b.pages * 100).toFixed(1)}%"></i>` : ''}</span>
+      <b>${esc(title(b.file))}</b><small>${b.error ? 'Nem nyitható meg: ' + esc(b.error) : `${b.pages} oldal${p > 1 ? ` · folytatás: ${p}.` : ''}`}</small></button>`;
+  }).join('');
+}
+$('books').onclick = e => { const b = e.target.closest('.book'); if (b) openBook(BOOKS[+b.dataset.i]); };
+
+// ───── keresés ─────
+const texts = {};   // fájl → [oldalak szövege]
+function bookText(b) {
+  return texts[b.file] = texts[b.file] || fetch(`__konyv/szoveg?k=${encodeURIComponent(b.file)}`).then(r => r.ok ? r.text() : null).then(t => {
+    if (t === null) return null;
+    return t.split('\f').slice(0, b.pages).map(raw => ({ raw, t: raw.replace(/[-­�]\n/g, '').replace(/\s+/g, ' ') }));
+  }).catch(() => { delete texts[b.file]; return null; });
+}
+function findIn(pages, q) {
+  const re = new RegExp(q.trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'gi');
+  const head = new RegExp('^\\s*' + re.source + 's?\\s*$', 'im'), out = [];
+  pages.forEach((pg, i) => {
+    const m = [...pg.t.matchAll(re)]; if (!m.length) return;
+    const at = m[0].index, end = at + m[0][0].length;
+    out.push({ p: i + 1, n: m.length, head: head.test(pg.raw), html: `${at > 60 ? '…' : ''}${esc(pg.t.slice(Math.max(0, at - 60), at))}<mark>${esc(pg.t.slice(at, end))}</mark>${esc(pg.t.slice(end, end + 90))}…` });
+  });
+  return out.sort((a, b) => b.head - a.head || b.n - a.n || a.p - b.p);   // elöl, ahol címként és a legtöbbször szerepel
+}
+const hitHtml = (h, i) => `<button class="hit" type="button" data-i="${i}" data-p="${h.p}"><span>${h.head ? '★ ' : ''}${h.p}. oldal${h.n > 1 ? ` (${h.n}×)` : ''}</span>${h.html}</button>`;
+let seqAll = 0, seqOne = 0;
+async function searchAll() {
+  const q = $('allQ').value.trim(), my = ++seqAll, on = q.length > 1;
+  $('allHits').hidden = !on; $('books').hidden = on; if (!on) return;
+  $('allHits').innerHTML = '<p class="hint">Keresés…</p>';
+  const good = BOOKS.filter(b => !b.error), all = await Promise.all(good.map(bookText)); if (my !== seqAll) return;
+  $('allHits').innerHTML = good.map((b, k) => {
+    if (!all[k]) return `<h2>${esc(title(b.file))}</h2><p class="hint">Ehhez a könyvhöz nincs kereshető szöveg.</p>`;
+    const h = findIn(all[k], q); if (!h.length) return '';
+    return `<h2>${esc(title(b.file))} <small class="hint">${h.length} oldalon</small></h2>` + h.slice(0, 12).map(x => hitHtml(x, BOOKS.indexOf(b))).join('') + (h.length > 12 ? `<p class="hint">…és még ${h.length - 12} oldal. Nyisd meg a könyvet, ott mind látszik.</p>` : '');
+  }).join('') || '<p class="hint">Nincs találat.</p>';
+}
+async function searchOne() {
+  const q = $('q').value.trim(), my = ++seqOne, b = cur; if (q.length < 2 || !b) { $('hits').innerHTML = '<p class="hint">A könyvek angolul vannak, angolul keress (pl. <i>owlbear</i>, <i>grappled</i>). A ★ találatnál címként szerepel a szó.</p>'; return; }
+  const t = await bookText(b); if (my !== seqOne || cur !== b) return;
+  if (!t) { $('hits').innerHTML = '<p class="hint">Ehhez a könyvhöz nincs kereshető szöveg.</p>'; return; }
+  const h = findIn(t, q);
+  $('hits').innerHTML = `<p class="hint">${h.length} oldalon</p>` + h.slice(0, 300).map(x => hitHtml(x, 0)).join('');
+}
+let tq; const later = f => () => { clearTimeout(tq); tq = setTimeout(f, 180); };
+$('allQ').oninput = later(searchAll); $('q').oninput = later(searchOne);
+$('allHits').onclick = e => { const h = e.target.closest('.hit'); if (h) { const q = $('allQ').value; openBook(BOOKS[+h.dataset.i], +h.dataset.p).then(() => { $('q').value = q; searchOne(); }); } };
+$('hits').onclick = e => { const h = e.target.closest('.hit'); if (h) go(+h.dataset.p); };
+
+// ───── olvasó ─────
+const view = $('view'), rows = $('rows');
+let pgs = [], openSeq = 0;
+async function openBook(b, p) {
+  if (!b || b.error) return;
+  const my = ++openSeq;
+  let ratio = b.ratio;
+  if (!ratio) {
+    try { ratio = b.ratio = (await (await fetch(`__konyv/meretek?k=${encodeURIComponent(b.file)}`)).json()).ratio; }
+    catch (e) { ratio = Array(b.pages).fill(1.32); }
+    if (my !== openSeq) return;
+  }
+  cur = b; page = clamp(p || bst(b.file).p || 1, 1, b.pages);
+  $('shelf').hidden = true; $('reader').hidden = false;
+  $('ttl').textContent = $('ttl').title = title(b.file); $('pageOf').textContent = '/ ' + b.pages;
+  $('orig').href = 'PDF%20BOOKS/' + encodeURIComponent(b.file);
+  $('q').value = ''; searchOne(); $('tabT').innerHTML = '';
+  build(); if (!$('side').hidden) tab(sideTab);
+  view.focus({ preventScroll: true });
+}
+function closeBook() { if (!$('mon').hidden) monOpen(false); mon = null; openSeq++; if (cur) { bst(cur.file).p = page; save(); } cur = null; rows.innerHTML = ''; pgs = []; queue = []; $('reader').hidden = true; $('shelf').hidden = false; renderShelf(); }
+
+function build() {
+  rows.innerHTML = ''; pgs = [];
+  const f = document.createDocumentFragment(); let row = null;
+  for (let p = 1; p <= cur.pages; p++) {
+    // két oldalnál a borító egyedül áll, utána 2–3, 4–5… (mint a nyomtatott könyvben)
+    if (!row || !ST.opt.two || p <= 2 || p % 2 === 0) { row = document.createElement('div'); row.className = 'row'; f.appendChild(row); }
+    const d = document.createElement('div'); d.className = 'pg'; d.style.aspectRatio = `1 / ${cur.ratio ? cur.ratio[p - 1] : 1.32}`; d.textContent = p;
+    row.appendChild(d); pgs.push(d);
+  }
+  rows.appendChild(f); layout(); go(page); boxes();
+}
+function layout() {
+  const o = ST.opt, n = o.two ? 2 : 1, W = view.clientWidth - 24 - (n - 1) * 4, H = view.clientHeight - 24;
+  const r = cur && cur.ratio ? cur.ratio[Math.min(cur.pages - 1, page)] || cur.ratio[0] : 1.32;
+  const w = o.fit === 'w' ? Math.min(W / n, 1500) : o.fit === 'p' ? Math.min(W / n, H / r) : o.w;
+  rows.style.setProperty('--pw', Math.max(160, Math.floor(w) - 1) + 'px');
+  $('fitW').classList.toggle('on', o.fit === 'w'); $('fitP').classList.toggle('on', o.fit === 'p'); $('two').classList.toggle('on', o.two);
+  view.className = ['', 'este', 'sotet'][o.tone] + (pickMode ? ' pick' : ''); $('tone').textContent = ['☀ Nappali', '🕯 Esti', '🌙 Sötét'][o.tone];
+}
+// méretváltáskor az olvasott pont a helyén marad
+function keep(fn) {
+  const d = pgs[page - 1]; if (!d) return;
+  const k = (view.scrollTop - d.offsetTop) / d.offsetHeight, x = (view.scrollLeft + view.clientWidth / 2) / view.scrollWidth;
+  fn(); layout();
+  view.scrollTop = d.offsetTop + k * d.offsetHeight; view.scrollLeft = x * view.scrollWidth - view.clientWidth / 2; update();
+}
+const zoom = k => keep(() => { const w = pgs[page - 1].offsetWidth; ST.opt.fit = ''; ST.opt.w = clamp(Math.round(w * k), 250, 3200); save(); });
+function go(p) {
+  if (!cur) return;
+  page = clamp(p | 0 || 1, 1, cur.pages);
+  view.scrollTop = pgs[page - 1].offsetTop - 8; update(page);
+}
+const step = d => { const n = ST.opt.two ? (page === 1 || (page === 2 && d < 0) ? 1 : 2) : 1; go(page + d * n); };
+
+// a képernyő közepén lévő oldal az aktuális (felezéses kereséssel, hogy görgetés közben olcsó legyen)
+function update(force) {
+  if (!cur || !pgs.length) return;
+  if (typeof force !== 'number') {
+    const y = view.scrollTop + view.clientHeight * .4; let a = 0, b = pgs.length - 1;
+    while (a < b) { const m = (a + b + 1) >> 1; if (pgs[m].offsetTop <= y) a = m; else b = m - 1; }
+    if (ST.opt.two && a > 0 && pgs[a - 1].offsetTop === pgs[a].offsetTop && page !== a + 1) a--;
+    page = a + 1;
+  }
+  if (document.activeElement !== $('pageNo')) $('pageNo').value = page;
+  const on = bst(cur.file).marks.includes(page); $('star').textContent = on ? '★' : '☆'; $('star').classList.toggle('on', on);
+  $('tabT').querySelectorAll('.on').forEach(e => e.classList.remove('on')); const th = $('tabT').children[page - 1]; if (th) th.classList.add('on');
+  plan();
+  clearTimeout(update.t); const b = cur; update.t = setTimeout(() => { if (cur === b) { bst(b.file).p = page; save(); } }, 500);
+}
+let raf = 0; view.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
+
+// Betöltés: mindig a látott oldal az első, utána a következők, majd az előzők. Egyszerre 2 kérés, a messzi oldalak képe elengedve.
+let queue = [], busy = 0;
+const AHEAD = 5, BEHIND = 3;
+function plan() {
+  const w = pgs[0].offsetWidth * devicePixelRatio > 1750 ? 2600 : 1600;
+  const order = [page]; for (let i = 1; i <= AHEAD; i++) { order.push(page + i); if (i <= BEHIND) order.push(page - i); }
+  // sok oldal látszik egyszerre (kicsinyítve): azok is kellenek
+  for (let i = page + AHEAD + 1; i <= pgs.length && pgs[i - 1].offsetTop < view.scrollTop + view.clientHeight; i++) order.push(i);
+  for (let i = page - BEHIND - 1; i > 0 && pgs[i - 1].offsetTop + pgs[i - 1].offsetHeight > view.scrollTop; i--) order.push(i);
+  const want = new Set(order);
+  pgs.forEach((d, i) => { if (d._img && !want.has(i + 1)) { d._img.remove(); d._img = null; d._w = 0; } });
+  // a nagy felbontás csak a látott oldalaknak kell
+  queue = order.filter(p => p >= 1 && p <= pgs.length).map(p => [p, Math.abs(p - page) <= 1 ? w : 1600]).filter(([p, pw]) => (pgs[p - 1]._w || 0) < pw && !pgs[p - 1]._load);
+  pump();
+}
+function pump() {
+  while (busy < 2 && queue.length) {
+    const [p, w] = queue.shift(), d = pgs[p - 1], b = cur; if (!d || d._load) continue;
+    busy++; d._load = true;
+    const im = new Image(); im.alt = `${p}. oldal`; im.draggable = false; im.src = pageUrl(b, p, w);
+    im.decode().then(() => { if (cur === b && pgs[p - 1] === d) { const old = d._img; d.appendChild(im); if (old) old.remove(); d._img = im; d._w = w; } })
+      .catch(() => { if (pgs[p - 1] === d && !d._img) d.textContent = `${p}. – nem tölthető be`; d._w = w; })
+      .finally(() => { busy--; d._load = false; if (cur) pump(); });
+  }
+}
+
+// ───── oldalsáv ─────
+let sideTab = 'q', io = null;
+function tab(t) {
+  sideTab = t; document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('tabQ').hidden = t !== 'q'; $('tabT').hidden = t !== 't'; $('tabM').hidden = t !== 'm';
+  if (t === 'q') $('q').focus();
+  if (t === 'm') renderMarks();
+  if (t === 't') {
+    if (!$('tabT').children.length) {
+      $('tabT').innerHTML = pgs.map((_, i) => `<button type="button" data-p="${i + 1}"><div></div>${i + 1}</button>`).join('');
+      if (io) io.disconnect();
+      const b = cur;
+      io = new IntersectionObserver(es => es.forEach(e => {
+        clearTimeout(e.target._t); const box = e.target.querySelector('div'); if (!e.isIntersecting || !box) return;
+        e.target._t = setTimeout(() => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = pageUrl(b, +e.target.dataset.p, 220); box.replaceWith(im); io.unobserve(e.target); }, 150);   // átpörgetéskor nem tölt
+      }), { root: $('side'), rootMargin: '200px' });
+      [...$('tabT').children].forEach(x => io.observe(x));
+    }
+    const c = $('tabT').children[page - 1]; if (c) { c.classList.add('on'); c.scrollIntoView({ block: 'center' }); }
+  }
+}
+function renderMarks() {
+  const m = bst(cur.file).marks;
+  $('tabM').innerHTML = m.length ? m.map(p => `<div class="mark"><button class="hit" type="button" data-p="${p}"><span>★ ${p}. oldal</span></button><button class="btn" type="button" data-del="${p}" title="Könyvjelző törlése" aria-label="Könyvjelző törlése">×</button></div>`).join('') : '<p class="hint">Még nincs könyvjelző. A fenti ☆ gombbal (vagy B) jelölheted az oldalt.</p>';
+}
+function toggleMark(p) { const s = bst(cur.file), i = s.marks.indexOf(p); if (i < 0) s.marks.push(p); else s.marks.splice(i, 1); s.marks.sort((a, b) => a - b); save(); update(page); renderMarks(); }
+function side(on, t) { keep(() => { $('side').hidden = !on; $('sideBtn').classList.toggle('on', on); }); if (on) tab(t || sideTab); else view.focus({ preventScroll: true }); }
+$('tabT').onclick = $('tabM').onclick = e => { const x = e.target.closest('[data-del]'), p = e.target.closest('[data-p]'); if (x) toggleMark(+x.dataset.del); else if (p) go(+p.dataset.p); };
+document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => tab(b.dataset.tab); });
+
+// ───── 👹 szörny a könyvből (felismerés: szorny.js; küldés a VTT-be: tools.js → feli-monster) ─────
+let mon = null, pickMode = '', monSeq = 0;   // mon: { m: adatok, pieces: [{ p: oldal, a: téglalap }], pic }
+const say = (t, html) => { $('monSay')[html ? 'innerHTML' : 'textContent'] = t; $('monSay').hidden = !t; };
+let reqN = 0; const waiting = new Map();
+addEventListener('message', e => { if (e.source === window.parent && e.data && waiting.has(e.data.reqId)) { waiting.get(e.data.reqId)(e.data); waiting.delete(e.data.reqId); } });
+const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = 'kp' + (++reqN); waiting.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, '*'); setTimeout(() => { if (waiting.delete(reqId)) res(null); }, 6000); });
+const pageLines = {};
+async function linesOf(b, p) {
+  const k = b.file + '|' + b.v + '|' + p; if (pageLines[k]) return pageLines[k];
+  const r = await fetch(`__konyv/sorok?k=${encodeURIComponent(b.file)}&o=${p}`);
+  if (!r.ok) throw new Error('Ehhez az új Feli\'s Dungeon Tools.exe kell: lépj ki a programból (tálcaikon → Kilépés), és indítsd újra.');
+  const d = await r.json(); if (d.error) throw new Error('Ezen a gépen nincs angol szövegfelismerő. Windows: Beállítások → Idő és nyelv → Nyelv → Angol hozzáadása.');
+  return pageLines[k] = d;
+}
+const onScreen = () => ST.opt.two && page > 1 && page < cur.pages ? [page, page + 1] : [page];
+async function monFind() {
+  const b = cur, my = ++monSeq; mon = null; $('monForm').hidden = $('monMore').hidden = true; $('monList').innerHTML = ''; boxes(); say('Oldal olvasása…');
+  try {
+    const found = [];
+    for (const p of onScreen()) { const L = await linesOf(b, p); if (my !== monSeq || cur !== b) return; FeliSzorny.find(L).forEach(x => found.push({ m: x.monster, pieces: x.parts.map(a => ({ p, a })), pic: '' })); }
+    if (!found.length) { say('Ezen az oldalon nem találtam statblokkot. Lapozz a szörny adataihoz, vagy keretezd be kézzel.'); return; }
+    $('monList').innerHTML = found.length > 1 ? found.map((x, i) => `<button class="btn" type="button" data-i="${i}">${esc(x.m.name || 'Szörny ' + (i + 1))}</button>`).join('') : '';
+    $('monList').onclick = e => { const t = e.target.closest('[data-i]'); if (t) { [...$('monList').children].forEach(c => c.classList.toggle('on', c === t)); show(found[+t.dataset.i]); } };
+    if (found.length > 1) $('monList').firstChild.classList.add('on');
+    show(found[0]);
+  } catch (e) { if (my === monSeq) say(e.message); }
+}
+function show(x) {
+  mon = x; $('monForm').hidden = $('monMore').hidden = false;
+  const miss = [x.m.hp ? '' : 'HP', x.m.ac === '' ? 'AC' : '', x.m.name ? '' : 'név'].filter(Boolean);
+  say(miss.length ? `Ezt nem tudtam kiolvasni: ${miss.join(', ')}. Írd be kézzel.` : 'Nézd át a piros kerettel jelölt statblokk alapján, mielőtt lerakod: a felismerés néha téved.');
+  document.querySelectorAll('[data-m]').forEach(e => { e.value = x.m[e.dataset.m] ?? ''; });
+  acts(); pic(); boxes();
+}
+document.querySelectorAll('[data-m]').forEach(e => { e.oninput = () => { if (mon) mon.m[e.dataset.m] = e.value; }; });
+function acts() {
+  $('monActs').replaceChildren(...mon.m.actions.map((a, i) => {
+    const r = document.createElement('div'); r.className = 'act';
+    const mk = (k, ph, max) => { const n = document.createElement('input'); n.className = 'inp'; n.value = a[k]; n.placeholder = ph; n.maxLength = max; n.setAttribute('aria-label', ph); n.oninput = () => { a[k] = n.value; }; return n; };
+    const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Dobás törlése'); x.onclick = () => { mon.m.actions.splice(i, 1); acts(); };
+    r.append(mk('name', 'Név', 40), mk('formula', '1d20+5;2d6+3', 80), x); return r;
+  }));
+}
+$('monAdd').onclick = () => { mon.m.actions.push({ name: 'Támadás', formula: '1d20+4;1d6+2' }); acts(); };
+function pic() { $('monPic').classList.toggle('has', !!mon.pic); $('monPic').style.backgroundImage = mon.pic ? `url(${mon.pic})` : ''; $('monPic').textContent = mon.pic ? '' : '?'; $('monPicDel').hidden = !mon.pic; }
+$('monPicDel').onclick = () => { mon.pic = ''; pic(); };
+// a felismert részek kerete az oldalon
+function boxes() {
+  rows.querySelectorAll('.pgbox').forEach(e => e.remove()); if (!mon || $('mon').hidden) return;
+  for (const { p, a } of mon.pieces) { const d = pgs[p - 1]; if (d) addBox(d, a); }
+}
+function addBox(d, a) { const k = d.offsetHeight / d.offsetWidth, e = document.createElement('div'); e.className = 'pgbox'; d.appendChild(e); setBox(e, a, k); return e; }
+function setBox(e, a, k) { e.style.left = a.x0 * 100 + '%'; e.style.width = (a.x1 - a.x0) * 100 + '%'; e.style.top = a.y0 / k * 100 + '%'; e.style.height = (a.y1 - a.y0) / k * 100 + '%'; }
+// képkivágás az oldal nagy felbontású képéből
+async function pageImage(p) { const im = new Image(); im.src = pageUrl(cur, p, 2600); await im.decode(); return im; }
+async function cutSheet(pieces) {   // a statblokk képe (több rész egymás alatt), a token „lapja”
+  const W = 900, parts = []; let H = 0;
+  for (const { p, a } of pieces) { const im = await pageImage(p), k = im.width, sw = (a.x1 - a.x0) * k, sh = (a.y1 - a.y0) * k, h = sh * W / sw; parts.push([im, a.x0 * k, a.y0 * k, sw, sh, H, h]); H += h; }
+  const s = Math.min(1, 4000 / H), c = document.createElement('canvas'); c.width = W * s; c.height = H * s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  for (const [im, sx, sy, sw, sh, y, h] of parts) g.drawImage(im, sx, sy, sw, sh, 0, y * s, W * s, h * s);
+  return c.toDataURL('image/jpeg', .86);
+}
+async function cutToken(p, a) {   // kerek token bronz kerettel
+  const im = await pageImage(p), k = im.width, N = 420, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 8, 0, 7); g.save(); g.clip(); g.drawImage(im, a.x0 * k, a.y0 * k, (a.x1 - a.x0) * k, (a.y1 - a.y0) * k, 0, 0, N, N); g.restore();
+  const b = g.createLinearGradient(0, 0, N, N); b.addColorStop(0, '#f1d896'); b.addColorStop(.5, '#a77a35'); b.addColorStop(1, '#5d3d17'); g.strokeStyle = b; g.lineWidth = 14; g.stroke();
+  return c.toDataURL('image/webp', .9);
+}
+// keret húzása: 'uj' statblokk, 'tobb' folytatás, 'kep' token-kép (négyzet)
+function pickOn(mode, msg) { pickMode = pickMode === mode ? '' : mode; view.classList.toggle('pick', !!pickMode); for (const [id, m] of [['monSel', 'uj'], ['monMore', 'tobb'], ['monPicBtn', 'kep']]) $(id).classList.toggle('on', pickMode === m); if (pickMode) say(msg); }
+$('monSel').onclick = () => pickOn('uj', 'Húzz keretet a teljes statblokk köré, a nevével együtt. Közben görgethetsz és lapozhatsz is.');
+$('monMore').onclick = () => pickOn('tobb', 'Húzz keretet a folytatás köré (másik hasáb vagy következő oldal).');
+$('monPicBtn').onclick = () => pickOn('kep', 'Húzz négyzetet a szörny feje vagy alakja köré, bármelyik oldalon. Ebből lesz a kerek token.');
+let pd = null;
+rows.addEventListener('pointerdown', e => {
+  if (!pickMode || e.button) return; const d = e.target.closest('.pg'); if (!d) return; e.preventDefault();
+  pd = { d, p: pgs.indexOf(d) + 1, s: at(d, e), box: addBox(d, { x0: 0, x1: 0, y0: 0, y1: 0 }), a: null }; rows.setPointerCapture(e.pointerId);
+});
+function at(d, e) { const r = d.getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / r.width, 0, 1), y: clamp((e.clientY - r.top) / r.width, 0, r.height / r.width) }; }
+rows.addEventListener('pointermove', e => {
+  if (!pd) return; const q = at(pd.d, e), s = pd.s; let dx = q.x - s.x, dy = q.y - s.y; const k = pd.d.offsetHeight / pd.d.offsetWidth;
+  if (pickMode === 'kep') { const n = Math.min(Math.max(Math.abs(dx), Math.abs(dy)), dx < 0 ? s.x : 1 - s.x, dy < 0 ? s.y : k - s.y); dx = dx < 0 ? -n : n; dy = dy < 0 ? -n : n; }
+  pd.a = { x0: Math.min(s.x, s.x + dx), x1: Math.max(s.x, s.x + dx), y0: Math.min(s.y, s.y + dy), y1: Math.max(s.y, s.y + dy) }; setBox(pd.box, pd.a, k);
+});
+rows.addEventListener('pointercancel', () => { if (pd) { pd.box.remove(); pd = null; } });
+rows.addEventListener('pointerup', async () => {
+  if (!pd) return; const { p, a, box } = pd, mode = pickMode; pd = null; box.remove();
+  if (!a || a.x1 - a.x0 < .02 || a.y1 - a.y0 < .015) return;
+  pickOn(mode); say('Olvasás…');
+  try {
+    if (mode === 'kep') { if (mon) { const m = mon, img = await cutToken(p, a); m.pic = img; if (mon === m) { pic(); say('✂ Kész a token képe.'); } } return; }
+    const b = cur, pieces = mode === 'tobb' && mon ? mon.pieces.concat([{ p, a }]) : [{ p, a }], keepPic = mode === 'tobb' && mon ? mon.pic : '', keepName = mode === 'tobb' && mon ? mon.m.name : '';
+    const all = []; for (const x of pieces) { const r = FeliSzorny.read(await linesOf(b, x.p), x.a); if (r) all.push(...r.rows); } if (cur !== b) return;
+    if (!all.length) { say('Ebben a keretben nem találtam szöveget.'); return; }
+    const m = FeliSzorny.parse(all); if (keepName) m.name = keepName; if (mode === 'uj') $('monList').innerHTML = ''; show({ m, pieces, pic: keepPic });
+  } catch (e) { say(e.message); }
+});
+async function monSend(mode) {
+  if (!mon) return; if (!EMBED) { say('A programból megnyitva működik.'); return; }
+  const m = mon.m, n = v => parseInt(v, 10); if (!(n(m.hp) > 0)) { say('Írd be a HP-t, mielőtt lerakod.'); return; }
+  const bad = m.actions.find(a => a.formula.trim() && !a.formula.split(';').every(f => /^\s*\d*d\d+\s*([+-]\s*\d+)?\s*$/i.test(f))); if (bad) { say(`Hibás képlet: ${bad.name} (${bad.formula}). Így jó: 1d20+5;2d6+3`); return; }
+  const f = m.hpFormula.replace(/\s/g, ''); $('monScene').disabled = $('monLib').disabled = true; say('Küldés…');
+  try {
+    const sheet = await cutSheet(mon.pieces);
+    const r = await ask('feli-monster', { monster: { name: m.name || 'Szörny', ac: m.ac === '' ? '' : n(m.ac), hp: n(m.hp), hpFormula: /^\d+d\d+([+-]\d+)?$/i.test(f) ? f : '', init: n(m.init) || 0, cr: m.cr, cells: +m.cells, notes: `${m.notes}\n\n📕 ${title(cur.file)}, PDF ${mon.pieces[0].p}. oldal`, actions: m.actions.filter(a => a.formula.trim()).map(a => ({ name: a.name, formula: a.formula })), imageSrc: mon.pic, sheetImageSrc: sheet },
+      options: { mode, count: clamp(n($('monN').value) || 1, 1, 20), hidden: $('monHide').checked, rollHp: $('monRoll').checked, initiative: $('monIni').checked } });
+    say(r && r.ok ? (mode === 'library' ? `➕ ${m.name} a(z) „${r.campaign.name}” token könyvtárában (Szörnyek mappa).` : `⚔ ${r.count} × ${m.name} a(z) „${r.campaign.name}” térképén.${$('monHide').checked ? ' A játékosok még nem látják.' : ''}`) : r && r.error === 'no-campaign' ? 'Előbb nyiss meg egy kampányt a VTT-ben, aztán a ☰ Menü → 📕 Könyvespolc innen is elérhető.' : 'Nem sikerült elküldeni a VTT-nek.');
+  } catch (e) { say('Nem sikerült: ' + e.message); } finally { $('monScene').disabled = $('monLib').disabled = false; }
+}
+$('monScene').onclick = () => monSend('scene'); $('monLib').onclick = () => monSend('library');
+function monOpen(on) { keep(() => { $('mon').hidden = !on; $('monBtn').classList.toggle('on', on); }); if (on) monFind(); else { monSeq++; if (pickMode) pickOn(pickMode); boxes(); view.focus({ preventScroll: true }); } }
+$("monAgain").onclick = monFind;
+$('monBtn').onclick = () => monOpen($('mon').hidden); $('monX').onclick = () => monOpen(false);
+
+// ───── gombok, billentyűk ─────
+$('sideBtn').onclick = () => side($('side').hidden);
+$('toShelf').onclick = closeBook;
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('pageNo').onfocus = () => $('pageNo').select();
+$('pageNo').onkeydown = e => { if (e.key === 'Enter') { const p = parseInt($('pageNo').value, 10); view.focus({ preventScroll: true }); go(p || page); } };
+$('star').onclick = () => toggleMark(page);
+$('zIn').onclick = () => zoom(1.15); $('zOut').onclick = () => zoom(1 / 1.15);
+$('fitW').onclick = () => keep(() => { ST.opt.fit = 'w'; save(); });
+$('fitP').onclick = () => { ST.opt.fit = 'p'; save(); layout(); go(page); };
+$('two').onclick = () => { ST.opt.two = !ST.opt.two; save(); build(); };
+$('tone').onclick = () => { ST.opt.tone = (ST.opt.tone + 1) % 3; save(); layout(); };
+$('copy').onclick = async () => {
+  const t = await bookText(cur), s = t && t[page - 1] && t[page - 1].raw.trim(); let ok = false;
+  if (s) try { await navigator.clipboard.writeText(s); ok = true; } catch (e) {
+    const a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove();
+  }
+  $('copy').textContent = ok ? '✓' : '✗'; setTimeout(() => { $('copy').textContent = '📋'; }, 1200);
+};
+view.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1); } }, { passive: false });
+new ResizeObserver(() => { if (cur) keep(() => {}); }).observe(view);
+const leave = () => { if (EMBED) window.parent.postMessage({ type: 'feli-tool-close' }, '*'); else location.href = 'index.html'; };
+$('back').onclick = leave;
+addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if (cur && e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); side(true, 'q'); $('q').select(); return; }
+  if (cur && e.ctrlKey && ['+', '-', '='].includes(e.key)) { e.preventDefault(); zoom(e.key === '-' ? 1 / 1.15 : 1.15); return; }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (!cur) { if ($('allQ').value) { $('allQ').value = ''; searchAll(); } else leave(); }
+    else if (pickMode) pickOn(pickMode); else if (!$('mon').hidden) monOpen(false); else if (!$('side').hidden) side(false); else closeBook();
+    return;
+  }
+  if (!cur || typing || e.ctrlKey || e.altKey || e.metaKey) return;
+  const f = { ArrowRight: () => step(1), ArrowLeft: () => step(-1), Home: () => go(1), End: () => go(cur.pages), '+': () => zoom(1.15), '-': () => zoom(1 / 1.15), b: () => toggleMark(page), B: () => toggleMark(page), m: () => monOpen($('mon').hidden), M: () => monOpen($('mon').hidden) }[e.key];
+  if (f) { e.preventDefault(); f(); }
+});
+loadShelf();
+</script>
+<script src="konyv-moka.js"></script>
+</body>
+</html>

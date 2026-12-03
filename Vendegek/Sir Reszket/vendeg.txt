@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Sir Reszket
+Foglalkozás: lovag, elvileg
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Jó estét. Sárkányt kellene ölnöm. Holnap. Egy mézes tejet… és ha van, egy kis bátorságot is bele.”
+Kér: Mézes tej
+Csavar: Sárkánypaprika
+Ha jó: „Megyek! Most! …Holnap reggel. De NAGYON elszántan!”
+Ha nem jó: „Finom. De a térdem még mindig csörög.”
+
+--- 2. látogatás
+Mondja: „Találkoztam a sárkánnyal. Ő is félt. Ültünk egymással szemben, kínos volt. Egy citromos teát, ami feloldja a hangulatot?”
+Kér: Citromos tea
+Csavar: Kuncogómoha
+Ha jó: „Ezt elviszem neki is! Hihihi… most jut eszembe a legjobb sárkányos vicc!”
+Ha nem jó: „Hát, csendben is lehet ülni.”
+
+--- 3. látogatás
+Mondja: „A sárkány neve Zsuzsi. Azt mesélte, rég elfelejtette az anyja dalát. Vinnék neki egy forró almalét, ami segít emlékezni.”
+Kér: Forró almalé
+Csavar: Emlékgyöngy
+Ha jó: „Egész éjjel énekelt. A falu szerint szörnyű volt. Szerintem gyönyörű.”
+Ha nem jó: „Elviszem neki. Hátha a gesztus is számít.”

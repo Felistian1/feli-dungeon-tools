@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Sarah/Sarah.png",
+  "name": "Sarah",
+  "epithet": "",
+  "race": "",
+  "role": "Űrhajós, rendszertechnikus, kutató",
+  "age": "30 év",
+  "home": "Amerikai",
+  "desc": "Eredet: Isaac régi csapattársa. A csapat technikai szakértője és rendszerfelelőse, rendkívül intelligens, elemző gondolkodású. Higgadt, gyakorlatias, de mélyen lojális a társaihoz.\n\nStátusz: Elhunyt, Elenora által újraalkotott.",
+  "note": "",
+  "tags": [],
+  "accent": "ember",
+  "marked": false,
+  "createdAt": 1795988834002,
+  "updatedAt": 1795988900000,
+  "image": "Sarah.png"
+}

@@ -1,0 +1,18 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Thamiela/Thamiela.png",
+  "name": "Thamiela",
+  "epithet": "A könyvtár papnője",
+  "race": "Inkborn",
+  "role": "Cleric",
+  "age": "40-50",
+  "home": "-//-",
+  "desc": "Háttértörténet: Thamiela egy korábban mélyen hívő, segítőkész és gondoskodó apáca volt. Amikor egy kegyetlen pestisjárvány lecsapott az országára, fáradhatatlanul ápolta a betegeket, gondoskodott a haldoklókról, és imádkozott az istenéhez, könyörögve segítségért – de az sosem érkezett meg. A rengeteg szenvedés és veszteség végül megtörte a hitét, és a templomban véget vetett az életének.\n\nJelen a Könyvtárban: A halála után Elenora hívta a Végtelen Könyvtárba. Itt a Könyvtár papjaihoz csatlakozott. Bár már nem hisz a régi istenében, Elenorában lassan, óvatosan újra próbál hinni – mert látja, hogy Elenora valóban törődik azokkal, akiket szeret, és nem fordul el tőlük a szükség idején.\n\nSzemélyiség:\n• Gondoskodó, empatikus és türelmes\n• Csendes, visszafogott, de határozott\n• Mások segítése továbbra is ösztönös számára\n• Hitét elvesztette, de nem lett keserű\n• Elenorában óvatos, de őszinte reményt lát\n\nKedveli:\n• a csendes imát (már nem istenihez, hanem azokért, akiknek szükségük van rá)\n• a betegápolást és gondoskodást\n• a könyveket, különösen a gyógyászattal kapcsolatosakat\n• Elenora társaságát\n\nNem kedveli:\n• a vak hitet és képmutatást\n• a felesleges szenvedést\n• amikor nem tud segíteni\n• a pestis emlékét",
+  "note": "„Imádkoztam. Könyörögtem. De nem érkezett válasz. Mégis… talán most, itt, ismét hinni tudok.”",
+  "tags": [],
+  "accent": "brass",
+  "createdAt": 1795987528207,
+  "updatedAt": 1796035328939,
+  "image": "Thamiela.png"
+}

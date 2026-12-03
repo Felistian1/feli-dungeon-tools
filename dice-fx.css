@@ -1,0 +1,89 @@
+/* Kocka-animáció a chat dobásokhoz */
+.fx-dice-layer {
+  position: fixed; inset: 0; z-index: 8500; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .18s ease;
+}
+.fx-dice-layer.show { opacity: 1; }
+.fx-dice-layer.leaving { opacity: 0; transition: opacity .35s ease; }
+.fx-dice-layer::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(6, 5, 14, .55), rgba(6, 5, 14, 0) 62%);
+}
+.fx-dice-layer.crit::before { background: radial-gradient(ellipse at center, rgba(253, 224, 71, .38), rgba(6, 5, 14, 0) 64%); }
+.fx-dice-layer.fumble::before { background: radial-gradient(ellipse at center, rgba(220, 38, 38, .45), rgba(6, 5, 14, 0) 64%); }
+
+.fx-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.fx-who { color: #f0edf8; font: 700 15px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+.fx-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 70vw; }
+
+.fx-die-wrap { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
+.fx-die {
+  --fx-size: 92px;
+  width: var(--fx-size); height: var(--fx-size);
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent, #ad98df) 80%, white), color-mix(in srgb, var(--accent, #ad98df) 70%, black));
+  color: #fff; font: 800 34px/1 Georgia, "Times New Roman", serif;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .55);
+  animation: fxTumble 1s cubic-bezier(.2, .8, .3, 1) both;
+  animation-delay: var(--fx-delay, 0s);
+}
+.fx-die.d6 { border-radius: 20%; }
+.fx-die.d100 { border-radius: 50%; }
+.fx-die.d4 { padding-top: 22%; }
+.fx-die.d4 .fx-num, .fx-die.d8 .fx-num { font-size: 30px; }
+.fx-die.settled { animation: fxPop .35s ease-out both; }
+.fx-die.dropped { opacity: .35; filter: grayscale(1); transform: scale(.82); transition: all .4s ease; }
+.fx-die.max { background: linear-gradient(145deg, #fde68a, #f59e0b); color: #3b2300; text-shadow: none; }
+.fx-die.crit { background: linear-gradient(145deg, #fef08a, #eab308); color: #3b2300; text-shadow: 0 0 10px rgba(255, 255, 255, .8); animation: fxPop .35s ease-out both, fxGlow 1s ease-in-out .35s 2; }
+.fx-die.fumble { background: linear-gradient(145deg, #ef4444, #7f1d1d); animation: fxPop .35s ease-out both, fxShake .5s ease-in-out .35s 1; }
+
+.fx-total {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 7px 20px; border-radius: 99px;
+  background: rgba(10, 8, 20, .78); border: 1px solid rgba(216, 213, 227, .3);
+  color: #f0edf8; font: 800 26px/1 Georgia, serif;
+  opacity: 0; transform: translateY(8px);
+}
+.fx-total.show { opacity: 1; transform: none; transition: all .25s ease; }
+.fx-total small { font: 600 13px/1 system-ui, sans-serif; opacity: .75; }
+.fx-banner {
+  font: 900 28px/1 Georgia, serif; letter-spacing: .14em; text-transform: uppercase;
+  opacity: 0; transform: scale(.7);
+}
+.fx-banner.show { opacity: 1; transform: none; transition: all .3s cubic-bezier(.2, 1.4, .4, 1); }
+.fx-dice-layer.crit .fx-banner { color: #fde047; text-shadow: 0 0 18px rgba(250, 204, 21, .9), 0 3px 6px rgba(0,0,0,.8); }
+.fx-dice-layer.fumble .fx-banner { color: #fca5a5; text-shadow: 0 0 18px rgba(239, 68, 68, .9), 0 3px 6px rgba(0,0,0,.8); }
+
+.fx-spark {
+  position: absolute; left: 50%; top: 44%; width: 8px; height: 8px; border-radius: 50%;
+  background: #fde047; box-shadow: 0 0 10px #facc15; opacity: 0;
+  animation: fxBurst .95s ease-out var(--fx-sd, 0s) both;
+}
+.fx-dice-layer.fumble .fx-spark { background: #f87171; box-shadow: 0 0 10px #dc2626; }
+
+@keyframes fxTumble {
+  0%   { transform: translateY(-220px) rotate(-540deg) scale(.5); opacity: 0; }
+  35%  { opacity: 1; }
+  62%  { transform: translateY(0) rotate(-40deg) scale(1.05); }
+  78%  { transform: translateY(-26px) rotate(18deg) scale(1); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes fxPop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes fxGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 16px #fde047); } }
+@keyframes fxShake { 0%, 100% { translate: 0 0; } 20% { translate: -9px 0; } 40% { translate: 8px 0; } 60% { translate: -6px 0; } 80% { translate: 4px 0; } }
+@keyframes fxBurst { 0% { transform: translate(0, 0) scale(.4); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-die, .fx-die.settled, .fx-die.crit, .fx-die.fumble { animation: none !important; }
+  .fx-spark { display: none; }
+}
+
+/* Kocka gombok a chat fölött */
+.dice-bar { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.dice-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 6px; }
+.dice-btn { padding: 6px 4px; font-weight: 800; letter-spacing: .02em; }
+.dice-btn:hover { transform: translateY(-1px) rotate(-3deg); }
+.dice-opts { display: flex; gap: 10px; font-size: 12px; align-items: center; }
+.dice-opts label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.dice-opts input { width: 58px; padding: 3px 6px; }

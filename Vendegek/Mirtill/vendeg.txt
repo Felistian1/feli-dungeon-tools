@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Mirtill
+Foglalkozás: boszorkánytanonc
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Holnap seprűvizsga! Tériszonyom van! Forró csokit, gyorsan… vagyis lassan, nyugodtan, de legyen benne BÁTORSÁG!”
+Kér: Forró csoki
+Csavar: Sárkánypaprika
+Ha jó: „Átmentem! A vizsgáztatót is átrepültem. Véletlenül. Kétszer.”
+Ha nem jó: „Jó, akkor földön seprek. Az is tudomány.”
+
+--- 2. látogatás
+Mondja: „Békává változtattam a tanárt, és most ő tartja az órát brekegve. Egy jeges málnás teát, amitől legalább értem, mit mond?”
+Kér: Jeges málnatea
+Csavar: Békapuszi
+Ha jó: „Brekk! Kiderült, hogy ma szünet van! Brekeke!”
+Ha nem jó: „Akkor tippelek. »Brekk« az biztos házi feladat.”
+
+--- 3. látogatás
+Mondja: „Jelentkeztem a Nagy Akadémiára. Ma jön a válasz. Habos forró csokit kérek, és minden szerencsét, ami a házban van!”
+Kér: Habos forró csoki
+Csavar: Szerencsekavics
+Ha jó: „FELVETTEK! Az első tantárgyam: »Üstkezelés haladóknak«. Mondtam, hogy ismerek valakit.”
+Ha nem jó: „Nem jött posta. Zümi, NÉZD MEG A KALAPODAT!”

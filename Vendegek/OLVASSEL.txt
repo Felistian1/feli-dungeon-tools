@@ -1,0 +1,14 @@
+FELI ÜSTJE – A VENDÉGEK MAPPÁJA
+===============================
+
+Minden mappa itt egy vendég. Törölhetsz bárkit, és betehetsz bárkit, bármilyen névvel.
+
+  Új vendég:      másold le a _SABLON mappát, nevezd át, cseréld ki az alap.png-t, írd át a vendeg.txt-t.
+                  (Vagy csak dobj ide egy képet: "Gergő.png" = Gergő nevű vendég.)
+  Mit mondjon:    a mappája vendeg.txt fájljában. Amit odaírsz, azt mondja, és azt kéri.
+  Pihentetés:     nevezd át úgy, hogy _ jellel kezdődjön.
+  Frissítés:      a játékban 👥 Vendégek → 🔄 Újraolvasás.
+
+A teljes útmutató: _SABLON\HOGYAN.txt
+
+A mappa nincs benne az automatikus mentésben, ezért a saját rajzaidról tarts egy másolatot.

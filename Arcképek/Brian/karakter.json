@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Brian/Brian.png",
+  "name": "Brian",
+  "epithet": "Captain Brian Kimbler",
+  "race": "Human",
+  "role": "Fighter (Pilot)",
+  "age": "28 év (halálakor)",
+  "home": "USA (USAF)",
+  "desc": "Természet: Magabiztos, vakmerő, fegyelmezett; de a haláltól valójában fél, csak soha nem mutatja.\n\nEredet: USAF vadászpilóta, F-16-os pilóta. 2008-ban szolgálat közben vesztette életét egy balesetben, mielőtt megkérhette volna Chelsea Weston kezét.",
+  "ability": "Vadászgép megidézése\n• Képes egy vadászgépet megidézni.\n• Tud vele repülni és harcolni.\n• A gépet légi támadásokra is használhatja.",
+  "note": "",
+  "tags": [],
+  "accent": "moss",
+  "createdAt": 1795987528202,
+  "updatedAt": 1795989531882,
+  "image": "Brian.png"
+}

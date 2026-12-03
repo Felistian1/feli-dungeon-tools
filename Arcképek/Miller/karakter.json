@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Miller/Miller.png",
+  "name": "Miller",
+  "epithet": "",
+  "race": "",
+  "role": "Űrhajós, pilóta, küldetésvezető-helyettes",
+  "age": "31 év",
+  "home": "Amerikai",
+  "desc": "Eredet: Isaac régi csapattársa. A csapat pilótája és terepi vezetője. Fél szemére vak (korábbi balesetből), de kivételesen jó navigátor és problémamegoldó. Laza, cinikus, humoros, de meglepően gondoskodó és megbízható.\n\nStátusz: Elhunyt, Elenora által újraalkotott.",
+  "note": "",
+  "tags": [],
+  "accent": "ash",
+  "marked": false,
+  "createdAt": 1795988834003,
+  "updatedAt": 1795988900000,
+  "image": "Miller.png"
+}

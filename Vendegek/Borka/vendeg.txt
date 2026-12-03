@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Borka
+Foglalkozás: törpe kovács
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Egész nap kalapáltam. Egy forró almalét kérek, fahéjjal. Csavart bele te válassz, én már csak szöget tudok.”
+Kér: Forró almalé
+Csavar: mindegy
+Ha jó: „Ez kell a vállamnak. Meg a lelkemnek. Főleg a vállamnak.”
+Ha nem jó: „Folyékony és van benne valami. Megteszi.”
+
+--- 2. látogatás
+Mondja: „Kovácsversenyre megyek. Tizenkét óriás ellen. Egy mézes sört, langyosan, ahogy anyám adta, és tüzet bele!”
+Kér: Mézes sör
+Csavar: Sárkánypaprika
+Ha jó: „Megnyertem! Az egyik óriás sírt. Kapott vigasztalásul egy kanalat.”
+Ha nem jó: „Majd a kalapács megoldja.”
+
+--- 3. látogatás
+Mondja: „Zümi megint elhozta, aztán elvitte ugyanazt a levelet. Mézes-citromos teát kérek, mert vagy nevetek rajta, vagy ráverek.”
+Kér: Mézes-citromos tea
+Csavar: Kuncogómoha
+Ha jó: „Hahaha! Jó. Holnap én írok neki. Vasra. Azt nem viszi vissza.”
+Ha nem jó: „Akkor marad a kalapács.”

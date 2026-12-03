@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Elenora/Elenora.webp",
+  "name": "Elenora",
+  "epithet": "A Végtelen Könyvtár Könyvtárosa",
+  "race": "Ősi lény, a történetek megtestesülése",
+  "role": "A Végtelen Könyvtár Könyvtárosa",
+  "age": "Megjelenés: ~8 éves kislány",
+  "home": "Végtelen Könyvtár",
+  "desc": "Történet: Elenora a történetek ősi megtestesülése, aki már az idő fogalma előtt is létezett. Ő a Végtelen Könyvtár Könyvtárosa, ahol a könyvek emberek, és mindegyik egy történetet őriz. A könyvek borítójára ő írja a neveket, és felügyeli a történetek áramlását.\nNem jó és nem gonosz, csupán a történetek létezésének őrzője. Elenora az, aki Vaelt újraalkotta, miután Vael meghalt.\n\nEredet: A fogalom előtti időkből származik.\n\nMentális életkor: ~8 év.\n\nKapcsolatok: Vael (általa újraalkotott), az Őrzők, a Könyvtár lakói.\n\nSzemélyiség:\n• Gyermeki, kíváncsi, játékos\n• Nem érti a legtöbb emberi érzelmet\n• Nem ismeri a félelmet\n• Kíváncsi a világra és a történetekre\n• Néha elszórt, könnyen elterelődik\n\nKedveli:\n• tejet, csokitejet\n• csokoládét\n• sütiket\n• csirkét\n• HP Lovecraft műveit\n• levendulát\n• csillogó charmokat (gyűjti őket)\n\nNem kedveli:\n• a chilit",
+  "ability": "Történetek kezelése\n• Történetek rögzítése, átírása és megőrzése.\n\nTiltott mágia\n• Ősi, nem teljesen értett mágia használata.\n\nFekete lyuk\n• Egy „szemetes”-ként használt tiltott varázslat, amely elnyel és eltüntet dolgokat.\n\nA Végtelen Könyvtár irányítása\n• A könyvtár működésének és szintjeinek felügyelete.",
+  "note": "Különlegességek:\n• A hátán egy sötét lyuk található, láncokkal rögzítve.\n• Testének nem látható részét kozmikus rúnák zárják le.\n• Nincs szüksége alvásra, de néha mégis alszik.\n• A Necronomicont színezőkönyvként használja.\n\n„A történetek sosem érnek véget… csak új fejezetet kapnak.”",
+  "tags": [],
+  "accent": "arcane",
+  "marked": true,
+  "createdAt": 1795991913254,
+  "updatedAt": 1795991960000,
+  "image": "Elenora.webp"
+}

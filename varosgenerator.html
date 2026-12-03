@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- Városgenerátor: felület. A város a varos-mag.js-ben készül (Watabou TownGeneratorOS-ének átirata, GPL v3). Mentés: feli.varosok -->
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Városgenerátor – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#0d0b0a;--line:rgba(198,161,91,.24);--brass:#c6a15b;--hi:#ecd08f;--bone:#ece2cf;--mute:#ab9f8b;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;color:var(--bone);font:15px/1.45 var(--sans);background:radial-gradient(1100px 600px at 50% -160px,rgba(170,82,38,.24),transparent 68%),var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px clamp(12px,2vw,28px) 8px}
+.suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:2px 0 0;padding-bottom:.12em;font:400 clamp(24px,2.6vw,34px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);cursor:pointer}
+.btn:hover{background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn.on{background:rgba(198,161,91,.24);border-color:var(--hi);color:var(--hi)}
+.btn.primary{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;padding:4px clamp(12px,2vw,28px) 16px}
+aside{overflow:auto;border:1px solid var(--line);border-radius:14px;background:linear-gradient(172deg,#211915,#110d0b 70%);padding:14px}
+h2{margin:16px 0 7px;font:600 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+h2:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.row label{flex:1}
+.inp,select{width:100%;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#16110e}
+.row select{width:130px;flex:none}
+.wide{width:100%;margin-bottom:6px}
+.hint{margin:6px 0;color:var(--mute);font-size:12.5px}
+.stage{position:relative;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+#tip{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:8px;background:rgba(20,14,10,.88);border:1px solid var(--brass);pointer-events:none}
+.saved{display:flex;gap:4px;margin-bottom:4px}.saved .btn:first-child{flex:1;justify-content:flex-start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221a15;border:1px solid var(--brass);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:820px){body{height:auto}main{grid-template-columns:1fr}.stage{height:70vh;order:-1}}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="back" type="button">← Vissza</button>
+  <div><p class="suite">Feli's Dungeon Tools</p><h1>Városgenerátor</h1></div>
+</header>
+<main>
+  <aside>
+    <h2>Új város</h2>
+    <div class="g2" id="sizes"></div>
+    <button class="btn primary wide" id="again" type="button" style="margin-top:8px" title="Másik város ugyanebben a méretben (Szóköz)">🎲 Másik város</button>
+    <div class="row"><label for="walls">Városfal</label><select id="walls"></select></div>
+    <div class="row"><label for="citadel">Vár</label><select id="citadel"></select></div>
+    <div class="row"><label for="plaza">Főtér</label><select id="plaza"></select></div>
+    <h2>Kinézet</h2>
+    <div class="row"><input class="inp" id="name" maxlength="60" aria-label="A város neve"><button class="btn" id="rename" type="button" title="Másik név" aria-label="Másik név">🎲</button></div>
+    <div class="row"><label for="look">Színek</label><select id="look"></select></div>
+    <div class="g2"><button class="btn" id="showName" type="button">Városnév</button><button class="btn" id="showWards" type="button">Negyedek</button></div>
+    <p class="hint">Görgő: nagyítás · húzás: mozgatás · dupla kattintás: egész város · kattintás egy negyedre: saját felirat.</p>
+    <h2>Felhasználás</h2>
+    <button class="btn wide" id="toScene" type="button" title="A megnyitott kampány aktív jelenetének háttere lesz">🗺 VTT-jelenet háttere</button>
+    <button class="btn wide" id="toHandout" type="button">📜 Handout a kampányba</button>
+    <button class="btn wide" id="toWiki" type="button">📖 A wikibe, borítóképnek</button>
+    <button class="btn wide" id="png" type="button">⬇ PNG letöltése</button>
+    <h2>Mentett városok</h2>
+    <button class="btn wide" id="keep" type="button">⭐ Ennek a mentése</button>
+    <div id="saved"></div>
+    <p class="hint">A városkészítő alapja Oleg Dolya (Watabou) nyílt forrású Medieval Fantasy City Generatora, GPL v3 licenccel.</p>
+  </aside>
+  <div class="stage"><canvas id="cv" aria-label="A város térképe"></canvas><div id="tip" hidden></div></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="varos-mag.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), { generate, P } = window.FeliVaros;
+const EMBED = window.parent !== window;
+const leave = () => { if (EMBED) window.parent.postMessage({ type: 'feli-tool-close' }, '*'); else location.href = 'index.html'; };
+let tT; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3400); };
+let reqN = 0; const waiting = new Map();
+addEventListener('message', e => { if (e.source === window.parent && e.data && waiting.has(e.data.reqId)) { waiting.get(e.data.reqId)(e.data); waiting.delete(e.data.reqId); } });
+const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = 'vg' + (++reqN); waiting.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, '*'); setTimeout(() => { if (waiting.delete(reqId)) res(null); }, 5000); });
+
+const SIZES = [['🏘 Kisváros', 6, 10], ['🏠 Mezőváros', 10, 15], ['🏰 Város', 15, 24], ['👑 Nagyváros', 24, 41]];
+const WARD = { iparos: 'Iparosnegyed', kapu: 'Kapunegyed', kereskedo: 'Kereskedőnegyed', nyomor: 'Nyomornegyed', hivatal: 'Hivatali negyed', nemes: 'Nemesi negyed', templom: 'Templom', katonai: 'Katonai negyed', park: 'Park', piac: 'Piactér', tanya: 'Tanya', var: 'Vár', mezo: '' };
+// színek: papír, világos (házak), közepes (utak széle, liget), sötét (falak, vonalak)
+const LOOKS = {
+  pergamen: ['📜 Pergamen', '#e6d5ad', '#b8996a', '#8c7a4c', '#34210f'], eredeti: ['Eredeti', '#ccc5b8', '#99948a', '#67635c', '#1a1917'], szines: ['🎨 Színes', '#fff2c8', '#d6a36e', '#869a81', '#4c5950'],
+  osi: ['Ősi', '#ccc5a3', '#a69974', '#806f4d', '#342414'], tervrajz: ['📐 Tervrajz', '#455b8d', '#7383aa', '#a1abc6', '#fcfbff'], ejjel: ['🌙 Éjszaka', '#0b0908', '#402306', '#674b14', '#c9b553'], feketefeher: ['Fekete-fehér', '#ffffff', '#cccccc', '#888888', '#000000']
+};
+const KEY = 'feli.varosok';
+let D = {}; try { D = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* üresen indul */ }
+D.saved = Array.isArray(D.saved) ? D.saved : [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('Nem sikerült menteni: betelt a tároló.'); } };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a)), any = a => a[rnd(0, a.length)];
+const newSeed = () => rnd(1, 2147483000);
+const newName = () => any(['Holló', 'Vas', 'Köd', 'Arany', 'Farkas', 'Szél', 'Ezüst', 'Hamu', 'Tölgy', 'Só', 'Sárkány', 'Róka', 'Kő', 'Hold', 'Rubin', 'Fekete', 'Méz', 'Dér', 'Viharos', 'Tövis']) + any(['vár', 'híd', 'rév', 'kapu', 'mező', 'halom', 'torony', 'liget', 'szirt', 'völgy', 'kút', 'fok', 'föld', 'őr']);
+
+// T: { size, seed, walls, citadel, plaza, name, look, showName, showWards, labels: { negyed sorszáma: saját felirat } }
+let T = Object.assign({ size: 15, seed: newSeed(), walls: '', citadel: '', plaza: '', name: newName(), look: 'pergamen', showName: true, showWards: false, labels: {} }, D.cur);
+if (!LOOKS[T.look]) T.look = 'pergamen';
+let city = null, view = { k: 1, x: 0, y: 0 };
+const tri = v => v === 'i' ? true : v === 'n' ? false : null;
+
+function make(fresh) {
+  if (fresh) { T.seed = newSeed(); T.name = newName(); T.labels = {}; }
+  for (let i = 0; ; i++) {
+    try { city = generate(T.size, T.seed, { walls: tri(T.walls), citadel: tri(T.citadel), plaza: tri(T.plaza) }); break; }
+    catch (e) { if (i > 5) { toast('Nem sikerült várost készíteni, próbáld más beállítással.'); return; } T.seed = newSeed(); }
+  }
+  D.cur = T; save(); sync(); fit();
+}
+
+// ───── rajz ─────
+const cv = $('cv'), ctx = cv.getContext('2d');
+function trace(g, p, close) { g.beginPath(); p.forEach((v, i) => i ? g.lineTo(v.x, v.y) : g.moveTo(v.x, v.y)); if (close) g.closePath(); }
+function line(g, color, w, cap = 'round') { g.strokeStyle = color; g.lineWidth = w; g.lineCap = cap; g.lineJoin = cap === 'round' ? 'round' : 'miter'; g.stroke(); }
+function paint(g, W, H, v) {
+  const [, paper, light, medium, dark] = LOOKS[T.look], S = .3, TH = 1.8;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = paper; g.fillRect(0, 0, W, H);
+  g.setTransform(v.k, 0, 0, v.k, v.x, v.y); g.miterLimit = 4;
+  for (const r of city.roads) { trace(g, r); line(g, medium, 2 + S, 'butt'); trace(g, r); line(g, paper, 2 - S); }
+  for (const p of city.patches) {
+    const w = p.ward, big = w.type === 'var' || w.type === 'templom';
+    if (big) for (const b of w.geometry) { trace(g, b, true); line(g, dark, S * (w.type === 'var' ? 4 : 2), 'butt'); }
+    for (const b of w.geometry) { trace(g, b, true); g.fillStyle = w.type === 'park' ? medium : light; g.fill(); if (!big) line(g, w.type === 'park' ? medium : dark, S, 'butt'); }
+  }
+  const wall = (w, r) => {
+    trace(g, w.shape, true); line(g, dark, TH);
+    for (const q of w.gates) { const a = P.prev(w.shape, q), b = P.next(w.shape, q), l = Math.hypot(b.x - a.x, b.y - a.y) || 1, dx = (b.x - a.x) / l * TH * 1.5, dy = (b.y - a.y) / l * TH * 1.5; trace(g, [{ x: q.x - dx, y: q.y - dy }, { x: q.x + dx, y: q.y + dy }]); line(g, dark, TH * 2, 'butt'); }
+    g.fillStyle = dark; for (const t of w.towers) { g.beginPath(); g.arc(t.x, t.y, r, 0, 7); g.fill(); }
+  };
+  if (city.wall) wall(city.wall, TH);
+  if (city.citadel) wall(city.citadel.ward.wall, TH * 1.5);
+  // feliratok (a képernyőn állandó olvasható méretben)
+  g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const text = (s, x, y, px, weight) => { g.font = `${weight} ${px}px "Palatino Linotype",Georgia,serif`; g.strokeStyle = paper; g.lineWidth = px / 3.5; g.strokeText(s, x, y); g.fillStyle = dark; g.fillText(s, x, y); };
+  // előbb a saját feliratok, aztán a különleges negyedek, végül a gyakoriak; ami ráfedne egy másikra, kimarad (nagyításkor előjön)
+  const px = Math.min(W, H) / 56, rank = t => ({ iparos: 3, nyomor: 2, kapu: 1 }[t] || 0), boxes = [];
+  city.patches.map((p, i) => ({ own: T.labels[i], p, s: T.labels[i] || (T.showWards && p.withinCity ? WARD[p.ward.type] : '') })).filter(l => l.s)
+    .sort((a, b) => !!b.own - !!a.own || rank(a.p.ward.type) - rank(b.p.ward.type)).forEach(l => {
+      const c = P.centroid(l.p.shape), x = c.x * v.k + v.x, y = c.y * v.k + v.y, size = l.own ? px * 1.15 : px, w = l.s.length * size * .27 + size * .4;
+      if (!l.own && boxes.some(b => Math.abs(b.x - x) < b.w + w && Math.abs(b.y - y) < size * 1.5)) return;
+      boxes.push({ x, y, w }); text(l.s, x, y, size, l.own ? 700 : 400);
+    });
+  if (T.showName && T.name) text(T.name, W / 2, H * .055, Math.min(W, H) / 19, 400);
+}
+let raf = 0; const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (city) paint(ctx, cv.width, cv.height, view); }); };
+const whole = (W, H) => ({ k: Math.min(W, H) * .46 / city.radius, x: W / 2, y: H / 2 + H * .02 });
+function fit() { if (city) { view = whole(cv.width, cv.height); draw(); } }
+new ResizeObserver(() => {
+  const d = devicePixelRatio || 1, w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h || (w === cv.width && h === cv.height)) return;
+  const ox = cv.width, oy = cv.height, first = !cv.dataset.ok; cv.dataset.ok = 1; cv.width = w; cv.height = h;
+  if (first) fit(); else { view.x += (w - ox) / 2; view.y += (h - oy) / 2; draw(); }
+}).observe(cv);
+
+// ───── egér ─────
+const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+const at = p => { const q = { x: (p.x - view.x) / view.k, y: (p.y - view.y) / view.k }; return city ? city.patches.findIndex(o => P.inside(o.shape, q)) : -1; };
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e), base = whole(cv.width, cv.height).k, k = Math.max(base * .4, Math.min(base * 14, view.k * Math.exp(-e.deltaY * .0014))), f = k / view.k; view = { k, x: p.x - (p.x - view.x) * f, y: p.y - (p.y - view.y) * f }; draw(); }, { passive: false });
+let drag = null, clickT = 0;
+cv.addEventListener('pointerdown', e => { const p = pos(e); drag = { p, x: view.x, y: view.y, moved: false }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  const p = pos(e);
+  if (drag) { if (Math.hypot(p.x - drag.p.x, p.y - drag.p.y) > 5) drag.moved = true; if (drag.moved) { cv.classList.add('drag'); view.x = drag.x + p.x - drag.p.x; view.y = drag.y + p.y - drag.p.y; draw(); } return; }
+  const i = at(p), s = i < 0 ? '' : T.labels[i] || WARD[city.patches[i].ward.type]; $('tip').hidden = !s; $('tip').textContent = s;
+});
+cv.addEventListener('pointerleave', () => { $('tip').hidden = true; });
+cv.addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); });
+cv.addEventListener('pointerup', () => {
+  const d = drag; drag = null; cv.classList.remove('drag'); if (!d || d.moved) return;
+  clearTimeout(clickT); const i = at(d.p); if (i < 0) return;
+  clickT = setTimeout(() => {   // a dupla kattintás ne nyisson kérdést
+    const s = prompt(`Felirat ide (${WARD[city.patches[i].ward.type] || 'mező'}). Üresen hagyva törlöd:`, T.labels[i] || ''); if (s === null) return;
+    if (s.trim()) T.labels[i] = s.trim().slice(0, 50); else delete T.labels[i]; save(); draw();
+  }, 320);
+});
+cv.addEventListener('dblclick', () => { clearTimeout(clickT); fit(); });
+
+// ───── vezérlők ─────
+$('sizes').innerHTML = SIZES.map((s, i) => `<button class="btn" type="button" data-i="${i}">${s[0]}</button>`).join('');
+$('sizes').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { const s = SIZES[b.dataset.i]; T.size = rnd(s[1], s[2]); make(true); } };
+for (const id of ['walls', 'citadel', 'plaza']) { $(id).innerHTML = '<option value="">🎲 véletlen</option><option value="i">van</option><option value="n">nincs</option>'; $(id).onchange = () => { T[id] = $(id).value; T.labels = {}; make(false); }; }
+$('look').innerHTML = Object.entries(LOOKS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+$('look').onchange = () => { T.look = $('look').value; save(); draw(); };
+$('again').onclick = () => make(true);
+$('name').oninput = () => { T.name = $('name').value; save(); draw(); };
+$('rename').onclick = () => { T.name = newName(); save(); sync(); draw(); };
+for (const id of ['showName', 'showWards']) $(id).onclick = () => { T[id] = !T[id]; save(); sync(); draw(); };
+function sync() {
+  $('name').value = T.name; $('look').value = T.look; for (const id of ['walls', 'citadel', 'plaza']) $(id).value = T[id];
+  for (const id of ['showName', 'showWards']) { $(id).classList.toggle('on', T[id]); $(id).setAttribute('aria-pressed', T[id]); }
+  [...$('sizes').children].forEach((b, i) => b.classList.toggle('on', T.size >= SIZES[i][1] && T.size < SIZES[i][2]));
+  $('saved').replaceChildren(...D.saved.map((s, i) => {
+    const r = document.createElement('div'); r.className = 'saved';
+    const o = document.createElement('button'); o.className = 'btn'; o.type = 'button'; o.textContent = s.name || 'Névtelen város'; o.onclick = () => { T = JSON.parse(JSON.stringify(s)); make(false); };
+    const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = '×'; x.title = 'Törlés'; x.setAttribute('aria-label', `${s.name} törlése`); x.onclick = () => { if (confirm(`Törlöd: ${s.name}?`)) { D.saved.splice(i, 1); save(); sync(); } };
+    r.append(o, x); return r;
+  }));
+}
+$('keep').onclick = () => { const c = JSON.parse(JSON.stringify(T)), i = D.saved.findIndex(s => s.seed === c.seed && s.size === c.size); if (i < 0) D.saved.unshift(c); else D.saved[i] = c; save(); sync(); toast('⭐ Elmentve'); };
+
+// ───── kivitel: mindig az egész város, 2400×2400 képpont ─────
+function picture(type) { const c = document.createElement('canvas'); c.width = c.height = 2400; paint(c.getContext('2d'), 2400, 2400, whole(2400, 2400)); return c.toDataURL(type, .9); }
+const told = (r, ok) => toast(!EMBED ? 'A programból megnyitva működik.' : r && r.ok ? ok(r) : r && r.error === 'no-campaign' ? 'Előbb nyiss meg egy kampányt a VTT-ben.' : 'Nem sikerült elküldeni a VTT-nek.');
+$('png').onclick = () => { const a = document.createElement('a'); a.href = picture('image/png'); a.download = (T.name || 'varos').replace(/[^\p{L}\p{N} _-]+/gu, '') + '.png'; a.click(); toast('⬇ Letöltve'); };
+$('toScene').onclick = async () => { if (EMBED && !confirm('A megnyitott kampány aktív jelenetének hátterét erre a városra cseréled. Mehet?')) return; told(await ask('feli-scene-map', { src: EMBED ? picture('image/jpeg') : '' }), r => `🗺 Háttér lett a(z) „${r.campaign.name}” kampányban`); };
+$('toHandout').onclick = async () => told(await ask('feli-wiki-to-handout', { handout: { title: T.name || 'Város', text: '', imageSrc: EMBED ? picture('image/jpeg') : '' } }), r => `📜 Handout lett a(z) „${r.campaign.name}” kampányban`);
+$('toWiki').onclick = async () => { if (!EMBED) { told(); return; } const t = prompt('Melyik wikioldal borítóképe legyen? (ha nincs ilyen, létrejön)', T.name); if (t && t.trim()) await ask('feli-wiki-cover', { title: t.trim(), cat: 'place', src: picture('image/jpeg') }); };
+$('back').onclick = leave;
+addEventListener('keydown', e => {
+  if (/INPUT|SELECT/.test(e.target.tagName)) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.key === 'Escape') leave(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); make(true); }
+});
+make(false);
+</script>
+</body>
+</html>

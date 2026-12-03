@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Alaprajz-rajzoló – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#0d0b0a;--line:rgba(198,161,91,.24);--brass:#c6a15b;--hi:#ecd08f;--bone:#ece2cf;--mute:#ab9f8b;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--ink)}
+body{margin:0;min-height:100vh;color:var(--bone);font:15px/1.45 var(--sans);background:radial-gradient(1100px 600px at 50% -160px,rgba(170,82,38,.24),transparent 68%),var(--ink);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+header{padding:12px clamp(12px,2.5vw,32px) 4px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;border:1px solid transparent;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px;cursor:pointer}
+.back:hover{color:var(--bone);border-color:var(--line)}
+.suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:2px 0 0;padding-bottom:.12em;font:400 clamp(24px,2.6vw,32px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px clamp(12px,2.5vw,32px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn.on{background:rgba(198,161,91,.25);border-color:var(--hi);color:var(--hi)}
+.btn.primary{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+.sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+.wrap{padding:6px clamp(12px,2.5vw,32px) 24px;display:grid;place-items:center}
+canvas{max-width:100%;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:crosshair;touch-action:none}
+.hint{font-size:12.5px;color:var(--mute);padding:0 clamp(12px,2.5vw,32px)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221a15;border:1px solid var(--brass);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" id="backLink" href="index.html"><span id="backIcon">←</span> <span id="backText">Vissza a főmenübe</span></a>
+  <div><p class="suite">Feli's Dungeon Tools</p><h1>Alaprajz-rajzoló</h1></div>
+  <div style="flex:1"></div>
+  <select id="planSel" title="Alaprajzaim"></select>
+  <button class="btn" id="newPlan" type="button">＋ Új</button>
+  <button class="btn" id="renPlan" type="button" title="Átnevezés">✏️</button>
+  <button class="btn" id="delPlan" type="button" title="Törlés">🗑</button>
+</header>
+<div class="bar" id="tools">
+  <button class="btn" data-t="select" type="button" title="Kijelölés és mozgatás (V)">🖐 Mozgat</button>
+  <button class="btn on" data-t="rect" type="button" title="Szögletes terem: húzd ki (R)">⬛ Terem</button>
+  <button class="btn" data-t="circle" type="button" title="Kerek terem: húzd ki a közepétől (C)">⚪ Kerek terem</button>
+  <button class="btn" data-t="wall" type="button" title="Fal: húzd ki (W)">▬ Fal</button>
+  <button class="btn" data-t="door" type="button" title="Ajtó: húzd ki a falon (D)">🚪 Ajtó</button>
+  <button class="btn" data-t="text" type="button" title="Felirat: kattints oda (T)">🔤 Felirat</button>
+  <span class="sep"></span>
+  <button class="btn" id="undo" type="button" title="Visszavonás (Ctrl+Z)">↶</button>
+  <button class="btn" id="delSel" type="button" title="Kijelölt törlése (Delete)">✕ Törlés</button>
+  <select id="look" title="Kinézet"><option value="pergamen">📜 Pergamen</option><option value="sotet">🌙 Sötét</option><option value="tervrajz">📐 Tervrajz</option></select>
+  <span class="sep"></span>
+  <button class="btn primary" id="toWiki" type="button" title="Borítóképnek egy wikioldalra (ha nincs ilyen, létrejön)">📖 A wikibe</button>
+  <button class="btn" id="toVtt" type="button" title="Handoutként a megnyitott kampányba">📜 Handout</button>
+  <button class="btn" id="dl" type="button">⬇ PNG</button>
+</div>
+<p class="hint">Dupla kattintás egy teremre: név adása. A rajz a rácshoz igazodik; minden automatikusan mentődik (ezen a gépen).</p>
+<div class="wrap"><canvas id="cv" width="1400" height="960"></canvas></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "feli.alaprajzok", G = 40;
+const EMBED = window.parent !== window;
+function closeEmbed() { try { window.parent.postMessage({ type: "feli-tool-close" }, "*"); } catch (e) {} }
+if (EMBED) { const b = $("backLink"); b.removeAttribute("href"); b.setAttribute("role", "button"); b.tabIndex = 0; $("backIcon").textContent = "✕"; $("backText").textContent = "Vissza"; b.addEventListener("click", closeEmbed); }
+let tT; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => t.classList.remove("on"), 3200); }
+let reqN = 0; const wait = new Map();
+addEventListener("message", e => { if (e.source === window.parent && e.data && wait.has(e.data.reqId)) { wait.get(e.data.reqId)(e.data); wait.delete(e.data.reqId); } });
+const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = "ap" + (++reqN); wait.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, "*"); setTimeout(() => { if (wait.has(reqId)) { wait.delete(reqId); res(null); } }, 3000); });
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+let data;
+try { data = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { data = null; }
+if (!data || !Array.isArray(data.plans) || !data.plans.length) data = { plans: [{ id: uid(), name: "Első alaprajz", look: "pergamen", items: [] }], cur: null };
+if (!data.plans.some(p => p.id === data.cur)) data.cur = data.plans[0].id;
+const plan = () => data.plans.find(p => p.id === data.cur);
+let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast("Nem sikerült menteni: betelt a tároló."); } }, 300); };
+const hist = []; const snap = () => { hist.push(JSON.stringify(plan().items)); if (hist.length > 60) hist.shift(); };
+
+let tool = "rect", sel = null, drag = null;
+const cv = $("cv"), g = cv.getContext("2d");
+const LOOKS = {
+  pergamen: { bg: "#ead6a8", grid: "rgba(120,80,30,.16)", room: "rgba(255,248,230,.85)", wall: "#3b2614", text: "#3b2614", door: "#8a5a22" },
+  sotet: { bg: "#17120f", grid: "rgba(198,161,91,.10)", room: "rgba(60,46,36,.85)", wall: "#d9c08a", text: "#ecd08f", door: "#c9524d" },
+  tervrajz: { bg: "#123c6b", grid: "rgba(255,255,255,.10)", room: "rgba(30,80,140,.6)", wall: "#e8f3ff", text: "#e8f3ff", door: "#ffd25a" }
+};
+const snapV = v => Math.round(v / (G / 2)) * (G / 2);
+function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
+function draw(exporting) {
+  const L = LOOKS[plan().look] || LOOKS.pergamen, W = cv.width, H = cv.height;
+  g.fillStyle = L.bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = L.grid; g.lineWidth = 1;
+  for (let x = 0; x <= W; x += G) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+  for (let y = 0; y <= H; y += G) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+  const items = plan().items;
+  // termek (kitöltés), aztán falak, ajtók, feliratok
+  for (const it of items) {
+    if (it.type === "rect" || it.type === "circle") {
+      g.fillStyle = L.room; g.strokeStyle = L.wall; g.lineWidth = 6; g.beginPath();
+      if (it.type === "rect") g.rect(it.x, it.y, it.w, it.h); else g.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+      g.fill(); g.stroke();
+      if (it.label) { g.fillStyle = L.text; g.font = `600 20px "Palatino Linotype",Georgia,serif`; g.textAlign = "center"; g.textBaseline = "middle"; const c = center(it); g.fillText(it.label, c.x, c.y); }
+    }
+  }
+  for (const it of items) {
+    if (it.type === "wall") { g.strokeStyle = L.wall; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(it.x1, it.y1); g.lineTo(it.x2, it.y2); g.stroke(); }
+    if (it.type === "door") {
+      g.strokeStyle = L.bg; g.lineWidth = 10; g.lineCap = "butt"; g.beginPath(); g.moveTo(it.x1, it.y1); g.lineTo(it.x2, it.y2); g.stroke();
+      g.strokeStyle = L.door; g.lineWidth = 4; g.beginPath(); g.moveTo(it.x1, it.y1); g.lineTo(it.x2, it.y2); g.stroke();
+      const mx = (it.x1 + it.x2) / 2, my = (it.y1 + it.y2) / 2; g.fillStyle = L.door; g.beginPath(); g.arc(mx, my, 5, 0, Math.PI * 2); g.fill();
+    }
+    if (it.type === "text") { g.fillStyle = L.text; g.font = `${it.size || 22}px "Palatino Linotype",Georgia,serif`; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(it.t, it.x, it.y); }
+  }
+  if (!exporting && sel) { const b = bounds(sel); g.strokeStyle = "#ffcf5a"; g.setLineDash([6, 5]); g.lineWidth = 2; g.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12); g.setLineDash([]); }
+  if (!exporting && drag && drag.preview) { g.globalAlpha = .6; const it = drag.preview; g.strokeStyle = L.wall; g.lineWidth = 4; g.beginPath(); if (it.type === "rect") g.rect(it.x, it.y, it.w, it.h); else if (it.type === "circle") g.arc(it.x, it.y, it.r, 0, Math.PI * 2); else { g.moveTo(it.x1, it.y1); g.lineTo(it.x2, it.y2); } g.stroke(); g.globalAlpha = 1; }
+}
+function center(it) { return it.type === "rect" ? { x: it.x + it.w / 2, y: it.y + it.h / 2 } : { x: it.x, y: it.y }; }
+function bounds(it) {
+  if (it.type === "rect") return { x: it.x, y: it.y, w: it.w, h: it.h };
+  if (it.type === "circle") return { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 };
+  if (it.type === "text") { g.font = `${it.size || 22}px Georgia`; return { x: it.x, y: it.y - 14, w: g.measureText(it.t).width, h: 28 }; }
+  return { x: Math.min(it.x1, it.x2), y: Math.min(it.y1, it.y2), w: Math.abs(it.x2 - it.x1), h: Math.abs(it.y2 - it.y1) };
+}
+function hit(p) {
+  const items = plan().items;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    if (it.type === "wall" || it.type === "door") { const dx = it.x2 - it.x1, dy = it.y2 - it.y1, l = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - it.x1) * dx + (p.y - it.y1) * dy) / l)); if (Math.hypot(p.x - (it.x1 + t * dx), p.y - (it.y1 + t * dy)) < 10) return it; continue; }
+    if (it.type === "circle") { if (Math.hypot(p.x - it.x, p.y - it.y) <= it.r) return it; continue; }
+    const b = bounds(it); if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return it;
+  }
+  return null;
+}
+function setTool(t) { tool = t; document.querySelectorAll("#tools [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t)); cv.style.cursor = t === "select" ? "default" : "crosshair"; }
+document.querySelectorAll("#tools [data-t]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.t)));
+cv.addEventListener("pointerdown", e => {
+  const p = pos(e), s = { x: snapV(p.x), y: snapV(p.y) };
+  cv.setPointerCapture(e.pointerId);
+  if (tool === "select") {
+    sel = hit(p);
+    if (sel) { snap(); drag = { mode: "move", sx: p.x, sy: p.y, orig: JSON.parse(JSON.stringify(sel)) }; }
+    draw(); return;
+  }
+  if (tool === "text") { const t = prompt("Felirat:", ""); if (t) { snap(); plan().items.push({ id: uid(), type: "text", x: s.x, y: s.y, t: t.slice(0, 80), size: 22 }); save(); draw(); } return; }
+  drag = { mode: "draw", sx: s.x, sy: s.y, preview: null };
+});
+cv.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = pos(e), s = { x: snapV(p.x), y: snapV(p.y) };
+  if (drag.mode === "move") {
+    const dx = snapV(p.x - drag.sx), dy = snapV(p.y - drag.sy), o = drag.orig;
+    if ("x" in o) { sel.x = o.x + dx; sel.y = o.y + dy; } else { sel.x1 = o.x1 + dx; sel.y1 = o.y1 + dy; sel.x2 = o.x2 + dx; sel.y2 = o.y2 + dy; }
+    draw(); return;
+  }
+  const x = Math.min(drag.sx, s.x), y = Math.min(drag.sy, s.y);
+  drag.preview = tool === "rect" ? { type: "rect", x, y, w: Math.abs(s.x - drag.sx), h: Math.abs(s.y - drag.sy) }
+    : tool === "circle" ? { type: "circle", x: drag.sx, y: drag.sy, r: Math.hypot(s.x - drag.sx, s.y - drag.sy) }
+    : { type: tool, x1: drag.sx, y1: drag.sy, x2: s.x, y2: s.y };
+  draw();
+});
+cv.addEventListener("pointerup", () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.mode === "move") { save(); draw(); return; }
+  const it = d.preview;
+  if (it && ((it.type === "rect" && it.w >= G / 2 && it.h >= G / 2) || (it.type === "circle" && it.r >= G / 2) || ((it.type === "wall" || it.type === "door") && Math.hypot(it.x2 - it.x1, it.y2 - it.y1) >= G / 2))) {
+    snap(); it.id = uid(); plan().items.push(it); save();
+  }
+  draw();
+});
+cv.addEventListener("dblclick", e => {
+  const it = hit(pos(e));
+  if (it && (it.type === "rect" || it.type === "circle")) { const t = prompt("A terem neve:", it.label || ""); if (t !== null) { snap(); it.label = t.slice(0, 60); save(); draw(); } }
+  else if (it && it.type === "text") { const t = prompt("Felirat:", it.t); if (t) { snap(); it.t = t.slice(0, 80); save(); draw(); } }
+});
+function delSelected() { if (!sel) return; snap(); plan().items = plan().items.filter(x => x !== sel); sel = null; save(); draw(); }
+function undo() { if (!hist.length) return; plan().items = JSON.parse(hist.pop()); sel = null; save(); draw(); }
+$("delSel").addEventListener("click", delSelected);
+$("undo").addEventListener("click", undo);
+$("look").addEventListener("change", () => { plan().look = $("look").value; save(); draw(); });
+addEventListener("keydown", e => {
+  if (/INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === "Escape") { if (sel) { sel = null; draw(); } else if (EMBED) closeEmbed(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); delSelected(); return; }
+  const k = { v: "select", r: "rect", c: "circle", w: "wall", d: "door", t: "text" }[e.key.toLowerCase()];
+  if (k && !e.ctrlKey) setTool(k);
+});
+function renderPlans() {
+  $("planSel").replaceChildren(...data.plans.map(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; o.selected = p.id === data.cur; return o; }));
+  $("look").value = plan().look || "pergamen";
+}
+$("planSel").addEventListener("change", () => { data.cur = $("planSel").value; sel = null; hist.length = 0; save(); renderPlans(); draw(); });
+$("newPlan").addEventListener("click", () => { const n = prompt("Az új alaprajz neve:", "Új alaprajz"); if (!n) return; const p = { id: uid(), name: n.slice(0, 60), look: plan().look, items: [] }; data.plans.push(p); data.cur = p.id; hist.length = 0; save(); renderPlans(); draw(); });
+$("renPlan").addEventListener("click", () => { const n = prompt("Új név:", plan().name); if (!n) return; plan().name = n.slice(0, 60); save(); renderPlans(); });
+$("delPlan").addEventListener("click", () => { if (data.plans.length < 2) { toast("Legalább egy alaprajz kell."); return; } if (!confirm(`Törlöd: ${plan().name}?`)) return; data.plans = data.plans.filter(p => p.id !== data.cur); data.cur = data.plans[0].id; save(); renderPlans(); draw(); });
+const png = () => { const s = sel; sel = null; draw(true); const u = cv.toDataURL("image/png"); sel = s; draw(); return u; };
+$("dl").addEventListener("click", () => { const a = document.createElement("a"); a.href = png(); a.download = plan().name.replace(/[^\p{L}\p{N} _-]+/gu, "").replace(/\s+/g, "_") + ".png"; a.click(); toast("⬇ Letöltve"); });
+$("toWiki").addEventListener("click", async () => {
+  if (!EMBED) { toast("A programból megnyitva működik."); return; }
+  const title = prompt("Melyik wikioldal borítóképe legyen? (ha nincs ilyen, létrejön)", plan().name); if (!title) return;
+  const s = sel; sel = null; draw(true); const src = cv.toDataURL("image/jpeg", .9); sel = s; draw();
+  await ask("feli-wiki-cover", { title: title.trim(), cat: "place", src });
+});
+$("toVtt").addEventListener("click", async () => {
+  if (!EMBED) { toast("A programból megnyitva működik."); return; }
+  const s = sel; sel = null; draw(true); const src = cv.toDataURL("image/jpeg", .9); sel = s; draw();
+  const r = await ask("feli-wiki-to-handout", { handout: { title: plan().name, text: "", imageSrc: src } });
+  if (r && r.ok) toast(`📜 Handout lett a(z) „${r.campaign.name}” kampányban`);
+  else if (r && r.error === "no-campaign") toast("Előbb nyiss meg egy kampányt a VTT-ben.");
+  else toast("Nem sikerült elküldeni a VTT-nek.");
+});
+renderPlans(); setTool("rect"); draw();
+</script>
+</body>
+</html>

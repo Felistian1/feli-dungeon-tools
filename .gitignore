@@ -1,0 +1,11 @@
+# A program futás közben keletkező, gépenként más fájljai
+launcher/regi-exe.bak
+*.bak
+*.tmp
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Fejlesztői beállítások (Claude előnézet)
+.claude/

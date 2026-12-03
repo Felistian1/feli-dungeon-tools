@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Hailey/Hailey.webp",
+  "name": "Hailey",
+  "epithet": "Hailey Brooks",
+  "race": "Human",
+  "role": "A Könyvtár lakója",
+  "age": "18 év (halálakor)",
+  "home": "New York, USA",
+  "desc": "Életében: Középiskolás diák volt, akit hosszú ideig zaklattak és kiközösítettek. A folyamatos megaláztatás, izoláció és a magány végül a halálához vezetett, miután otthon túl sok gyógyszert vett be.\n\nMost: A Végtelen Könyvtárban új történetet kapott. Még mindig küzd a múltja nyomaival, nehezen bízik másokban, és lassan tanulja meg, hogy nincs egyedül.",
+  "ability": "Jelenleg nincs rögzítve hozzá különleges harci képesség.",
+  "note": "",
+  "tags": [],
+  "accent": "arcane",
+  "marked": false,
+  "createdAt": 1795989213881,
+  "updatedAt": 1795989531882,
+  "image": "Hailey.webp"
+}

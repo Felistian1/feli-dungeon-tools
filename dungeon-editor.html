@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Dungeon Szerkesztő – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+  <style>
+    :root{--bg:#1a1a1a;--panel:#242424;--panel2:#1e1e1e;--border:#333;--text:#e5e7eb;--muted:#94a3b8;--accent:#7c3aed;--accent2:#6d28d9;--danger:#ef4444;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,sans-serif;overflow:hidden;}
+    .topbar{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--border);height:44px;flex-shrink:0;}
+    .brand{font-weight:700;font-size:13px;margin-right:4px;white-space:nowrap;}
+    .brand small{display:block;font-weight:400;font-size:10px;color:var(--muted);}
+    .spacer{flex:1;}
+    .tbtn{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+    .tbtn:hover{color:var(--text);border-color:#555;}
+    .tbtn.accent{background:var(--accent);color:white;border-color:var(--accent);}
+    .sep{width:1px;height:20px;background:var(--border);margin:0 2px;}
+    .layout{display:flex;height:calc(100vh - 44px);overflow:hidden;}
+    .sidebar{width:200px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+    .sb-scroll{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;}
+    .sb-scroll::-webkit-scrollbar{width:4px;}
+    .sb-scroll::-webkit-scrollbar-thumb{background:#333;border-radius:4px;}
+    .ptitle{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+    .preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+    .preset-card{background:var(--panel2);border:2px solid var(--border);border-radius:7px;cursor:pointer;overflow:hidden;}
+    .preset-card:hover{border-color:#555;}
+    .preset-card.active{border-color:var(--accent);}
+    .preset-thumb{width:100%;aspect-ratio:1;display:block;}
+    .preset-label{font-size:10px;padding:3px 5px;color:var(--muted);}
+    .tool-group{display:flex;flex-direction:column;gap:4px;}
+    .tool-btn{background:var(--panel2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:7px 9px;cursor:pointer;font-size:12px;text-align:left;display:flex;align-items:center;gap:6px;transition:background .12s,border-color .12s;}
+    .tool-btn:hover{background:#2a2a3a;}
+    .tool-btn.active{background:#2e1d5c;border-color:var(--accent);color:#c4b5fd;}
+    .tool-hint{font-size:10px;color:#555;line-height:1.4;margin-top:3px;}
+    .sr{display:flex;flex-direction:column;gap:2px;margin-bottom:7px;}
+    .sr label{font-size:10px;color:var(--muted);}
+    .sr input[type=color]{width:100%;height:28px;border:1px solid var(--border);border-radius:5px;padding:1px;background:var(--panel2);cursor:pointer;}
+    .sr input[type=range]{width:100%;accent-color:var(--accent);}
+    .sr input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:4px 7px;font-size:12px;}
+    .sr select{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:4px 7px;font-size:12px;}
+    .row2{display:flex;gap:5px;}
+    .row2 .tool-btn{flex:1;justify-content:center;}
+    .stage{flex:1;position:relative;overflow:hidden;background:#121212;}
+    canvas{display:block;width:100%;height:100%;cursor:crosshair;}
+    .right-panel{width:220px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+    .rp-scroll{flex:1;overflow-y:auto;padding:10px;}
+    .rp-scroll::-webkit-scrollbar{width:4px;}
+    .rp-scroll::-webkit-scrollbar-thumb{background:#333;border-radius:4px;}
+    .sec{margin-bottom:14px;}
+    .sec-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
+    .color-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:11px;color:var(--muted);}
+    .color-row input[type=color]{width:26px;height:26px;border:1px solid var(--border);border-radius:5px;padding:1px;background:var(--panel2);cursor:pointer;flex-shrink:0;}
+    .color-hex{font-size:10px;color:#555;}
+    .hint{font-size:10px;color:var(--muted);line-height:1.5;}
+    hr{border:none;border-top:1px solid var(--border);margin:8px 0;}
+    .zoom-badge{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:20px;padding:3px 12px;font-size:11px;color:var(--muted);pointer-events:none;}
+    .status-bar{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:20px;padding:3px 14px;font-size:11px;color:#a78bfa;pointer-events:none;opacity:0;transition:opacity .3s;}
+    .status-bar.visible{opacity:1;}
+    .export-btn{width:100%;margin-top:6px;background:var(--accent);color:white;border:0;border-radius:7px;padding:7px;font-size:12px;cursor:pointer;}
+    .export-btn:hover{filter:brightness(1.1);}
+    .danger-btn{width:100%;margin-top:4px;background:transparent;color:var(--danger);border:1px solid var(--danger);border-radius:7px;padding:6px;font-size:12px;cursor:pointer;}
+    .danger-btn:hover{background:#3a1515;}
+
+    /* Magical Academy responsive layout: fit the actual browser viewport at 100% zoom. */
+    html,body{width:100%;min-width:0;min-height:0;height:100%;overflow:hidden;}
+    body>div:first-child{height:100dvh!important;min-height:0;}
+    .topbar{height:auto;min-height:44px;flex:0 0 auto;flex-wrap:wrap;row-gap:6px;padding:7px clamp(8px,1vw,14px);}
+    .brand{flex:1 1 180px;min-width:150px;}
+    .topbar .spacer{display:none;}
+    .tbtn{flex:0 1 auto;min-height:32px;padding:5px clamp(6px,.8vw,10px);font-size:clamp(10px,.8vw,12px);}
+    .layout{display:grid;grid-template-columns:minmax(165px,clamp(165px,17vw,230px)) minmax(0,1fr) minmax(180px,clamp(180px,19vw,250px));height:calc(100dvh - 54px);min-height:0;width:100%;}
+    .sidebar,.right-panel{width:auto;min-width:0;min-height:0;}
+    .stage{min-width:0;min-height:0;width:100%;height:100%;}
+    .sb-scroll,.rp-scroll{min-width:0;min-height:0;overscroll-behavior:contain;}
+    @media(max-width:900px){
+      .topbar{gap:5px;}
+      .layout{grid-template-columns:minmax(145px,1fr) minmax(155px,1fr);grid-template-rows:minmax(220px,1fr) minmax(180px,36dvh);height:calc(100dvh - 74px);}
+      .stage{grid-column:1/-1;grid-row:1;}
+      .sidebar{grid-column:1;grid-row:2;border-right:1px solid var(--border);}
+      .right-panel{grid-column:2;grid-row:2;border-left:1px solid var(--border);}
+    }
+    @media(max-width:520px){
+      .brand{flex-basis:100%;}
+      .topbar{justify-content:flex-start;}
+      .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(42dvh,1fr) minmax(180px,32dvh) minmax(180px,32dvh);height:calc(100dvh - 100px);}
+      .stage{grid-column:1;grid-row:1;}
+      .sidebar{grid-column:1;grid-row:2;border-right:0;border-bottom:1px solid var(--border);}
+      .right-panel{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--border);}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;}}
+  </style>
+</head>
+<body>
+<div style="display:flex;flex-direction:column;height:100vh;">
+  <div class="topbar">
+    <div class="brand">⬡ Dungeon Szerkesztő <small>Feli's Dungeon Tools</small></div>
+    <div class="spacer"></div>
+    <button class="tbtn" id="undoDBtn">↶ Undo</button>
+    <button class="tbtn" id="redoDBtn">↷ Redo</button>
+    <div class="sep"></div>
+    <button class="tbtn" id="exportImgBtn">⬇ Kép export</button>
+    <button class="tbtn accent" id="sendVttBtn" title="PNG + falak/ajtók átküldése a VTT-nek (a VTT-ben: Falak és ajtók → Dungeon Szerkesztő export betöltése)">➜ Küldés a VTT-nek</button>
+    <button class="tbtn" id="exportJsonBtn">⬇ JSON</button>
+    <button class="tbtn" id="importJsonBtn">⬆ JSON</button>
+    <input type="file" id="importJsonInput" accept=".json" hidden/>
+    <div class="sep"></div>
+    <button class="tbtn" onclick="window.location.href='index.html'">← Vissza VTT-hez</button>
+  </div>
+  <div class="layout">
+    <!-- LEFT -->
+    <div class="sidebar">
+      <div class="sb-scroll">
+        <div>
+          <div class="ptitle">Dungeon Presets</div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+        <hr/>
+        <div>
+          <div class="ptitle">Eszközök</div>
+          <div class="tool-group">
+            <button class="tool-btn active" data-tool="rect">▭ Szoba</button>
+            <button class="tool-btn" data-tool="polygon">⬠ Polygon szoba</button>
+            <button class="tool-btn" data-tool="wall">╱ Fal / vonal</button>
+            <button class="tool-btn" data-tool="door">🚪 Ajtó</button>
+            <button class="tool-btn" data-tool="path">〜 Path / folyosó</button>
+            <button class="tool-btn" data-tool="erase">⌫ Radír</button>
+            <button class="tool-btn" data-tool="pan">✋ Mozgatás</button>
+          </div>
+        </div>
+        <hr/>
+        <!-- RECT OPTIONS -->
+        <div id="optRect">
+          <div class="ptitle">Téglalap</div>
+          <div class="sr"><label>Snap</label>
+            <div class="row2">
+              <button class="tool-btn active" id="snapOnBtn">On <small>S</small></button>
+              <button class="tool-btn" id="snapOffBtn">Off</button>
+            </div>
+          </div>
+          <div class="sr"><label>Sarok lekerekítés: <span id="cornerRadiusVal">0</span>px</label>
+            <input type="range" id="cornerRadius" min="0" max="50" step="2" value="0"/>
+          </div>
+        </div>
+        <!-- POLYGON OPTIONS -->
+        <div id="optPolygon" style="display:none;">
+          <div class="ptitle">Polygon</div>
+          <p class="tool-hint">Kattints a pontokra. Enter vagy dupla kattintás lezárja. Esc megszakítja.</p>
+          <div class="sr"><label>Snap</label>
+            <div class="row2">
+              <button class="tool-btn active" id="polySnapOnBtn">On</button>
+              <button class="tool-btn" id="polySnapOffBtn">Off</button>
+            </div>
+          </div>
+        </div>
+        <!-- WALL OPTIONS -->
+        <div id="optWall" style="display:none;">
+          <div class="ptitle">Fal / vonal</div>
+          <p class="tool-hint">Kattints-húzz egy falszegmenst. Gridre snappel.</p>
+          <div class="sr"><label>Vastagság: <span id="wallToolWidthVal">6</span></label>
+            <input type="range" id="wallToolWidthInput" min="2" max="30" step="1" value="6"/>
+          </div>
+          <div class="sr"><label>Lekerekítés: <span id="wallCapVal">round</span></label>
+            <select id="wallCapSelect">
+              <option value="round">Kerek</option>
+              <option value="square">Szögletes</option>
+              <option value="butt">Lapos</option>
+            </select>
+          </div>
+        </div>
+        <!-- PATH OPTIONS -->
+        <div id="optPath" style="display:none;">
+          <div class="ptitle">Path / folyosó</div>
+          <p class="tool-hint">Kattints több pontra egy görbülő úthoz. Enter/dupla kattintás lezár. Esc megszakít.</p>
+          <div class="sr"><label>Szélesség: <span id="pathWidthVal">40</span></label>
+            <input type="range" id="pathWidthInput" min="10" max="200" step="5" value="40"/>
+          </div>
+          <div class="sr"><label>Snap</label>
+            <div class="row2">
+              <button class="tool-btn active" id="pathSnapOnBtn">On</button>
+              <button class="tool-btn" id="pathSnapOffBtn">Off</button>
+            </div>
+          </div>
+        </div>
+        <hr/>
+        <div class="sr"><label>Grid méret (px)</label>
+          <input type="number" id="gridSizeInput" value="60" min="20" max="200" step="5"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="stage">
+      <canvas id="dungeonCanvas"></canvas>
+      <div class="zoom-badge" id="zoomBadge">100%</div>
+      <div class="status-bar" id="statusBar"></div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+      <div class="rp-scroll">
+        <div class="sec">
+          <div class="sec-title">Falak</div>
+          <div class="color-row">
+            <input type="color" id="wallColorInput" value="#202020"/>
+            <span>Szín</span><span class="color-hex" id="wallColorHex">#202020</span>
+          </div>
+          <div class="sr"><label>Vastagság: <span id="wallWidthVal">5</span></label>
+            <input type="range" id="wallWidthInput" min="2" max="20" step="1" value="5"/>
+          </div>
+          <div class="sr"><label>Érdesség</label>
+            <div class="row2">
+              <button class="tool-btn active" data-rough="0">Off</button>
+              <button class="tool-btn" data-rough="1">1</button>
+              <button class="tool-btn" data-rough="2">2</button>
+              <button class="tool-btn" data-rough="3">3</button>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-title">Padló</div>
+          <div class="color-row">
+            <input type="color" id="floorColorInput" value="#efece0"/>
+            <span>Szín</span><span class="color-hex" id="floorColorHex">#efece0</span>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-title">Grid</div>
+          <div class="sr"><label>Variáns</label>
+            <select id="gridVariantSelect">
+              <option value="clean">Clean</option>
+              <option value="dotted">Dotted</option>
+              <option value="none">Nincs</option>
+            </select>
+          </div>
+          <div class="color-row">
+            <input type="color" id="gridColorInput" value="#555555"/>
+            <span>Szín</span>
+          </div>
+          <div class="sr"><label>Vonalvastagság: <span id="gridWidthVal">1</span></label>
+            <input type="range" id="gridWidthInput" min="1" max="4" step="1" value="1"/>
+          </div>
+        </div>
+        <hr/>
+        <div class="sec">
+          <div class="sec-title">Árnyék</div>
+          <div class="sr">
+            <select id="shadowSelect">
+              <option value="normal">Normal</option>
+              <option value="strong">Erős</option>
+              <option value="none">Nincs</option>
+            </select>
+          </div>
+        </div>
+        <hr/>
+        <button class="export-btn" id="exportPngBtn">⬇ PNG Export</button>
+        <button class="danger-btn" id="clearAllBtn">🗑 Mindent töröl</button>
+        <p class="hint" style="margin-top:8px;">A kész dungeont PNG-ként exportáld, majd töltsd be a VTT-ben térkép képként.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){'use strict';
+const canvas=document.getElementById('dungeonCanvas');
+let ctx=canvas.getContext('2d');
+const mainCtx=ctx;
+
+let settings={gridSize:60,wallColor:'#202020',floorColor:'#efece0',wallWidth:5,roughness:0,cornerRadius:0,gridVariant:'clean',gridColor:'#555555',gridWidth:1,shadow:'normal',preset:'classic',snap:true,wallToolWidth:6,wallCap:'round',pathWidth:40,pathSnap:true,polySnap:true};
+let state={tool:'rect',shapes:[],history:[],redo:[]};
+// draft states per tool
+let rectDraft=null,rectDragStart=null;
+let polygonPts=null; // array of {x,y} while drawing
+let wallDraft=null; // {x1,y1,x2,y2}
+let wallDragStart=null;
+let pathPts=null; // array of {x,y} while drawing
+let spaceDown=false,panStart=null,panDragging=false;
+let mouseWorld={x:0,y:0};
+
+const PRESETS=[
+  {id:'classic',label:'Classic Hatching',hatch:true,hatchAngle:45,floorShift:0},
+  {id:'module',label:'Old School Module',hatch:false,hatchAngle:0,floorShift:6},
+  {id:'clean',label:'Simple Walls',hatch:false,hatchAngle:0,floorShift:0},
+  {id:'cavern',label:'Rough Cavern',hatch:true,hatchAngle:-45,floorShift:-10},
+];
+
+let camera={x:0,y:0,scale:1};
+
+function init(){resizeCanvas();window.addEventListener('resize',resizeCanvas);buildPresets();bindUI();render();}
+
+function resizeCanvas(){
+  const stage=canvas.parentElement;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=stage.clientWidth*dpr;
+  canvas.height=stage.clientHeight*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  render();
+}
+
+function snap(v){
+  if(!settings.snap)return v;
+  const s=settings.gridSize;
+  return Math.round(v/s)*s;
+}
+function snapPt(x,y){return{x:snap(x),y:snap(y)};}
+function snapPath(x,y){
+  if(!settings.pathSnap)return{x,y};
+  const s=settings.gridSize;
+  return{x:Math.round(x/s)*s,y:Math.round(y/s)*s};
+}
+function snapPoly(x,y){
+  if(!settings.polySnap)return{x,y};
+  const s=settings.gridSize;
+  return{x:Math.round(x/s)*s,y:Math.round(y/s)*s};
+}
+function screenToWorld(x,y){return{x:(x-camera.x)/camera.scale,y:(y-camera.y)/camera.scale};}
+function getPos(e){
+  const r=canvas.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*(canvas.clientWidth/r.width),y:(e.clientY-r.top)*(canvas.clientHeight/r.height)};
+}
+
+// ---- RENDER ----
+function render(){
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#161616';ctx.fillRect(0,0,W,H);
+  ctx.save();
+  ctx.translate(camera.x,camera.y);
+  ctx.scale(camera.scale,camera.scale);
+  const preset=PRESETS.find(p=>p.id===settings.preset)||PRESETS[0];
+  state.shapes.forEach(sh=>drawShape(sh,preset));
+  drawDrafts(preset);
+  if(settings.gridVariant!=='none')drawGrid(W,H);
+  ctx.restore();
+  document.getElementById('zoomBadge').textContent=Math.round(camera.scale*100)+'%';
+}
+
+function drawShape(sh,preset){
+  if(sh.type==='rect')drawRect(sh,preset);
+  else if(sh.type==='polygon')drawPolygon(sh,preset);
+  else if(sh.type==='wall')drawWall(sh);
+  else if(sh.type==='path')drawPath(sh);
+}
+
+function drawRect(sh,preset){
+  const{x,y,w,h,cornerRadius:cr=0}=sh;
+  const wallW=settings.wallWidth;
+  ctx.save();
+  ctx.fillStyle=shadeColor(settings.floorColor,preset.floorShift||0);
+  if(cr>0){rrPath(x,y,w,h,cr);ctx.fill();}else ctx.fillRect(x,y,w,h);
+  if(preset.hatch){
+    ctx.save();
+    if(cr>0){rrPath(x,y,w,h,cr);ctx.clip();}else{ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();}
+    drawHatch(x+w/2,y+h/2,Math.max(w,h),preset.hatchAngle||45);
+    ctx.restore();
+  }
+  applyShadow();
+  ctx.strokeStyle=settings.wallColor;ctx.lineWidth=wallW;ctx.lineJoin='miter';ctx.lineCap='square';
+  if(cr>0){rrPath(x,y,w,h,cr);ctx.stroke();}else ctx.strokeRect(x,y,w,h);
+  ctx.shadowBlur=0;
+  if(settings.roughness>0)drawRoughness(x,y,w,h,wallW,settings.roughness);
+  ctx.restore();
+}
+
+function drawPolygon(sh,preset){
+  if(!sh.points||sh.points.length<2)return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(sh.points[0].x,sh.points[0].y);
+  sh.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.closePath();
+  ctx.fillStyle=shadeColor(settings.floorColor,preset.floorShift||0);
+  ctx.fill();
+  if(preset.hatch){
+    ctx.save();ctx.clip();
+    const cx=sh.points.reduce((a,p)=>a+p.x,0)/sh.points.length;
+    const cy=sh.points.reduce((a,p)=>a+p.y,0)/sh.points.length;
+    const ext=sh.points.reduce((m,p)=>Math.max(m,Math.abs(p.x-cx),Math.abs(p.y-cy)),0)*2+60;
+    drawHatch(cx,cy,ext,preset.hatchAngle||45);
+    ctx.restore();
+  }
+  applyShadow();
+  ctx.strokeStyle=settings.wallColor;ctx.lineWidth=settings.wallWidth;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(sh.points[0].x,sh.points[0].y);
+  sh.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.closePath();ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.restore();
+}
+
+function drawWall(sh){
+  ctx.save();
+  applyShadow();
+  ctx.strokeStyle=settings.wallColor;
+  ctx.lineWidth=sh.width||settings.wallToolWidth;
+  ctx.lineCap=sh.cap||settings.wallCap;
+  ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(sh.x1,sh.y1);ctx.lineTo(sh.x2,sh.y2);ctx.stroke();
+  ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  if(sh.kind==='door'){
+    // ajtó: világosabb, barna betét a fal vonalán
+    ctx.strokeStyle='#a16207';
+    ctx.lineWidth=Math.max(2,(sh.width||settings.wallToolWidth)*0.6);
+    ctx.lineCap='butt';
+    ctx.beginPath();ctx.moveTo(sh.x1,sh.y1);ctx.lineTo(sh.x2,sh.y2);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPath(sh){
+  if(!sh.points||sh.points.length<2)return;
+  const w=sh.width||settings.pathWidth;
+  ctx.save();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const trace=()=>{
+    ctx.beginPath();ctx.moveTo(sh.points[0].x,sh.points[0].y);
+    for(let i=1;i<sh.points.length;i++)ctx.lineTo(sh.points[i].x,sh.points[i].y);
+  };
+  // wall outline: full-width stroke in wall colour
+  applyShadow();
+  ctx.strokeStyle=settings.wallColor;
+  ctx.lineWidth=w;
+  trace();ctx.stroke();
+  ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  // floor: narrower stroke on top leaves the wall visible on both sides
+  const inner=w-settings.wallWidth*2;
+  if(inner>0){
+    ctx.strokeStyle=shadeColor(settings.floorColor,0);
+    ctx.lineWidth=inner;
+    trace();ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDrafts(preset){
+  // rect draft
+  if(rectDraft){
+    ctx.save();ctx.setLineDash([7,5]);
+    ctx.strokeStyle='#818cf8';ctx.lineWidth=2/camera.scale;
+    if(rectDraft.cr>0){rrPath(rectDraft.x,rectDraft.y,rectDraft.w,rectDraft.h,rectDraft.cr);ctx.stroke();}
+    else ctx.strokeRect(rectDraft.x,rectDraft.y,rectDraft.w,rectDraft.h);
+    ctx.restore();
+  }
+  // polygon draft
+  if(polygonPts&&polygonPts.length>0){
+    ctx.save();
+    ctx.strokeStyle='#818cf8';ctx.lineWidth=2/camera.scale;ctx.setLineDash([6,5]);
+    ctx.fillStyle='rgba(99,102,241,0.12)';
+    ctx.beginPath();ctx.moveTo(polygonPts[0].x,polygonPts[0].y);
+    polygonPts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(mouseWorld.x,mouseWorld.y);
+    ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(polygonPts[0].x,polygonPts[0].y);
+    polygonPts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(mouseWorld.x,mouseWorld.y);ctx.stroke();
+    // dots
+    polygonPts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4/camera.scale,0,Math.PI*2);ctx.fillStyle='#818cf8';ctx.fill();});
+    ctx.restore();
+  }
+  // wall draft
+  if(wallDraft){
+    ctx.save();ctx.setLineDash([7,5]);
+    ctx.strokeStyle='#818cf8';ctx.lineWidth=settings.wallToolWidth;
+    ctx.lineCap=settings.wallCap;
+    ctx.beginPath();ctx.moveTo(wallDraft.x1,wallDraft.y1);ctx.lineTo(wallDraft.x2,wallDraft.y2);ctx.stroke();
+    ctx.restore();
+  }
+  // path draft
+  if(pathPts&&pathPts.length>0){
+    ctx.save();
+    ctx.strokeStyle=shadeColor(settings.floorColor,0);ctx.lineWidth=settings.pathWidth;
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(pathPts[0].x,pathPts[0].y);
+    pathPts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(mouseWorld.x,mouseWorld.y);ctx.stroke();
+    ctx.strokeStyle='#818cf8';ctx.lineWidth=2/camera.scale;ctx.setLineDash([6,5]);
+    ctx.beginPath();ctx.moveTo(pathPts[0].x,pathPts[0].y);
+    pathPts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(mouseWorld.x,mouseWorld.y);ctx.stroke();
+    pathPts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4/camera.scale,0,Math.PI*2);ctx.fillStyle='#818cf8';ctx.fill();});
+    ctx.restore();
+  }
+}
+
+function drawGrid(W,H){
+  const tl=screenToWorld(0,0),br=screenToWorld(W,H);
+  const sz=settings.gridSize;
+  ctx.save();ctx.strokeStyle=settings.gridColor;ctx.lineWidth=(settings.gridWidth||1)/camera.scale;ctx.globalAlpha=0.3;
+  if(settings.gridVariant==='dotted'){
+    const dr=1.6/camera.scale;
+    ctx.globalAlpha=0.6;
+    for(let gx=Math.floor(tl.x/sz)*sz;gx<=br.x+sz;gx+=sz)
+      for(let gy=Math.floor(tl.y/sz)*sz;gy<=br.y+sz;gy+=sz){
+        ctx.beginPath();ctx.arc(gx,gy,dr,0,Math.PI*2);ctx.fillStyle=settings.gridColor;ctx.fill();
+      }
+  }else{
+    for(let gx=Math.floor(tl.x/sz)*sz;gx<=br.x+sz;gx+=sz){ctx.beginPath();ctx.moveTo(gx,tl.y);ctx.lineTo(gx,br.y);ctx.stroke();}
+    for(let gy=Math.floor(tl.y/sz)*sz;gy<=br.y+sz;gy+=sz){ctx.beginPath();ctx.moveTo(tl.x,gy);ctx.lineTo(br.x,gy);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;ctx.restore();
+}
+
+function drawHatch(cx,cy,ext,angle){
+  const a=(angle||45)*Math.PI/180;
+  ctx.strokeStyle='rgba(0,0,0,0.07)';ctx.lineWidth=0.8/camera.scale;
+  const step=13;
+  for(let i=-ext;i<ext;i+=step){
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(a+Math.PI/2)*i-Math.cos(a)*ext,cy+Math.sin(a+Math.PI/2)*i-Math.sin(a)*ext);
+    ctx.lineTo(cx+Math.cos(a+Math.PI/2)*i+Math.cos(a)*ext,cy+Math.sin(a+Math.PI/2)*i+Math.sin(a)*ext);
+    ctx.stroke();
+  }
+}
+
+function applyShadow(){
+  if(settings.shadow==='none')return;
+  ctx.shadowColor='rgba(0,0,0,'+(settings.shadow==='strong'?'0.45':'0.22')+')';
+  ctx.shadowBlur=settings.shadow==='strong'?22:12;
+}
+
+function drawRoughness(x,y,w,h,wallW,rough){
+  ctx.strokeStyle=settings.wallColor;ctx.lineWidth=Math.max(1,wallW*0.28);
+  const count=rough*14;
+  for(let i=0;i<count;i++){
+    const edge=i%4,t=(i/count*4)%1,jitter=(Math.random()-0.5)*wallW*0.85;
+    ctx.beginPath();
+    if(edge===0){const px=x+t*w;ctx.moveTo(px,y);ctx.lineTo(px+jitter,y-wallW*0.6);}
+    else if(edge===1){const py=y+t*h;ctx.moveTo(x+w,py);ctx.lineTo(x+w+wallW*0.6,py+jitter);}
+    else if(edge===2){const px=x+t*w;ctx.moveTo(px,y+h);ctx.lineTo(px+jitter,y+h+wallW*0.6);}
+    else{const py=y+t*h;ctx.moveTo(x,py);ctx.lineTo(x-wallW*0.6,py+jitter);}
+    ctx.stroke();
+  }
+}
+
+function rrPath(x,y,w,h,r){
+  r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+
+function shadeColor(hex,amt){
+  const raw=(hex||'#808080').replace('#','').padEnd(6,'0').slice(0,6);
+  const n=parseInt(raw,16);
+  const c=v=>Math.max(0,Math.min(255,v));
+  return`rgb(${c((n>>16)+amt)},${c(((n>>8)&255)+amt)},${c((n&255)+amt)})`;
+}
+
+// ---- INPUT ----
+canvas.addEventListener('mousedown',e=>{
+  const pos=getPos(e);
+  const world=screenToWorld(pos.x,pos.y);
+  mouseWorld=world;
+  if(e.button===1||spaceDown){panStart={mx:pos.x,my:pos.y,cx:camera.x,cy:camera.y};panDragging=true;canvas.style.cursor='grabbing';return;}
+  const t=state.tool;
+  if(t==='rect'){
+    const s=snapPt(world.x,world.y);
+    rectDragStart=s;rectDraft={x:s.x,y:s.y,w:settings.gridSize,h:settings.gridSize,cr:settings.cornerRadius};
+    render();return;
+  }
+  if(t==='polygon'){
+    const s=snapPoly(world.x,world.y);
+    if(!polygonPts)polygonPts=[];
+    // close if clicking near first point
+    if(polygonPts.length>=3){
+      const fp=polygonPts[0],d=Math.hypot(s.x-fp.x,s.y-fp.y);
+      if(d<15/camera.scale){commitPolygon();return;}
+    }
+    polygonPts.push(s);render();return;
+  }
+  if(t==='wall'||t==='door'){
+    const s=snapPt(world.x,world.y);
+    wallDragStart=s;wallDraft={x1:s.x,y1:s.y,x2:s.x,y2:s.y};
+    render();return;
+  }
+  if(t==='path'){
+    const s=snapPath(world.x,world.y);
+    if(!pathPts)pathPts=[];
+    if(pathPts.length>=2){
+      const lp=pathPts[pathPts.length-1],d=Math.hypot(s.x-lp.x,s.y-lp.y);
+      if(d<8/camera.scale){commitPath();return;}
+    }
+    pathPts.push(s);render();return;
+  }
+  if(t==='erase'){eraseAt(world);return;}
+  if(t==='pan'){panStart={mx:pos.x,my:pos.y,cx:camera.x,cy:camera.y};panDragging=true;canvas.style.cursor='grabbing';}
+});
+
+canvas.addEventListener('dblclick',e=>{
+  const t=state.tool;
+  if(t==='polygon'&&polygonPts&&polygonPts.length>=3){commitPolygon();return;}
+  if(t==='path'&&pathPts&&pathPts.length>=2){commitPath();}
+});
+
+window.addEventListener('mousemove',e=>{
+  const pos=getPos(e);
+  const world=screenToWorld(pos.x,pos.y);
+  mouseWorld=world;
+  if(panDragging&&panStart){
+    camera.x=panStart.cx+(pos.x-panStart.mx);
+    camera.y=panStart.cy+(pos.y-panStart.my);
+    render();return;
+  }
+  if(rectDragStart&&rectDraft){
+    const ex=snap(world.x),ey=snap(world.y);
+    const x=Math.min(rectDragStart.x,ex),y=Math.min(rectDragStart.y,ey);
+    const w=Math.max(settings.gridSize/2,Math.abs(ex-rectDragStart.x));
+    const h=Math.max(settings.gridSize/2,Math.abs(ey-rectDragStart.y));
+    rectDraft={x,y,w,h,cr:settings.cornerRadius};
+    render();return;
+  }
+  if(wallDragStart&&wallDraft){
+    const ex=snap(world.x),ey=snap(world.y);
+    wallDraft={x1:wallDragStart.x,y1:wallDragStart.y,x2:ex,y2:ey};
+    render();return;
+  }
+  if((polygonPts||pathPts)&&(state.tool==='polygon'||state.tool==='path')){render();return;}
+  if(state.tool==='erase'&&e.buttons===1){eraseAt(world);}
+});
+
+window.addEventListener('mouseup',e=>{
+  if(panDragging){panDragging=false;panStart=null;canvas.style.cursor=spaceDown?'grab':idleCursor();render();return;}
+  if(rectDragStart&&rectDraft){
+    pushHistory();state.shapes.push({type:'rect',x:rectDraft.x,y:rectDraft.y,w:rectDraft.w,h:rectDraft.h,cornerRadius:rectDraft.cr});
+    rectDraft=null;rectDragStart=null;render();return;
+  }
+  if(wallDragStart&&wallDraft){
+    const d=Math.hypot(wallDraft.x2-wallDraft.x1,wallDraft.y2-wallDraft.y1);
+    if(d>4){pushHistory();state.shapes.push({type:'wall',kind:state.tool==='door'?'door':'wall',x1:wallDraft.x1,y1:wallDraft.y1,x2:wallDraft.x2,y2:wallDraft.y2,width:settings.wallToolWidth,cap:settings.wallCap});}
+    wallDraft=null;wallDragStart=null;render();return;
+  }
+});
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const pos=getPos(e);
+  const f=e.deltaY<0?1.12:1/1.12;
+  const old=camera.scale;
+  camera.scale=Math.max(0.08,Math.min(12,camera.scale*f));
+  camera.x=pos.x-(pos.x-camera.x)*(camera.scale/old);
+  camera.y=pos.y-(pos.y-camera.y)*(camera.scale/old);
+  render();
+},{passive:false});
+
+function isTyping(e){
+  const t=e.target,n=t&&t.tagName;
+  return n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||(t&&t.isContentEditable);
+}
+window.addEventListener('keydown',e=>{
+  if(isTyping(e))return;
+  if(e.code==='Space'){e.preventDefault();spaceDown=true;canvas.style.cursor='grab';}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undoAction();}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.shiftKey&&e.key==='Z'))){e.preventDefault();redoAction();}
+  if(e.key==='Escape'){cancelDrafts();render();}
+  if(e.key==='Enter'){
+    if(state.tool==='polygon'&&polygonPts&&polygonPts.length>=3)commitPolygon();
+    if(state.tool==='path'&&pathPts&&pathPts.length>=2)commitPath();
+  }
+  if(!e.ctrlKey&&!e.metaKey){
+    if(e.key==='r'||e.key==='R')setTool('rect');
+    if(e.key==='p'||e.key==='P')setTool('polygon');
+    if(e.key==='w'||e.key==='W')setTool('wall');
+    if(e.key==='d'||e.key==='D')setTool('door');
+    if(e.key==='f'||e.key==='F')setTool('path');
+    if(e.key==='e'||e.key==='E')setTool('erase');
+    if(e.key==='s'||e.key==='S')toggleSnap();
+  }
+});
+
+window.addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;canvas.style.cursor=idleCursor();}});
+function idleCursor(){return state.tool==='pan'?'grab':'crosshair';}
+
+function cancelDrafts(){rectDraft=null;rectDragStart=null;polygonPts=null;wallDraft=null;wallDragStart=null;pathPts=null;}
+function commitPolygon(){
+  if(!polygonPts||polygonPts.length<3)return;
+  pushHistory();state.shapes.push({type:'polygon',points:[...polygonPts]});
+  polygonPts=null;render();showStatus('Polygon lezárva');
+}
+function commitPath(){
+  if(!pathPts||pathPts.length<2)return;
+  pushHistory();state.shapes.push({type:'path',points:[...pathPts],width:settings.pathWidth});
+  pathPts=null;render();showStatus('Path lezárva');
+}
+
+function eraseAt(world){
+  const idx=state.shapes.findLastIndex(sh=>{
+    if(sh.type==='rect')return world.x>=sh.x&&world.x<=sh.x+sh.w&&world.y>=sh.y&&world.y<=sh.y+sh.h;
+    if(sh.type==='wall'){const d=ptSegDist(world,{x:sh.x1,y:sh.y1},{x:sh.x2,y:sh.y2});return d<(sh.width||settings.wallToolWidth)/2+5;}
+    if(sh.type==='polygon'&&sh.points)return ptInPoly(world,sh.points);
+    if(sh.type==='path'&&sh.points){
+      for(let i=1;i<sh.points.length;i++){const d=ptSegDist(world,sh.points[i-1],sh.points[i]);if(d<(sh.width||40)/2+5)return true;}return false;
+    }
+    return false;
+  });
+  if(idx>=0){pushHistory();state.shapes.splice(idx,1);render();}
+}
+
+function ptSegDist(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y;
+  if(dx===0&&dy===0)return Math.hypot(p.x-a.x,p.y-a.y);
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
+}
+
+function ptInPoly(pt,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i].x,yi=poly[i].y,xj=poly[j].x,yj=poly[j].y;
+    if(((yi>pt.y)!==(yj>pt.y))&&(pt.x<(xj-xi)*(pt.y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+
+// A history az alakzatokat ÉS a beállításokat (színek, vastagság, grid...) is menti.
+function snapshot(){return JSON.stringify({shapes:state.shapes,settings});}
+function restoreSnapshot(raw){
+  const d=JSON.parse(raw);
+  state.shapes=d.shapes;
+  // a snap/preset jellegű beállításokat is visszaállítjuk
+  Object.assign(settings,d.settings);
+  syncSettingsUI();
+}
+function pushHistory(){state.history.push(snapshot());if(state.history.length>80)state.history.shift();state.redo=[];}
+// Beállítás-módosítás: egy húzás/gesztus = egy history lépés
+let settingsGestureTimer=null;
+function settingsHistory(){
+  if(settingsGestureTimer===null)pushHistory();
+  clearTimeout(settingsGestureTimer);
+  settingsGestureTimer=setTimeout(()=>{settingsGestureTimer=null;},700);
+}
+function undoAction(){if(!state.history.length)return;state.redo.push(snapshot());restoreSnapshot(state.history.pop());cancelDrafts();render();}
+function redoAction(){if(!state.redo.length)return;state.history.push(snapshot());restoreSnapshot(state.redo.pop());render();}
+
+// A vezérlők (csúszkák, színek, gombok) értékét a settings objektumhoz igazítja.
+function syncSettingsUI(){
+  const $=id=>document.getElementById(id);
+  const setVal=(id,v)=>{const n=$(id);if(n)n.value=v;};
+  const setTxt=(id,v)=>{const n=$(id);if(n)n.textContent=v;};
+  setVal('gridSizeInput',settings.gridSize);
+  setVal('wallColorInput',settings.wallColor);setTxt('wallColorHex',settings.wallColor);
+  setVal('floorColorInput',settings.floorColor);setTxt('floorColorHex',settings.floorColor);
+  setVal('wallWidthInput',settings.wallWidth);setTxt('wallWidthVal',settings.wallWidth);
+  setVal('cornerRadius',settings.cornerRadius);setTxt('cornerRadiusVal',settings.cornerRadius);
+  setVal('gridVariantSelect',settings.gridVariant);
+  setVal('gridColorInput',settings.gridColor);
+  setVal('gridWidthInput',settings.gridWidth);setTxt('gridWidthVal',settings.gridWidth);
+  setVal('shadowSelect',settings.shadow);
+  setVal('wallToolWidthInput',settings.wallToolWidth);setTxt('wallToolWidthVal',settings.wallToolWidth);
+  setVal('wallCapSelect',settings.wallCap);
+  setVal('pathWidthInput',settings.pathWidth);setTxt('pathWidthVal',settings.pathWidth);
+  document.querySelectorAll('[data-rough]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.rough)===settings.roughness));
+  const onOff=(onId,offId,v)=>{$(onId)?.classList.toggle('active',!!v);$(offId)?.classList.toggle('active',!v);};
+  onOff('snapOnBtn','snapOffBtn',settings.snap);
+  onOff('polySnapOnBtn','polySnapOffBtn',settings.polySnap);
+  onOff('pathSnapOnBtn','pathSnapOffBtn',settings.pathSnap);
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.toggle('active',c.dataset.id===settings.preset));
+}
+
+function showStatus(msg){const el=document.getElementById('statusBar');el.textContent=msg;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),1800);}
+
+// ---- UI ----
+function buildPresets(){
+  const grid=document.getElementById('presetGrid');
+  PRESETS.forEach(p=>{
+    const card=document.createElement('div');card.className='preset-card'+(p.id===settings.preset?' active':'');card.dataset.id=p.id;
+    const tc=document.createElement('canvas');tc.className='preset-thumb';tc.width=80;tc.height=80;
+    card.appendChild(tc);
+    const lbl=document.createElement('div');lbl.className='preset-label';lbl.textContent=p.label;card.appendChild(lbl);
+    card.addEventListener('click',()=>{
+      settingsHistory();settings.preset=p.id;
+      document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+      card.classList.add('active');render();
+    });
+    grid.appendChild(card);drawPresetThumb(tc,p);
+  });
+}
+
+function drawPresetThumb(c,preset){
+  const tc=c.getContext('2d');
+  tc.fillStyle='#1a1a1a';tc.fillRect(0,0,80,80);
+  tc.fillStyle=shadeColor('#efece0',preset.floorShift||0);tc.fillRect(8,8,64,64);
+  if(preset.hatch){
+    tc.strokeStyle='rgba(0,0,0,0.08)';tc.lineWidth=0.8;
+    const a=(preset.hatchAngle||45)*Math.PI/180;
+    for(let i=-80;i<160;i+=10){
+      tc.beginPath();
+      tc.moveTo(8+32+Math.cos(a+Math.PI/2)*i-Math.cos(a)*90,8+32+Math.sin(a+Math.PI/2)*i-Math.sin(a)*90);
+      tc.lineTo(8+32+Math.cos(a+Math.PI/2)*i+Math.cos(a)*90,8+32+Math.sin(a+Math.PI/2)*i+Math.sin(a)*90);
+      tc.stroke();
+    }
+  }
+  tc.strokeStyle='#202020';tc.lineWidth=4;tc.strokeRect(8,8,64,64);
+  tc.strokeStyle='#202020';tc.lineWidth=2;tc.strokeRect(26,26,28,28);
+}
+
+function setTool(t){
+  state.tool=t;
+  canvas.style.cursor=idleCursor();
+  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
+  ['optRect','optPolygon','optWall','optPath'].forEach(id=>document.getElementById(id).style.display='none');
+  const map={rect:'optRect',polygon:'optPolygon',wall:'optWall',door:'optWall',path:'optPath'};
+  if(map[t])document.getElementById(map[t]).style.display='';
+  cancelDrafts();render();
+  const hints={rect:'Húzz egy szobát (R)',polygon:'Kattints a pontokra, Enter lezár (P)',wall:'Húzz egy falszegmenst (W)',door:'Húzz egy ajtót a falra (D)',path:'Kattints pontokra folyosóhoz, Enter lezár (F)',erase:'Kattints az elemre radírozáshoz (E)',pan:'Húzd a nézetet (Space is működik)'};
+  showStatus(hints[t]||t);
+}
+
+function toggleSnap(v){
+  settings.snap=v!==undefined?v:!settings.snap;
+  document.getElementById('snapOnBtn').classList.toggle('active',settings.snap);
+  document.getElementById('snapOffBtn').classList.toggle('active',!settings.snap);
+}
+
+function bindUI(){
+  document.querySelectorAll('[data-tool]').forEach(btn=>{
+    btn.addEventListener('click',()=>setTool(btn.dataset.tool));
+  });
+  document.getElementById('snapOnBtn').addEventListener('click',()=>toggleSnap(true));
+  document.getElementById('snapOffBtn').addEventListener('click',()=>toggleSnap(false));
+  document.getElementById('cornerRadius').addEventListener('input',e=>{settingsHistory();settings.cornerRadius=parseInt(e.target.value);document.getElementById('cornerRadiusVal').textContent=e.target.value;});
+
+  document.getElementById('polySnapOnBtn').addEventListener('click',()=>{settings.polySnap=true;document.getElementById('polySnapOnBtn').classList.add('active');document.getElementById('polySnapOffBtn').classList.remove('active');});
+  document.getElementById('polySnapOffBtn').addEventListener('click',()=>{settings.polySnap=false;document.getElementById('polySnapOffBtn').classList.add('active');document.getElementById('polySnapOnBtn').classList.remove('active');});
+
+  document.getElementById('wallToolWidthInput').addEventListener('input',e=>{settingsHistory();settings.wallToolWidth=parseInt(e.target.value);document.getElementById('wallToolWidthVal').textContent=e.target.value;});
+  document.getElementById('wallCapSelect').addEventListener('change',e=>{settingsHistory();settings.wallCap=e.target.value;document.getElementById('wallCapVal').textContent=e.target.options[e.target.selectedIndex].text;});
+
+  document.getElementById('pathWidthInput').addEventListener('input',e=>{settingsHistory();settings.pathWidth=parseInt(e.target.value);document.getElementById('pathWidthVal').textContent=e.target.value;});
+  document.getElementById('pathSnapOnBtn').addEventListener('click',()=>{settings.pathSnap=true;document.getElementById('pathSnapOnBtn').classList.add('active');document.getElementById('pathSnapOffBtn').classList.remove('active');});
+  document.getElementById('pathSnapOffBtn').addEventListener('click',()=>{settings.pathSnap=false;document.getElementById('pathSnapOffBtn').classList.add('active');document.getElementById('pathSnapOnBtn').classList.remove('active');});
+
+  document.getElementById('gridSizeInput').addEventListener('input',e=>{settingsHistory();settings.gridSize=parseInt(e.target.value)||60;render();});
+  document.getElementById('wallColorInput').addEventListener('input',e=>{settingsHistory();settings.wallColor=e.target.value;document.getElementById('wallColorHex').textContent=e.target.value;render();});
+  document.getElementById('floorColorInput').addEventListener('input',e=>{settingsHistory();settings.floorColor=e.target.value;document.getElementById('floorColorHex').textContent=e.target.value;render();});
+  document.getElementById('wallWidthInput').addEventListener('input',e=>{settingsHistory();settings.wallWidth=parseInt(e.target.value);document.getElementById('wallWidthVal').textContent=e.target.value;render();});
+  document.querySelectorAll('[data-rough]').forEach(btn=>{btn.addEventListener('click',()=>{settingsHistory();settings.roughness=parseInt(btn.dataset.rough);document.querySelectorAll('[data-rough]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.rough)===settings.roughness));render();});});
+  document.getElementById('gridVariantSelect').addEventListener('change',e=>{settingsHistory();settings.gridVariant=e.target.value;render();});
+  document.getElementById('gridColorInput').addEventListener('input',e=>{settingsHistory();settings.gridColor=e.target.value;render();});
+  document.getElementById('gridWidthInput').addEventListener('input',e=>{settingsHistory();settings.gridWidth=parseInt(e.target.value);document.getElementById('gridWidthVal').textContent=e.target.value;render();});
+  document.getElementById('shadowSelect').addEventListener('change',e=>{settingsHistory();settings.shadow=e.target.value;render();});
+
+  document.getElementById('undoDBtn').addEventListener('click',undoAction);
+  document.getElementById('redoDBtn').addEventListener('click',redoAction);
+  document.getElementById('exportPngBtn').addEventListener('click',exportPng);
+  document.getElementById('exportImgBtn').addEventListener('click',exportPng);
+  document.getElementById('sendVttBtn').addEventListener('click',sendToVtt);
+  document.getElementById('exportJsonBtn').addEventListener('click',()=>{
+    const d=JSON.stringify({settings,shapes:state.shapes},null,2);
+    const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(d);a.download='dungeon.json';a.click();
+  });
+  document.getElementById('importJsonBtn').addEventListener('click',()=>document.getElementById('importJsonInput').click());
+  document.getElementById('importJsonInput').addEventListener('change',e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();reader.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.settings)Object.assign(settings,d.settings);if(Array.isArray(d.shapes))state.shapes=d.shapes;render();}catch{alert('Hibás JSON');}};reader.readAsText(file);
+  });
+  document.getElementById('clearAllBtn').addEventListener('click',()=>{if(!confirm('Törlöd az összeset?'))return;pushHistory();state.shapes=[];cancelDrafts();render();});
+}
+
+// Az export határait a gridre illesztjük, így a PNG a VTT rácsával egy vonalban marad.
+function renderExport(){
+  if(!state.shapes.length)return null;
+  const sz=settings.gridSize||60;
+  const margin=Math.ceil(60/sz)*sz;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  state.shapes.forEach(sh=>{
+    if(sh.type==='rect'){minX=Math.min(minX,sh.x);minY=Math.min(minY,sh.y);maxX=Math.max(maxX,sh.x+sh.w);maxY=Math.max(maxY,sh.y+sh.h);}
+    else if(sh.type==='wall'){minX=Math.min(minX,sh.x1,sh.x2);minY=Math.min(minY,sh.y1,sh.y2);maxX=Math.max(maxX,sh.x1,sh.x2);maxY=Math.max(maxY,sh.y1,sh.y2);}
+    else if((sh.type==='polygon'||sh.type==='path')&&sh.points){sh.points.forEach(p=>{minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);});}
+  });
+  minX=Math.floor((minX-margin)/sz)*sz;minY=Math.floor((minY-margin)/sz)*sz;
+  maxX=Math.ceil((maxX+margin)/sz)*sz;maxY=Math.ceil((maxY+margin)/sz)*sz;
+  const W=maxX-minX,H=maxY-minY;
+  const exp=document.createElement('canvas');exp.width=W;exp.height=H;
+  const ec=exp.getContext('2d');
+  ec.fillStyle='#161616';ec.fillRect(0,0,W,H);
+  // ugyanazt a rajzoló kódot használjuk, mint a vásznon, csak az export canvasra irányítva
+  const prevCam=camera;
+  ctx=ec;camera={x:-minX,y:-minY,scale:1};
+  try{
+    const preset=PRESETS.find(p=>p.id===settings.preset)||PRESETS[0];
+    ec.save();ec.translate(-minX,-minY);
+    state.shapes.forEach(sh=>drawShape(sh,preset));
+    if(settings.gridVariant!=='none')drawGrid(W,H);
+    ec.restore();
+  }finally{ctx=mainCtx;camera=prevCam;}
+  return{canvas:exp,minX,minY,W,H};
+}
+
+function exportPng(){
+  const r=renderExport();
+  if(!r){alert('Nincs semmi a canvason.');return;}
+  const a=document.createElement('a');a.href=r.canvas.toDataURL('image/png');a.download='dungeon-map.png';a.click();
+}
+
+// Falak/ajtók a VTT-hez: a szoba-élek, a polygon-élek és a fal/ajtó szakaszok (PNG-pixel koordinátákban).
+function collectWalls(offX,offY){
+  const out=[];let skippedPaths=0;
+  const seg=(x1,y1,x2,y2,kind)=>out.push({x1:x1-offX,y1:y1-offY,x2:x2-offX,y2:y2-offY,kind:kind||'wall'});
+  state.shapes.forEach(sh=>{
+    if(sh.type==='rect'){seg(sh.x,sh.y,sh.x+sh.w,sh.y);seg(sh.x+sh.w,sh.y,sh.x+sh.w,sh.y+sh.h);seg(sh.x+sh.w,sh.y+sh.h,sh.x,sh.y+sh.h);seg(sh.x,sh.y+sh.h,sh.x,sh.y);}
+    else if(sh.type==='polygon'&&sh.points&&sh.points.length>2){sh.points.forEach((p,i)=>{const q=sh.points[(i+1)%sh.points.length];seg(p.x,p.y,q.x,q.y);});}
+    else if(sh.type==='wall'){seg(sh.x1,sh.y1,sh.x2,sh.y2,sh.kind==='door'?'door':'wall');}
+    else if(sh.type==='path')skippedPaths++;
+  });
+  return{walls:out,skippedPaths};
+}
+
+async function sendToVtt(){
+  const r=renderExport();
+  if(!r){alert('Nincs semmi a canvason.');return;}
+  try{
+    const blob=await new Promise((res,rej)=>r.canvas.toBlob(b=>b?res(b):rej(new Error('PNG hiba')),'image/png'));
+    const {walls,skippedPaths}=collectWalls(r.minX,r.minY);
+    const db=await new Promise((res,rej)=>{const rq=indexedDB.open('feli-dungeon-transfer',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('transfer');rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});
+    await new Promise((res,rej)=>{const tx=db.transaction('transfer','readwrite');tx.objectStore('transfer').put({png:blob,walls,gridSize:settings.gridSize,createdAt:Date.now()},'latest');tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+    db.close();
+    showStatus('Elküldve: '+walls.length+' fal/ajtó'+(skippedPaths?' ('+skippedPaths+' path kihagyva)':'')+'. VTT: Falak és ajtók → Betöltés');
+  }catch(err){console.error(err);alert('Nem sikerült átküldeni: '+err.message);}
+}
+init();
+})();
+</script>
+</body>
+</html>

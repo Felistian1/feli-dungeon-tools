@@ -1,0 +1,259 @@
+/* ==========================================================
+   Témák: a felület színeit néhány alapszínből számoljuk (color-mix).
+   Az "Automatikus" téma = nincs data-theme attribútum → a styles.css eredeti
+   (rendszerfüggő) megjelenése érvényes. Minden szabály html[data-theme] alatt él.
+   ========================================================== */
+
+/* --- Téma-paletták (alapszínek) --- */
+html[data-theme="academy"] {
+  --t-bg:#171625; --t-surface:#29243b; --t-deep:#0e0d19; --t-acc:185,165,232; --t-btn:#9b86d0;
+  --t-fg:#f0edf8; --t-fg2:#aaa4bd; --t-line:216,213,227; --t-shadow:5,4,14; --t-gold:189,168,121; --t-lift:white; --t-on-btn:#fff;
+}
+html[data-theme="midnight"] {
+  --t-bg:#0d1524; --t-surface:#1a2740; --t-deep:#070d18; --t-acc:125,170,235; --t-btn:#4a86d6;
+  --t-fg:#e8f0fb; --t-fg2:#96a8c4; --t-line:200,214,236; --t-shadow:2,6,16; --t-gold:150,185,230; --t-lift:white; --t-on-btn:#fff;
+}
+html[data-theme="forest"] {
+  --t-bg:#0f1a15; --t-surface:#1c2f26; --t-deep:#08110d; --t-acc:134,205,160; --t-btn:#3f9b6a;
+  --t-fg:#e9f5ee; --t-fg2:#9ab8a8; --t-line:206,228,214; --t-shadow:2,10,6; --t-gold:190,200,120; --t-lift:white; --t-on-btn:#fff;
+}
+html[data-theme="crimson"] {
+  --t-bg:#1a0f14; --t-surface:#34202a; --t-deep:#0f070a; --t-acc:235,140,160; --t-btn:#bf3f5f;
+  --t-fg:#fbeaee; --t-fg2:#c4a0aa; --t-line:236,208,216; --t-shadow:14,3,7; --t-gold:222,176,120; --t-lift:white; --t-on-btn:#fff;
+}
+html[data-theme="ember"] {
+  --t-bg:#1a140d; --t-surface:#33281a; --t-deep:#100b05; --t-acc:235,190,110; --t-btn:#c98a2b;
+  --t-fg:#fbf1e0; --t-fg2:#c4b090; --t-line:236,222,196; --t-shadow:14,8,2; --t-gold:240,200,120; --t-lift:white; --t-on-btn:#fff;
+}
+html[data-theme="graphite"] {
+  --t-bg:#121212; --t-surface:#242424; --t-deep:#0a0a0a; --t-acc:190,190,200; --t-btn:#6b7280;
+  --t-fg:#eeeeee; --t-fg2:#a0a0a0; --t-line:220,220,220; --t-shadow:0,0,0; --t-gold:190,190,200; --t-lift:white; --t-on-btn:#fff;
+}
+html[data-theme="parchment"] {
+  --t-bg:#e4d9c0; --t-surface:#f3ebd8; --t-deep:#fffaf0; --t-acc:120,80,30; --t-btn:#8a5a2b;
+  --t-fg:#2a2116; --t-fg2:#6b5a43; --t-line:70,50,20; --t-shadow:80,60,30; --t-gold:138,90,43; --t-lift:black; --t-on-btn:#fff;
+  color-scheme: light;
+}
+/* Feli's Dungeon (alapértelmezett): a főmenü sötét fantasy stílusa — meleg fekete, sárgaréz, arany */
+html[data-theme="dungeon"] {
+  --t-bg:#14100d; --t-surface:#241c17; --t-deep:#0b0908; --t-acc:214,178,112; --t-btn:#c29a50;
+  --t-fg:#efe5d2; --t-fg2:#ab9f8b; --t-line:226,206,170; --t-shadow:0,0,0; --t-gold:198,161,91; --t-lift:#fff6e0; --t-on-btn:#21170b;
+}
+/* Szemkímélő: még sötétebb, tompább, kisebb kontrasztú, meleg tónusú (kevés kék fény), ragyogás nélkül */
+html[data-theme="night"] {
+  --t-bg:#0c0a09; --t-surface:#17130f; --t-deep:#060504; --t-acc:176,152,112; --t-btn:#6f5b3c;
+  --t-fg:#c9bfae; --t-fg2:#8a8070; --t-line:190,175,150; --t-shadow:0,0,0; --t-gold:150,128,88; --t-lift:#3a3128; --t-on-btn:#efe6d6;
+}
+/* "custom": a változókat a theme.js állítja be inline */
+
+/* --- Közös: a kész vezérlő-változók --- */
+html[data-theme] {
+  --bg: var(--t-bg);
+  --panel: var(--t-surface);
+  --panel2: color-mix(in srgb, var(--t-surface) 60%, var(--t-bg));
+  --text: var(--t-fg);
+  --muted: var(--t-fg2);
+  --border: rgba(var(--t-line), .18);
+  --accent: rgb(var(--t-acc));
+  --canvas: color-mix(in srgb, var(--t-bg) 70%, var(--t-deep));
+  --academy-moon: var(--t-fg);
+  --academy-lavender: rgb(var(--t-acc));
+  --academy-gold: rgb(var(--t-gold));
+}
+
+/* --- Felület --- */
+html[data-theme] body {
+  background: radial-gradient(ellipse at 50% -18%, rgba(var(--t-acc), .10), transparent 48%), var(--t-bg);
+  color: var(--t-fg);
+}
+html[data-theme] .topbar {
+  background: linear-gradient(105deg,
+    color-mix(in srgb, var(--t-surface) 75%, var(--t-bg)) 0%,
+    var(--t-bg) 58%,
+    color-mix(in srgb, var(--t-surface) 88%, var(--t-bg)) 100%);
+  border-bottom: 1px solid rgba(var(--t-line), .20);
+  box-shadow: 0 5px 22px rgba(var(--t-shadow), .20);
+}
+html[data-theme] .topbar::after { background: linear-gradient(90deg, transparent, rgba(var(--t-gold), .42), rgba(var(--t-acc), .45), transparent); }
+html[data-theme] .brand strong { color: var(--t-fg); }
+html[data-theme] .brand small, html[data-theme] .top-actions .field.compact { color: var(--t-fg2); }
+html[data-theme] .logo {
+  border: 1px solid rgba(var(--t-line), .28);
+  color: rgb(var(--t-acc));
+  background: linear-gradient(145deg, rgba(var(--t-acc), .16), rgba(var(--t-line), .03));
+}
+html[data-theme] .top-actions button,
+html[data-theme] .top-actions .buttonlike {
+  border: 1px solid rgba(var(--t-line), .18);
+  background: rgba(var(--t-line), .08);
+  color: var(--t-fg);
+}
+html[data-theme] .top-actions button:hover,
+html[data-theme] .top-actions .buttonlike:hover { border-color: rgba(var(--t-acc), .5); background: rgba(var(--t-acc), .16); }
+html[data-theme] .top-actions #playerViewBtn,
+html[data-theme] .top-actions #exportBtn {
+  /* !important: a gombon a HTML-ben fix kék háttér van, ami eddig minden témánál kéken hagyta */
+  background: linear-gradient(135deg, var(--t-btn), color-mix(in srgb, var(--t-btn) 78%, black)) !important;
+  color: var(--t-on-btn);
+}
+html[data-theme] .top-actions .field.compact input,
+html[data-theme] .top-actions .field.compact select { background: color-mix(in srgb, var(--t-deep) 60%, transparent); }
+html[data-theme] .layout { background: var(--t-bg); }
+html[data-theme] .sidebar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--t-surface) 96%, transparent), color-mix(in srgb, var(--t-surface) 70%, var(--t-bg)));
+  scrollbar-color: rgba(var(--t-acc), .30) transparent;
+}
+html[data-theme] .sidebar.left { border-right: 1px solid rgba(var(--t-line), .14); box-shadow: 7px 0 24px rgba(var(--t-shadow), .10); }
+html[data-theme] .sidebar.right { border-left: 1px solid rgba(var(--t-line), .14); box-shadow: -7px 0 24px rgba(var(--t-shadow), .10); }
+html[data-theme] .panel {
+  border: 1px solid rgba(var(--t-line), .14);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--t-surface) 88%, var(--t-lift)), color-mix(in srgb, var(--t-surface) 94%, transparent));
+  box-shadow: 0 5px 16px rgba(var(--t-shadow), .12), inset 0 1px rgba(255,255,255,.035);
+}
+html[data-theme] .panel h2 { color: var(--t-fg); }
+html[data-theme] .panel h2::after { background: linear-gradient(90deg, rgb(var(--t-gold)), transparent); }
+
+html[data-theme] button, html[data-theme] .buttonlike {
+  background: linear-gradient(135deg, var(--t-btn), color-mix(in srgb, var(--t-btn) 78%, black));
+  color: var(--t-on-btn);
+}
+html[data-theme] button.ghost {
+  color: var(--t-fg);
+  background: rgba(var(--t-line), .08);
+  border: 1px solid rgba(var(--t-line), .16);
+}
+html[data-theme] button.ghost:hover { background: rgba(var(--t-acc), .16); border-color: rgba(var(--t-acc), .4); }
+html[data-theme] button.danger.ghost { color: color-mix(in srgb, #ef4444 70%, var(--t-fg)); }
+html[data-theme] button.tool.active { outline: 2px solid rgba(var(--t-acc), .8); }
+
+html[data-theme] input, html[data-theme] select, html[data-theme] textarea {
+  color: var(--t-fg);
+  background: color-mix(in srgb, var(--t-deep) 66%, transparent);
+  border: 1px solid rgba(var(--t-line), .22);
+}
+html[data-theme] input:focus, html[data-theme] select:focus, html[data-theme] textarea:focus {
+  border-color: rgba(var(--t-acc), .8); box-shadow: 0 0 0 3px rgba(var(--t-acc), .14);
+}
+html[data-theme] .field { color: var(--t-fg2); }
+html[data-theme] .hint, html[data-theme] .token-meta, html[data-theme] .scene-meta { color: var(--t-fg2); }
+html[data-theme] input[type="checkbox"], html[data-theme] input[type="range"] { accent-color: rgb(var(--t-acc)); }
+
+html[data-theme] .scene-item, html[data-theme] .token-item, html[data-theme] .character-item, html[data-theme] .library-item,
+html[data-theme] .asset-item, html[data-theme] .encounter-item, html[data-theme] .encounter-entry, html[data-theme] .initiative-item {
+  border-color: rgba(var(--t-line), .14);
+  background: color-mix(in srgb, var(--t-deep) 38%, transparent);
+}
+html[data-theme] .scene-item:hover, html[data-theme] .token-item:hover, html[data-theme] .character-item:hover,
+html[data-theme] .library-item:hover, html[data-theme] .asset-item:hover, html[data-theme] .encounter-item:hover, html[data-theme] .initiative-item:hover {
+  border-color: rgba(var(--t-acc), .4); background: rgba(var(--t-acc), .08);
+}
+html[data-theme] .scene-item.active, html[data-theme] .token-item.active {
+  border-color: rgba(var(--t-acc), .72);
+  background: linear-gradient(100deg, rgba(var(--t-acc), .18), rgba(var(--t-acc), .06));
+  box-shadow: inset 3px 0 rgb(var(--t-acc));
+}
+html[data-theme] .stage-wrap {
+  background: radial-gradient(ellipse at 50% 0%, rgba(var(--t-acc), .08), transparent 45%), color-mix(in srgb, var(--t-bg) 92%, var(--t-deep));
+}
+html[data-theme] .canvas-toolbar {
+  border: 1px solid rgba(var(--t-line), .16);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--t-surface) 96%, var(--t-lift) 4%), color-mix(in srgb, var(--t-surface) 80%, var(--t-bg)));
+}
+html[data-theme] .canvas-toolbar button { border: 1px solid rgba(var(--t-line), .14); background: rgba(var(--t-line), .08); color: var(--t-fg); }
+html[data-theme] .canvas-toolbar button:hover { background: rgba(var(--t-acc), .18); border-color: rgba(var(--t-acc), .38); }
+html[data-theme] #boardCanvas { border: 1px solid rgba(var(--t-line), .14); }
+html[data-theme] .chat-log {
+  border: 1px solid rgba(var(--t-line), .15);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t-deep) 80%, transparent), color-mix(in srgb, var(--t-surface) 60%, var(--t-deep)));
+}
+html[data-theme] .chat-message { border-bottom-color: rgba(var(--t-line), .10); }
+html[data-theme] .chat-message .who { color: rgb(var(--t-acc)); }
+
+/* körmenü */
+html[data-theme] #radialMenu .radial-btn {
+  color: var(--t-fg);
+  border: 1px solid rgba(var(--t-line), .35);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--t-surface) 70%, var(--t-btn)), var(--t-surface));
+}
+html[data-theme] #radialMenu .radial-btn:hover { background: linear-gradient(145deg, var(--t-btn), color-mix(in srgb, var(--t-btn) 60%, var(--t-surface))); color: var(--t-on-btn); }
+html[data-theme] #radialMenu .radial-center {
+  color: var(--t-fg); border-color: rgba(var(--t-line), .44);
+  background: radial-gradient(circle, color-mix(in srgb, var(--t-surface) 60%, var(--t-btn)), var(--t-surface) 72%);
+}
+
+/* saját komponensek (fülek, handout, súgó) */
+html[data-theme] .sidebar-tabs { background: linear-gradient(180deg, color-mix(in srgb, var(--t-surface) 98%, transparent) 70%, transparent); }
+html[data-theme] .sidebar-tab.active { background: linear-gradient(145deg, var(--t-btn), color-mix(in srgb, var(--t-btn) 70%, black)); color: var(--t-on-btn); }
+html[data-theme] .handout-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--t-surface) 90%, var(--t-lift)), var(--t-surface));
+  color: var(--t-fg); border-color: rgba(var(--t-line), .35);
+}
+html[data-theme] .shortcut-table kbd { background: rgba(var(--t-line), .12); border-color: rgba(var(--t-line), .3); }
+
+/* --- Témaválasztó (fejléc) --- */
+.theme-picker { position: relative; display: inline-flex; }
+.theme-popover {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 7000;
+  width: 250px; padding: 12px; display: none; flex-direction: column; gap: 8px;
+  background: #1f1c30; color: #f0edf8; border: 1px solid rgba(216,213,227,.25); border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.5);
+}
+html[data-theme] .theme-popover { background: var(--t-surface); color: var(--t-fg); border-color: rgba(var(--t-line), .3); }
+.theme-popover.open { display: flex; }
+.theme-popover h3 { font-size: 13px; margin: 0; }
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.theme-swatch {
+  display: flex; align-items: center; gap: 7px; padding: 6px 8px; text-align: left; font-size: 12px;
+  background: rgba(128,128,140,.14) !important; color: inherit !important; border: 1px solid rgba(128,128,140,.3) !important; box-shadow: none !important;
+}
+.theme-swatch.active { outline: 2px solid #a78bfa; outline-offset: 1px; }
+.theme-dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 1px solid rgba(255,255,255,.35); }
+.theme-custom { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.theme-custom input[type="color"] { width: 40px; height: 28px; padding: 0; }
+
+/* --- Fejléc jelvények: a témához igazított színek --- */
+html[data-theme] .auth-userbar { color: var(--t-fg); background: rgba(var(--t-acc), .12); border-color: rgba(var(--t-acc), .3); }
+html[data-theme] .auth-logout-btn { background: color-mix(in srgb, var(--t-deep) 80%, transparent) !important; color: var(--t-fg) !important; }
+html[data-theme] .current-campaign-badge { color: var(--t-fg); background: rgba(var(--t-acc), .14); border-color: rgba(var(--t-acc), .35); }
+html[data-theme] .current-campaign-badge.empty { color: var(--t-fg2); background: color-mix(in srgb, var(--t-deep) 60%, transparent); }
+html[data-theme] .round-pill, html[data-theme] .autosave-indicator { color: var(--t-fg); }
+html[data-theme] button:disabled, html[data-theme] button.ghost:disabled { opacity: .5; color: var(--t-fg2); }
+html[data-theme] .auth-userbar small, html[data-theme] #mockUserRole, html[data-theme] #mockUserName { color: var(--t-fg2); }
+html[data-theme] #mockUserName { color: var(--t-fg); }
+
+/* --- Teljes képernyős kapuk (belépés, kampány, rendszer): világos témánál is sötét, filmszerű megjelenés --- */
+html[data-theme="parchment"] :is(.mock-auth-overlay, .campaign-overlay, .system-picker-overlay, #hpPopup, #statusPopup, #framePopup, .large-sheet-dialog, .scene-transition-overlay) {
+  --t-bg:#171625; --t-surface:#242136; --t-deep:#0e0d19; --t-acc:185,165,232; --t-btn:#9b86d0;
+  --t-fg:#f0edf8; --t-fg2:#aaa4bd; --t-line:216,213,227; --t-shadow:5,4,14; --t-gold:189,168,121; --t-lift:white; --t-on-btn:#fff;
+  --bg:#171625; --panel:#242136; --panel2:#1d1b2d; --text:#f0edf8; --muted:#aaa4bd; --border:rgba(216,213,227,.18); --accent:#ad98df;
+  color: var(--t-fg);
+  color-scheme: dark;
+}
+html[data-theme] .system-card-soon, html[data-theme] .system-card-soon:disabled {
+  background: rgba(148,163,184,.08) !important; color: #94a3b8 !important;
+  border: 1px dashed rgba(148,163,184,.35) !important; box-shadow: none !important;
+}
+
+/* --- Feli's Dungeon: parázsfényes háttér, talpas betűs címek (mint a főmenüben) --- */
+html[data-theme="dungeon"] body {
+  background:
+    radial-gradient(1100px 560px at 50% -180px, rgba(170, 82, 38, .22), transparent 68%),
+    radial-gradient(900px 600px at 100% 100%, rgba(70, 38, 60, .16), transparent 65%),
+    var(--t-bg);
+}
+html[data-theme="dungeon"] :is(.brand strong, .panel h2) {
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-weight: 400; letter-spacing: .02em;
+}
+html[data-theme="dungeon"] .brand strong {
+  background: linear-gradient(180deg, #f8e9c2 10%, #c6a15b 60%, #8a6a35); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-theme="dungeon"] .panel h2 { color: #f3e6ca; }
+
+/* --- Szemkímélő: nincs ragyogás és erős árnyék, a GM térképe kicsit halványabb (a játékos nézet nem változik) --- */
+html[data-theme="night"] body { background: var(--t-bg); }
+html[data-theme="night"] *, html[data-theme="night"] *::before, html[data-theme="night"] *::after { text-shadow: none !important; }
+html[data-theme="night"] :is(button, .buttonlike, .panel, .topbar, .sidebar) { box-shadow: none !important; }
+html[data-theme="night"] .topbar::after { opacity: .35; }
+html[data-theme="night"] body:not(.player-view) #boardCanvas { filter: brightness(.86) saturate(.9); }
+html[data-theme="night"] ::selection { background: rgba(176, 152, 112, .3); }
+#eyeModeBtn { min-width: 38px; }

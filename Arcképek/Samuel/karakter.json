@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Samuel/Samuel.webp",
+  "name": "Samuel",
+  "epithet": "Bringansky Samuel",
+  "race": "",
+  "role": "Sírásó",
+  "age": "24 (halálakor)",
+  "home": "Brit, viktoriánus kor",
+  "desc": "Háttér: A pestisjárvány idején dolgozott sírásóként. Nap mint nap ásott sírokat, és saját családját is eltemette. Idővel hozzászokott a halálhoz, de végül ő maga is megfertőződött, és több napos betegség után belehalt.\n\nJelenleg: A Könyvtár városában pihen, és még nem döntötte el, mit szeretne kezdeni az új életével.\n\nHalál oka: Pestis.",
+  "note": "",
+  "tags": [],
+  "accent": "moss",
+  "marked": false,
+  "createdAt": 1795988834004,
+  "updatedAt": 1795988900000,
+  "image": "Samuel.webp"
+}

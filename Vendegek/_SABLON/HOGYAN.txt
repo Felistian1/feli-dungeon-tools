@@ -1,0 +1,91 @@
+FELI ÜSTJE – ÍGY KÉSZÍTS SAJÁT VENDÉGET
+========================================
+
+A LEGGYORSABB ÚT (1 perc)
+  1. Másold le ezt az egész _SABLON mappát a Vendegek mappába.
+  2. Nevezd át, ahogy akarod: "Gergő", "Anna varázslója", "A nagy sárga valami". Bármi lehet.
+  3. Cseréld ki benne az alap.png-t a saját képedre.
+  4. Nyisd meg a vendeg.txt-t, és írj bele, amit akarsz. Mentsd el.
+  5. A játékban: 👥 Vendégek → 🔄 Újraolvasás → a vendég mellett "Jöjjön!".
+
+  Az aláhúzással ( _ ) kezdődő mappát a játék nem veszi figyelembe. Ezért nem ül be a sablon,
+  és így tudsz valakit pihentetni is: nevezd át "_Gergő"-re.
+
+MÉG GYORSABB
+  Dobj be egy képet közvetlenül a Vendegek mappába, pl. "Gergő.png". Kész, Gergő vendég lett.
+  Ha szöveget is akarsz neki, tegyél mellé egy "Gergő.txt"-t.
+
+KIT LEHET TÖRÖLNI?
+  Bárkit. Töröld (vagy vidd máshova) a mappáját, és többé nem jön. Elenorát is, de ő szomorú lesz.
+  Ha visszateszed, visszajön. (A Beka mappa a Békapuszi képe. Ha az hiányzik, rajzolt béka jelenik meg.)
+
+
+A KÉPEK
+-------
+  alap.png     kötelező (ha más a neve, az se baj: az első képet veszi alapnak)
+  jo.png       ha örül            rossz.png    ha csalódott
+  alom.png     ha elálmosodott    pislog.png   az alap, csukott szemmel
+  A hiányzók helyett az alap látszik. HA CSAK AZ ALAPOT RAJZOLOD MEG, A TÖBBIT TÖRÖLD KI,
+  különben a sablon szürke bábuja ugrik be helyette.
+
+  Méret: 1200 x 1200, átlátszó háttér. (A segedvonalak.png mutatja, hova kerüljön a fej, és mit takar a pult.)
+  Más méret, jpg és webp is jó. Lehet rajz, token, portré, akár egy fénykép a macskádról.
+
+
+A SZÖVEG: vendeg.txt
+--------------------
+  Sima szövegfájl, Jegyzettömbbel szerkeszthető. Minden sor elhagyható!
+
+  Név:            ahogy a játékban hívják (ha nincs, a mappa neve)
+  Foglalkozás:    a neve mellé kerül
+  Gyakran: igen   minden este eljön (kipróbáláshoz is jó)
+  Történet: igen  a rendelései sorban jönnek, és csak 3 csillag után mesél tovább
+                  (ha nincs ott, akkor is sorban jönnek, de nem kell hozzá 3 csillag)
+
+  Utána jönnek a rendelések. Annyi lehet, ahány csak tetszik, --- vonallal elválasztva:
+
+  ---
+  Mondja:      bármi, amit mondjon. Több sor is lehet. Ha több "Mondja:" van egymás után, felváltva mondja őket.
+  Kér:         amit inni akar (lásd lent)
+  Csavar:      a varázslat, amit kér, vagy "mindegy"
+  Hatás:       mit mond, amikor hat rá a kért csavar (ha nincs ilyen sor, nem mond semmit)
+  Ha jó:       mit mond, ha eltaláltad (3 csillag)
+  Ha nem jó:   mit mond, ha nem (1 vagy 2 csillag)
+
+  Ha a fájlban csak sima szöveg van, kulcsszavak nélkül, akkor azt mondja, egy az egyben.
+  Ha teljesen üres vagy nincs is fájl, a játék talál ki neki rendelést.
+  A # jellel kezdődő sort a játék kihagyja (megjegyzésnek jó).
+
+
+A TINTAKÁRTYÁHOZ (két elhagyható sor, a vendeg.txt elejére, a Név mellé)
+-----------------------------------------------------------------------
+  Ugyanezek a vendégek a Tintakártyában is leülnek. Ezek nélkül a sorok nélkül is játszanak.
+
+  Blöff: sokat        mennyit hazudik: sokat / ritkán / soha (soha = csak ha muszáj)
+  Kártyánál:          mit mond, amikor lapot tesz. Több "Kártyánál:" sor is lehet, véletlenül választ.
+
+
+MIT LEHET KÉRNI?   BÁRMIT.
+--------------------------
+  Kész ital neve:     Kér: Csokitej
+  Hozzávalók:         Kér: forró tej, csoki, málna
+  Kitalált dolog:     Kér: jeges kávé, szalonna, 🐉 sárkánytejföl
+                      Amit a játék nem ismer, abból ÚJ ÜVEG lesz a polcon, amíg ez a vendég ott ül.
+                      Ha írsz elé egy emojit, az lesz a képe. A többit a saját tempódban húzod az üstbe.
+  Semmi:              Ha nincs "Kér:" sor, a játék megpróbálja kitalálni abból, amit mond.
+                      Ha nem megy, bármilyen italt elfogad.
+
+  Egyszerre legfeljebb négy íz fér bele.
+  Alapok:    tej, tea, víz, almalé, kávé, bor, sör      Hőfok:  jeges, langyos, forró (ha nincs megadva, mindegy)
+  Ízek:      méz, citrom, csoki, fahéj, menta, málna, gyömbér, tejszínhab, bodza, karamell, levendula, szegfűszeg
+  Csavarok:  Holdpor, Sárkánypaprika, Kuncogómoha, Felhőpehely, Békapuszi, Szerencsekavics, Csillagcukor,
+             Igazmondó zsálya, Emlékgyöngy, Árnycsepp – vagy bármi, amit kitalálsz: "Csavar: 🧦 Elveszett zokni"
+
+
+HA NEM AZ TÖRTÉNIK, AMIT VÁRSZ
+------------------------------
+  Azt mondja, ami a SAJÁT mappájában lévő vendeg.txt-ben van. A minta mondatait is, ha benne hagyod: töröld ki őket!
+  Elmentetted (Ctrl+S)? Utána elég visszakattintani a játékba.
+  A játékban a 👥 Vendégek ablak mindenkinél kiírja, mit értett meg a kéréséből.
+  Nem látszik az új vendég? Nézd meg, hogy a mappa közvetlenül a Vendegek-ben van-e, és nem _ jellel kezdődik.
+  Nem tudod elrontani: hibás fájl esetén a vendég legfeljebb furcsát kér.

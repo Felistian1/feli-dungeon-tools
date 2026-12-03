@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NPC-generátor – Feli&#39;s Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<script>try{var t=localStorage.getItem("ocrel.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Ugyanaz a vizuális nyelv, mint a Feli's OCRC-ben (pergamen / meleg sötét téma, közös téma-beállítás). */
+:root{
+  --paper:#efe7dc; --card:#fffaf3; --card2:#f7efe4; --ink:#3a2e28; --muted:#8b7a6f; --line:#e0d3c4;
+  --accent:#2f9e78; --accent-ink:#fff; --accent-soft:#d9f0e6; --danger:#b3413b;
+  --shadow:0 14px 36px rgba(70,45,30,.18),0 2px 6px rgba(70,45,30,.08);
+  --field:#fff; --hover:#efe3d4; --header:rgba(255,250,243,.9); --toast:#3a2e28; --lock:#b8643f;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#1c1714; --card:#26201c; --card2:#2f2823; --ink:#ece2d6; --muted:#a8988a; --line:#3d342e;
+  --accent:#3fbf93; --accent-ink:#0f1f19; --accent-soft:#1f3a30; --danger:#e0726b;
+  --shadow:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+  --field:#1f1a17; --hover:#3a312b; --header:rgba(38,32,28,.92); --toast:#3a312b; --lock:#d9825a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1c1714; --card:#26201c; --card2:#2f2823; --ink:#ece2d6; --muted:#a8988a; --line:#3d342e;
+    --accent:#3fbf93; --accent-ink:#0f1f19; --accent-soft:#1f3a30; --danger:#e0726b;
+    --shadow:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+    --field:#1f1a17; --hover:#3a312b; --header:rgba(38,32,28,.92); --toast:#3a312b; --lock:#d9825a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Nunito,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+header{position:sticky;top:0;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--header);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:30}
+.logo{font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:20px;color:var(--accent);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo-box{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,#fbf5ff 0%,#e9dcff 50%,#b9a2f0 100%);border:1px solid rgba(160,130,220,.45);box-shadow:0 2px 8px rgba(70,45,30,.15)}
+.logo-box img{width:28px;height:28px;display:block;margin-top:2px;user-select:none;-webkit-user-drag:none}
+a.logo-box[href]{transition:transform .12s}
+a.logo-box[href]:hover{transform:scale(1.06)}
+.spacer{flex:1}
+.tabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover{border-color:var(--muted);background:var(--card2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--card2)}
+.btn.icon{padding:7px 9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{font-size:17px;padding:11px 22px}
+
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+main.names{grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:14px 16px;margin-bottom:16px}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ctl select,.ctl input{min-width:140px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--field);font-size:14px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);outline:none}
+.ctl select:focus,.ctl input:focus{border-color:var(--accent)}
+.controls .grow{flex:1}
+
+/* NPC kártya */
+.npc{padding:20px 22px 18px;position:relative;overflow:hidden}
+.npc::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--accent);opacity:.85}
+.npc-head{display:flex;align-items:flex-start;gap:12px}
+.npc-name{flex:1;min-width:0}
+.npc-name input{width:100%;border:0;background:transparent;font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:32px;font-weight:600;color:var(--ink);padding:2px 6px;border-radius:10px;outline:none}
+.npc-name input:hover,.npc-name input:focus{background:var(--card2)}
+.npc-sub{margin:2px 6px 0;color:var(--muted);font-weight:700;font-size:15px}
+.rows{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+.row{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;padding:6px 4px;border-radius:12px}
+.row:hover{background:var(--card2)}
+.row .lab{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+/* az értékmező több soros, magától magasodik (keskeny kijelzőn sem vágódik le a szöveg) */
+.row textarea{display:block;width:100%;border:1.5px solid transparent;background:transparent;border-radius:9px;padding:6px 8px;font-size:15px;line-height:1.4;outline:none;color:var(--ink);resize:none;overflow:hidden;field-sizing:content;min-height:0}
+.row textarea:hover{border-color:var(--line)}
+.row textarea:focus{border-color:var(--accent);background:var(--field)}
+.row .acts{display:flex;gap:2px}
+.mini{border:0;background:none;border-radius:8px;width:32px;height:32px;display:grid;place-items:center;font-size:15px;opacity:.55;transition:opacity .15s,background .15s}
+.row:hover .mini,.mini.on{opacity:1}
+.mini:hover{background:var(--hover)}
+.mini.on{color:var(--lock);background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+kbd{font-family:inherit;font-size:11.5px;font-weight:800;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card2)}
+
+/* Mentett NPC-k */
+.saved{padding:14px;position:sticky;top:76px;max-height:calc(100vh - 96px);display:flex;flex-direction:column}
+.saved h2{font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:19px;margin:2px 4px 10px;display:flex;align-items:center;gap:8px}
+.saved h2 small{font-family:Nunito,"Segoe UI",system-ui,sans-serif;font-size:12.5px;color:var(--muted);font-weight:800;background:var(--card2);border-radius:999px;padding:1px 8px}
+.slist{overflow:auto;display:flex;flex-direction:column;gap:6px;flex:1;min-height:60px}
+.sitem{display:flex;align-items:center;gap:6px;border-radius:12px;background:var(--card2);padding:2px 2px 2px 10px}
+.sitem button.open{flex:1;min-width:0;border:0;background:none;text-align:left;padding:7px 0}
+.sitem b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem span{display:block;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem:hover{background:var(--hover)}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:18px 8px;line-height:1.5}
+
+/* Névgenerátor */
+.names-out{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;text-align:left;font-weight:700;font-size:15px;transition:border-color .15s,transform .1s}
+.chip:hover{border-color:var(--accent)}
+.chip:active{transform:scale(.98)}
+.chip small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;margin-top:2px}
+
+/* Felugrók */
+.overlay{position:fixed;inset:0;background:rgba(45,30,22,.38);z-index:70;display:grid;place-items:center;padding:16px;animation:fade .15s}
+.modal{background:var(--card);border-radius:20px;box-shadow:var(--shadow);width:min(420px,100%);padding:20px;animation:pop .18s ease-out}
+.modal h3{font-family:Fraunces,"Palatino Linotype",Georgia,serif;margin:0 0 12px;font-size:21px}
+.modal select,.modal input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--field);outline:none;font-size:14px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--toast);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:90;box-shadow:var(--shadow);animation:down .2s ease-out;max-width:calc(100vw - 24px);text-align:center}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+@keyframes down{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes flash{from{background:var(--accent-soft)}to{background:transparent}}
+.row.fresh{animation:flash .6s ease-out}
+
+@media (max-width:860px){
+  main{grid-template-columns:1fr}
+  .saved{position:static;max-height:none}
+  .logo-txt{display:none}
+}
+@media (max-width:560px){
+  .row{grid-template-columns:1fr auto}
+  .row .lab{grid-column:1 / -1;margin:0 8px -4px}
+  .npc-name input{font-size:26px}
+  .tabs button{padding:6px 10px}
+}
+</style>
+<link rel="stylesheet" href="feli-sotet.css">
+</head>
+<body>
+<header>
+  <button class="btn ghost" id="closeEmbed" type="button" title="Vissza (Esc)" hidden>✕ <span>Vissza</span></button>
+  <div class="logo">
+    <a class="logo-box" id="backHome" href="index.html" title="Vissza a Feli's Dungeon Tools főmenübe"><img src="feli-logo.png" alt="Feli's Dungeon Tools" width="100" height="100" draggable="false"></a>
+    <span class="logo-txt">NPC-generátor</span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" id="tabNpc" class="on" role="tab">🎭 NPC</button>
+    <button type="button" id="tabNames" role="tab">📜 Nevek</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn icon ghost" id="themeBtn" type="button" title="Sötét mód"></button>
+</header>
+
+<main id="viewNpc">
+  <section>
+    <div class="panel controls">
+      <label class="ctl">Nép<select id="selRace"></select></label>
+      <label class="ctl">Nem<select id="selGender"></select></label>
+      <label class="ctl">Helyszín / közeg<select id="selSetting"></select></label>
+      <div class="grow"></div>
+      <button class="btn primary big" id="genBtn" type="button" title="Új NPC (Szóköz)">🎲 Új NPC</button>
+    </div>
+
+    <article class="panel npc" id="npcCard">
+      <div class="npc-head">
+        <div class="npc-name">
+          <input id="npcName" maxlength="80" aria-label="Név">
+          <div class="npc-sub" id="npcSub"></div>
+        </div>
+        <div class="acts">
+          <button class="mini" id="nameReroll" type="button" title="Másik név">🎲</button>
+          <button class="mini" id="nameLock" type="button" title="Név rögzítése (az új NPC-nél megmarad)">🔓</button>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="actions">
+        <button class="btn" id="prevBtn" type="button" title="Az előzőleg generált NPC">↶ Előző</button>
+        <button class="btn" id="saveBtn" type="button">⭐ Mentés</button>
+        <button class="btn" id="copyBtn" type="button">📋 Másolás</button>
+        <div class="spacer"></div>
+        <button class="btn" id="toWikiBtn" type="button" title="Személy-oldalként a Világ-wikibe (a titok GM-titokként)">📖 Wikibe</button>
+        <button class="btn" id="toOcrcBtn" type="button" title="Karakterként a Feli's OCRC egyik térképére">🕸 OCRC-be</button>
+        <button class="btn" id="toLibBtn" type="button" title="A VTT megnyitott kampányának token könyvtárába (NPC-k mappa)">📚 Token könyvtárba</button>
+      </div>
+      <p class="hint">Minden mező átírható. 🎲 = csak az adott mező újragenerálása, 🔒 = a mező megmarad az új NPC-nél. Gyorsbillentyű: <kbd>Szóköz</kbd> új NPC.</p>
+    </article>
+  </section>
+
+  <aside class="panel saved">
+    <h2>⭐ Mentett NPC-k <small id="savedCount">0</small></h2>
+    <div class="slist" id="savedList"></div>
+  </aside>
+</main>
+
+<main id="viewNames" class="names" hidden>
+  <section>
+    <div class="panel controls">
+      <label class="ctl">Mit generáljunk?<select id="nameKind">
+        <option value="person">Személynév</option>
+        <option value="town">Település</option>
+        <option value="tavern">Fogadó / kocsma</option>
+        <option value="shop">Bolt / műhely</option>
+      </select></label>
+      <label class="ctl" id="nameRaceWrap">Nép<select id="nameRace"></select></label>
+      <label class="ctl" id="nameGenderWrap">Nem<select id="nameGender"></select></label>
+      <div class="grow"></div>
+      <button class="btn primary big" id="namesBtn" type="button">🎲 Új nevek</button>
+    </div>
+    <div class="panel names-out" id="namesOut"></div>
+    <p class="hint">Kattints egy névre a másoláshoz.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ================= segédek ================= */
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const chance = p => Math.random() < p;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return e;
+}
+let toastT;
+function toast(msg, ms = 2400) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = el("div", { class: "toast" }, msg); document.body.append(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), ms);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = el("textarea", { style: "position:fixed;opacity:0" }); ta.value = text; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); return ok;
+  }
+}
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+/* ================= névgenerálás (saját szótagkészletek) ================= */
+// m = férfi, f = női utónév-részek; sur = vezetéknév / klán / ragadványnév készítő
+const join = (...p) => cap(p.join(""));
+const RACES = {
+  human: {
+    label: "Ember",
+    m: () => join(pick(["Al","Bran","Cor","Dar","Ed","Gar","Hal","Jor","Ken","Lor","Mar","Ned","Os","Ro","Ser","Tor","Wil","Ber","Fen","Gav","Lu","Ty"]), pick(["ric","an","den","win","mund","bert","old","ias","on","ard","ell","ick","as","er"])),
+    f: () => join(pick(["Al","Bri","Cel","Del","El","Fae","Gwen","Is","Jes","Ka","Li","Mar","Nel","Ro","Sel","Tam","Wyn","Ad","Mir","Ev","Ly"]), pick(["a","ia","wen","ine","elle","ra","ys","eth","ora","anne","is","lyn","ise"])),
+    sur: () => join(pick(["Ash","Black","Brook","Cold","Dun","Fair","Grey","Hawk","Iron","Long","Moss","Oak","Red","Stone","Thorn","White","Wolf","Swift","Har","Mar"]), pick(["wood","ford","field","well","more","ton","by","croft","hill","water","bridge","shaw","low","ley"])),
+    age: [16, 70]
+  },
+  magyar: {
+    label: "Ember (magyaros)",
+    m: () => pick(["Álmos","Előd","Ond","Kond","Tas","Huba","Töhötöm","Bulcsú","Lehel","Vajk","Gyula","Kálmán","Csaba","Bendegúz","Koppány","Taksony","Levente","Botond","Szabolcs","Ákos","Zsolt","Örs","Barnabás","Dénes","Márton","Gergely","Miklós","Ambrus","Bence","Ábel","Tamás","Lőrinc","Vince","Benedek","Kelemen","Orbán"]),
+    f: () => pick(["Emese","Réka","Enikő","Csenge","Boglárka","Hajna","Gyöngyvér","Tünde","Ildikó","Kincső","Villő","Dalma","Etelka","Piroska","Sarolt","Ilona","Jolán","Orsolya","Zsófia","Borbála","Katalin","Margit","Erzsébet","Rozália","Teréz","Veronika","Júlia","Fruzsina","Bíborka","Hanga","Szende","Lenke"]),
+    sur: () => pick(["Kovács","Szabó","Molnár","Takács","Varga","Halász","Vadász","Csizmadia","Fazekas","Kádár","Bodnár","Szűcs","Ács","Gulyás","Juhász","Kerekes","Lakatos","Mészáros","Pásztor","Révész","Sáfrány","Tímár","Kardos","Ötvös","Vámos","Bíró","Darabos","Erdős","Fekete","Hegedűs","Kelemen","Pintér","Somogyi","Zalai","Borsos","Ködös"]),
+    hungarianOrder: true,
+    age: [16, 75]
+  },
+  elf: {
+    label: "Elf",
+    m: () => join(pick(["Ae","Ela","Fae","Gal","Ith","Lae","Mi","Nae","Syl","Tha","Va","Cae","Ery","Ili","Lua","Ren","Sha","Qui"]), pick(["la","ri","the","na","li","ve","ra","so","el",""]), pick(["ndil","rion","thas","lor","vin","ren","dris","mir","lan","dor"])),
+    f: () => join(pick(["Ae","Ela","Fae","Gal","Ith","Lae","Mi","Nae","Syl","Tha","Va","Cae","Ery","Ili","Lua","Ren","Sha","Qui"]), pick(["la","ri","the","na","li","ve","ra","so","el",""]), pick(["wyn","thiel","riel","lia","nae","sse","ra","dra","lie","ne"])),
+    sur: () => join(pick(["Ama","Gala","Ilphe","Lia","Meli","Nai","Sia","Xilo","Thae","Ilya","Aru","Cele"]), pick(["nodel","rath","ora","lam","dreth","naris","vel","thir","shae"])),
+    age: [100, 700]
+  },
+  dwarf: {
+    label: "Törpe",
+    m: () => join(pick(["Bar","Bel","Dol","Dur","Gim","Gor","Har","Kil","Mor","Orm","Rur","Thar","Tor","Ul","Brom","Dag","Grim","Hal","Bof","Fun"]), pick(["in","ek","ur","or","ak","grim","bald","dun","rik","nar","li"])),
+    f: () => join(pick(["Am","Bar","Dag","Eld","Gun","Hel","Kat","Mar","Rag","Tor","Vis","Bry","Dis","Fal","Il"]), pick(["a","ra","dis","hild","ka","wyn","ga","ris","li","gret"])),
+    sur: () => join(pick(["Kő","Vas","Pöröly","Mély","Arany","Üllő","Tűz","Bánya","Gránit","Bronz","Ezüst","Kova","Hamu","Szén"]), pick(["szakáll","kalapács","ököl","pajzs","fejű","törő","verő","öntő","fogó","bordájú","csákány"])),
+    age: [40, 350]
+  },
+  halfling: {
+    label: "Félszerzet",
+    m: () => join(pick(["Bin","Cob","Ed","Fil","Lob","Mer","Os","Per","Rob","Sam","Tib","Wel","Mil","Fro","Dod"]), pick(["do","by","ric","bo","wise","nar","rin","ley","mo","lin"])),
+    f: () => join(pick(["An","Bel","Cal","Dai","Eli","Lav","Mer","Pos","Ros","Ver","Pim","Lil","Tan"]), pick(["ie","la","ly","ey","rose","nie","sy","dra","mi","pa"])),
+    sur: () => join(pick(["Bokor","Domb","Gomba","Méz","Alma","Pipa","Szilva","Mező","Kalács","Lekvár","Bodza","Mogyoró","Csupa"]), pick(["lakó","szedő","lábú","völgyi","rágó","hasú","kertű","fűző","ültető","pocak"])),
+    age: [18, 120]
+  },
+  gnome: {
+    label: "Gnóm",
+    m: () => join(pick(["Al","Bod","Fon","Gim","Ni","Or","Rof","Ser","War","Zoo","Bim","Dim","Fiz","Pip"]), pick(["ston","bin","kin","dle","wick","ber","rix","ple","bo","zle"])),
+    f: () => join(pick(["Bi","Car","El","Lor","Ni","Ro","Sha","Tan","Wa","Zan","Fen","Qui"]), pick(["mi","na","bree","la","tra","ella","wyn","ix","pie","ssa"])),
+    sur: () => join(pick(["Fogas","Rugó","Csavar","Kerék","Szikra","Réz","Ingó","Fura","Kattogó","Tücsök","Bütyök"]), pick(["kerék","matató","bűvész","ész","szikra","pödrő","csőrű","tekerő","fejű"])),
+    age: [40, 400]
+  },
+  orc: {
+    label: "Ork / félork",
+    m: () => join(pick(["Gr","Kr","Th","Ur","Dr","Sh","Mog","Gor","Rag","Zug","Bra","Har","Ug","Mak"]), pick(["ash","ok","umsh","ug","ak","esh","ar","ol","nar","gul"])),
+    f: () => join(pick(["Ba","Em","Gr","Kan","Myev","Ne","Ov","Sut","Vol","Yev","Sha","Ur"]), pick(["ga","ra","ka","sha","ish","ola","ira","uk","ea"])),
+    sur: () => pick(["Csonttörő","Véresfogú","Félszemű","Vasököl","Koponyazúzó","Hamuszívű","Sziklahátú","Farkasrágta","Agyarvágó","Viharüvöltő","Fekete Agyar","Sebhelyes"]),
+    epithet: true,
+    age: [14, 60]
+  },
+  tiefling: {
+    label: "Tiefling",
+    m: () => chance(.35) ? pick(["Remény","Ének","Kétség","Gyász","Hajnal","Kitartás","Bánat","Sóvárgás","Kegyelem","Végzet","Csend","Bátorság"]) : join(pick(["Ak","Bar","Dam","Ek","Kal","Lev","Mor","Pel","Ska","Za","Ner","Mal"]), pick(["menos","akas","emon","oth","eth","os","ius","aran","ekai"])),
+    f: () => chance(.35) ? pick(["Remény","Ének","Kétség","Gyász","Hajnal","Kitartás","Bánat","Sóvárgás","Kegyelem","Végzet","Csend","Áhítat"]) : join(pick(["Ak","Bry","Cri","Dam","Ea","Ka","Lev","Mak","Ne","Ori","Ri","Ze"]), pick(["ris","ira","ia","ka","yx","eth","ai","essa","ona"])),
+    sur: () => "",
+    age: [16, 90]
+  },
+  dragonborn: {
+    label: "Sárkányszülött",
+    m: () => join(pick(["Ar","Bal","Don","Ghe","Hesk","Kri","Med","Na","Pan","Sha","Tor","Thav","Raz"]), pick(["jhan","asar","aar","esh","kan","rash","ash","thra","rin","nar"])),
+    f: () => join(pick(["Bi","Da","Fa","Ha","Ka","Mi","Ra","Su","Thav","Ko","Ny","Pe"]), pick(["ri","nn","ra","va","dar","kris","shann","thys","lin"])),
+    sur: () => join(pick(["Kerr","Dela","Myas","Ophin","Prex","Yar","Clet","Dael","Turn","Norix"]), pick(["hylon","nakh","tinthi","jiir","ijandilin","ardrin","shaan","uuth"])),
+    clanFirst: true,
+    age: [15, 80]
+  }
+};
+const RACE_KEYS = Object.keys(RACES);
+const GENDERS = { m: "Férfi", f: "Nő" };
+
+function genName(race, g) {
+  const R = RACES[race];
+  const first = R[g]();
+  const sur = R.sur();
+  if (!sur) return first;
+  if (R.hungarianOrder || R.clanFirst) return `${sur} ${first}`;
+  if (R.epithet) return `${first}, a ${sur}`;
+  return `${first} ${sur}`;
+}
+
+/* ================= táblák (saját, magyar) ================= */
+const SETTINGS = {
+  any: { label: "Bármilyen" },
+  city: { label: "Város", jobs: ["kovács","pék","kocsmáros","őrkapitány","írnok","ékszerész","szabó","kikiáltó","utcaseprő","könyvárus","alkimista","bérkocsis","festő","borbély-sebész","tímár","hajóács","patkányfogó","virágárus","könyvelő","lámpagyújtogató"] },
+  village: { label: "Falu", jobs: ["földműves","molnár","juhász","vadász","bába","falusi kovács","falusi pap","kocsmáros","favágó","méhész","halász","füvesasszony","kerékgyártó","kecskepásztor","bíró","sírásó"] },
+  road: { label: "Út / vadon", jobs: ["vándorkereskedő","zarándok","vándorárus","bárd","zsoldos","futár","menekült","útonálló","vándorpap","szerencsevadász","vadőr","karavánvezető","térképész","remete","szökevény"] },
+  noble: { label: "Nemesség / udvar", jobs: ["báró","udvarhölgy","tanácsos","lovag","udvari mágus","hírnök","kamarás","örökös","testőr","diplomata","udvari bolond","hercegi szakács","adószedő"] },
+  under: { label: "Alvilág", jobs: ["orgazda","csempész","bérgyilkos","informátor","koldusvezér","hamisító","verőember","szerencsejátékos","kém","betörő","zsebtolvaj","méregkeverő","uzsorás"] },
+  temple: { label: "Templom / mágia", jobs: ["pap","szerzetes","inkvizítor","apáca","akolitus","látnok","könyvtáros","mágustanonc","ereklyeőrző","ördögűző","asztrológus","gyóntató","templomszolga"] }
+};
+const ALL_JOBS = [...new Set(Object.values(SETTINGS).flatMap(s => s.jobs || []))];
+const AGES = [["fiatal", 3], ["felnőtt", 5], ["középkorú", 4], ["idős", 2], ["ősöreg", 1]];
+const weighted = list => { let n = Math.random() * list.reduce((a, x) => a + x[1], 0); for (const [v, w] of list) { if ((n -= w) < 0) return v; } return list[0][0]; };
+
+const T = {
+  appearance: ["sebhely a bal szemöldökén","feltűnően magas","alacsony és zömök","hiányzik egy foga","élénkvörösre festett haj","tetoválás a nyakán","mindig gyűrött ruhában jár","díszes, de kopott köpenyt visel","rengeteg gyűrű az ujjain","fényesre borotvált kopasz fej","hosszú, gondosan font haj","szeplős, napbarnított arc","sántít, bottal jár","szokatlan színű szemek","elegáns, drága öltözet","foltozott, szegényes ruha","orrán régi törés nyoma","sosem veszi le a kalapját","fülbevalók sora","olajfoltos kéz, piszkos körmök","hibátlan, katonás testtartás","ideges, kapkodó mozdulatok","erős parfümillat lengi körül","égésnyom az alkarján","monoklit visel","halkan csilingelő ékszerek","tetovált kézfejek","sápadt arc, karikás szemek","hatalmas, kunkorított bajusz","hegyes, gondozott kecskeszakáll","egyik szeme üvegszem","feltűnően szép, és tudja is","ősz tincs a sötét hajában","mindig mezítláb jár"],
+  personality: ["barátságos és beszédes","gyanakvó mindenkivel","kíváncsi, sokat kérdez","arrogáns","félénk","vidám, könnyen nevet","mogorva","a végletekig becsületes","kapzsi","babonás","álmodozó","gyakorlatias","hízelgő","nyers és őszinte","türelmetlen","nyugodt és kimért","pletykás","hősködő","melankolikus","hirtelen haragú","nagylelkű","cinikus","jámbor","kalandvágyó","pedáns","feledékeny","lusta","becsvágyó","naiv","titokzatos","hálás minden apróságért","kötekedő"],
+  manner: ["suttogva beszél","minden mondatát kérdéssel zárja","harsányan nevet","folyton eszik valamit","harmadik személyben beszél magáról","dadog, ha ideges","közmondásokkal dobálózik","kerüli a szemkontaktust","kényelmetlenül közel áll","fütyörészik","érmét pörget az ujjai közt","régies kifejezéseket használ","mindenkit becenéven szólít","hadarva beszél","hosszú hatásszüneteket tart","orrhangon beszél","erős tájszólással beszél","folyton a haját piszkálja","minden második mondata szarkazmus","mindenre alkudni próbál","minden történetet túloz","gyakran nagyot sóhajt","hevesen gesztikulál","munka közben dúdol","hajlongva udvariaskodik","mindent leír egy kis füzetbe","ujjain számolja, amit mond"],
+  motivation: ["pénzt gyűjt egy adósság kifizetésére","eltűnt testvérét keresi","bosszút akar állni valakin","híres akar lenni","a családját akarja megvédeni","el akar menekülni innen","be akar kerülni egy céhbe","bizonyítani akar az apjának","egy elveszett ereklyét keres","olyasvalakibe szerelmes, akibe nem kéne","csak nyugalomra vágyik","hatalomra tör","jóvá akar tenni egy régi bűnt","tudásra szomjazik","meg akarja nyerni a helyi versenyt","a régi szép időket akarja vissza","tönkre akarja tenni üzleti riválisát","egy jóslatot próbál elkerülni","gyógymódot keres egy betegségre","új életet akar kezdeni","ki akar jutni a szegénységből","egy titkos társaság tagja akar lenni","isteni jelre vár","egyszerűen túl akarja élni ezt a hetet","meg akarja találni a gazdáját / mesterét"],
+  secret: ["valójában egy elűzött nemesi család sarja","a városőrségnek kémkedik","egy kultusz tagja","lopott áruval kereskedik","nem az, akinek mondja magát","gyilkosságot látott, de hallgat róla","egy sárkánynak tartozik","titokban mágiát gyakorol","átok ül rajta, ami teliholdkor tör elő","kincset rejtett el a pincéjében","alkut kötött egy démonnal","a polgármester törvénytelen gyermeke","szökött rab","egy rivális frakciónak dolgozik","rettegve fél a sötéttől","hamis a céhlevele","egy szellem kísérti","ő írta a névtelen fenyegető leveleket","valójában rettentően gazdag","nem emlékszik a múltjára","egy bűnszövetkezet könyvelője","egy elveszett térkép darabját őrzi","titkos viszonya van az őrkapitánnyal","a „gyógyfüvei” valójában mérgek","nincs titka – és ez a legfurcsább"],
+  hook: ["megkéri a csapatot, hogy kísérjék el a szomszéd faluig","eltűnt a kutyája, és furcsa nyomok vezetnek az erdőbe","olcsón árul egy térképet, ami túl szép, hogy igaz legyen","segítséget kér egy kísértetjárta pincéhez","titkos üzenetet kell eljuttatni valakinek","valaki követi, és retteg","egy furcsa, meleg érmét talált a kútban","egy veszélyes alaknak tartozik, és fizetni nem tud","párbajra hívja a csapat egyik tagját","egy régi barátját látta a halottak közt sétálni","állítja, hogy holnap valami szörnyű történik","megbízást ad egy rivális kémkedésére","furcsa álmokról mesél, amik a csapatról szólnak","elveszett a jegygyűrűje egy csatornában","jutalmat ígér egy szökött állatért","vitába keveredik a csapattal – aztán bocsánatot kér és segít","csempészárut kér átvinni a városkapun","egy idegen nyelvű levelet kér lefordítani"],
+  attitude: ["barátságos","segítőkész","semleges","gyanakvó","ellenséges","közömbös","kíváncsi","ijedt","üzleties","lekezelő"]
+};
+
+/* ================= NPC ================= */
+const FIELDS = [
+  ["appearance", "Külső", () => pick(T.appearance)],
+  ["personality", "Jellem", () => { const a = pick(T.personality); let b = pick(T.personality); while (b === a) b = pick(T.personality); return `${a}, ${b}`; }],
+  ["manner", "Beszédmód", () => pick(T.manner)],
+  ["motivation", "Motiváció", () => pick(T.motivation)],
+  ["secret", "Titok", () => pick(T.secret)],
+  ["hook", "Kalandhorog", () => pick(T.hook)],
+  ["attitude", "Hozzáállás", () => pick(T.attitude)]
+];
+const SUB_FIELDS = ["race", "gender", "age", "job"];   // a név alatti sor elemei
+let npc = null;
+const history = [];
+const locks = new Set();
+
+function chooseRace() { const v = $("#selRace").value; return v === "any" ? pick(RACE_KEYS) : v; }
+function chooseGender() { const v = $("#selGender").value; return v === "any" ? pick(["m", "f"]) : v; }
+function chooseJob() { const s = SETTINGS[$("#selSetting").value]; return pick(s.jobs || ALL_JOBS); }
+
+function generate(keepLocked = true) {
+  const prev = npc;
+  const n = {};
+  const keep = k => keepLocked && prev && locks.has(k);
+  // Ha a név rögzítve van, a nép és a nem is marad (különben a név nem illene hozzá)
+  const nameLocked = keep("name");
+  n.race = nameLocked ? prev.race : chooseRace();
+  n.gender = nameLocked ? prev.gender : chooseGender();
+  n.name = nameLocked ? prev.name : genName(n.race, n.gender);
+  n.age = keep("age") ? prev.age : weighted(AGES);
+  n.job = keep("job") ? prev.job : chooseJob();
+  for (const [k, , gen] of FIELDS) n[k] = keep(k) ? prev[k] : gen();
+  if (prev) { history.push(prev); if (history.length > 30) history.shift(); }
+  npc = n;
+  render(true);
+}
+
+function subLine(n) { return [RACES[n.race]?.label || n.race, GENDERS[n.gender] || "", n.age, n.job].filter(Boolean).join(" · "); }
+
+function render(fresh) {
+  $("#npcName").value = npc.name;
+  $("#npcSub").textContent = subLine(npc);
+  $("#nameLock").textContent = locks.has("name") ? "🔒" : "🔓";
+  $("#nameLock").classList.toggle("on", locks.has("name"));
+  const rows = $("#rows"); rows.replaceChildren();
+  const extra = [["job", "Foglalkozás", chooseJob], ["age", "Kor", () => weighted(AGES)]];
+  for (const [k, label, gen] of [...extra, ...FIELDS]) {
+    const inp = el("textarea", { rows: "1", value: npc[k], "aria-label": label, maxlength: "200", spellcheck: "false" });
+    // magasság a tartalomhoz (a field-sizing nélküli böngészőkben is)
+    const fit = () => { if (CSS.supports && CSS.supports("field-sizing", "content")) return; inp.style.height = "auto"; inp.style.height = inp.scrollHeight + "px"; };
+    inp.addEventListener("input", () => { inp.value = inp.value.replace(/\n/g, " "); npc[k] = inp.value; fit(); if (k === "job" || k === "age") $("#npcSub").textContent = subLine(npc); });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+    requestAnimationFrame(fit);
+    const lockBtn = el("button", { class: "mini" + (locks.has(k) ? " on" : ""), type: "button", title: "Rögzítés (az új NPC-nél megmarad)" }, locks.has(k) ? "🔒" : "🔓");
+    lockBtn.addEventListener("click", () => { locks.has(k) ? locks.delete(k) : locks.add(k); render(false); });
+    const reBtn = el("button", { class: "mini", type: "button", title: "Csak ezt generáld újra" }, "🎲");
+    reBtn.addEventListener("click", () => { npc[k] = gen(); render(false); flashRow(k); });
+    rows.append(el("div", { class: "row" + (fresh && !locks.has(k) ? " fresh" : ""), "data-k": k }, el("span", { class: "lab" }, label), inp, el("div", { class: "acts" }, reBtn, lockBtn)));
+  }
+  $("#prevBtn").disabled = !history.length;
+}
+function flashRow(k) { const r = document.querySelector(`.row[data-k="${k}"]`); if (r) { r.classList.remove("fresh"); void r.offsetWidth; r.classList.add("fresh"); } }
+
+function npcText(n) {
+  return [
+    `${n.name} — ${subLine(n)}`,
+    `Külső: ${n.appearance}`, `Jellem: ${n.personality}`, `Beszédmód: ${n.manner}`,
+    `Motiváció: ${n.motivation}`, `Titok: ${n.secret}`, `Kalandhorog: ${n.hook}`, `Hozzáállás: ${n.attitude}`
+  ].join("\n");
+}
+
+/* ---------- mentett NPC-k ---------- */
+const SAVED_KEY = "feli.npc.saved.v1";
+let saved = lsGet(SAVED_KEY, []);
+if (!Array.isArray(saved)) saved = [];
+function renderSaved() {
+  const list = $("#savedList"); list.replaceChildren();
+  $("#savedCount").textContent = saved.length;
+  if (!saved.length) { list.append(el("div", { class: "empty" }, "Még nincs mentett NPC. A ⭐ Mentés gombbal ide kerülnek, és megmaradnak.")); return; }
+  saved.forEach((s, i) => {
+    list.append(el("div", { class: "sitem" },
+      el("button", { class: "open", type: "button", title: "Betöltés", onclick: () => { if (npc) { history.push(npc); } npc = { ...s.npc }; render(true); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+        el("b", {}, s.npc.name), el("span", {}, subLine(s.npc))),
+      el("button", { class: "mini", type: "button", title: "Törlés", onclick: () => { saved.splice(i, 1); lsSet(SAVED_KEY, saved); renderSaved(); } }, "✕")));
+  });
+}
+function saveCurrent() {
+  if (!npc) return;
+  saved.unshift({ id: Date.now().toString(36) + rnd(1e6).toString(36), at: Date.now(), npc: { ...npc } });
+  if (saved.length > 300) saved.length = 300;
+  if (!lsSet(SAVED_KEY, saved)) { toast("Nem sikerült menteni: betelt a böngésző tárolója."); saved.shift(); return; }
+  renderSaved(); toast(`⭐ ${npc.name} elmentve`);
+}
+
+/* ---------- küldés a Feli's OCRC-be (közös böngésző-tároló) ---------- */
+const OC_IDX = "ocrel.index.v2", OC_PREFIX = "ocrel.chart.v2.";
+const OC_COLORS = ["#c0704c","#b5485d","#d08a2e","#7f9a3a","#3a8f8a","#4f6fb8","#8e5bb5","#c25a9c"];
+const newId = p => p + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+function ocrcCharts() {
+  const ids = lsGet(OC_IDX, []);
+  return (Array.isArray(ids) ? ids : []).map(id => { const c = lsGet(OC_PREFIX + id, null); return c && Array.isArray(c.chars) ? c : null; }).filter(Boolean);
+}
+function sendToOcrc() {
+  if (!npc) return;
+  const charts = ocrcCharts();
+  const sel = el("select", {}, charts.map(c => el("option", { value: c.id }, `${c.name || "Térkép"} (${c.chars.length} karakter)`)), el("option", { value: "__new" }, "＋ Új térkép: „NPC-k”"));
+  const ov = el("div", { class: "overlay" });
+  const close = () => ov.remove();
+  const ok = () => {
+    let chart = sel.value === "__new" ? null : charts.find(c => c.id === sel.value);
+    if (!chart) chart = { id: newId("chart-"), name: "NPC-k", chars: [], rels: [], view: null, created: Date.now(), updated: Date.now() };
+    // új karakter a többiek mellé, átfedés nélkül
+    const xs = chart.chars.map(c => +c.x || 0), ys = chart.chars.map(c => +c.y || 0);
+    const x = xs.length ? Math.max(...xs) + 170 : 0, y = ys.length ? Math.round(ys.reduce((a, b) => a + b, 0) / ys.length) : 0;
+    chart.chars.push({
+      id: newId("c"), name: npc.name, title: cap(npc.job), x, y, color: pick(OC_COLORS), avatar: null,
+      desc: [`Külső: ${npc.appearance}`, `Jellem: ${npc.personality}`, `Beszédmód: ${npc.manner}`, "", `Motiváció: ${npc.motivation}`, `Titok: ${npc.secret}`, `Kalandhorog: ${npc.hook}`].join("\n"),
+      fields: [{ k: "Nép", v: RACES[npc.race]?.label || "" }, { k: "Nem", v: GENDERS[npc.gender] || "" }, { k: "Kor", v: npc.age }, { k: "Hozzáállás", v: npc.attitude }],
+      gallery: []
+    });
+    chart.updated = Date.now();
+    const ids = lsGet(OC_IDX, []);
+    const idList = Array.isArray(ids) ? ids : [];
+    if (!lsSet(OC_PREFIX + chart.id, chart)) { toast("Nem sikerült: betelt a böngésző tárolója."); return; }
+    if (!idList.includes(chart.id)) { idList.push(chart.id); lsSet(OC_IDX, idList); }
+    close(); toast(`🕸 ${npc.name} → „${chart.name}” térkép`);
+  };
+  ov.append(el("div", { class: "modal", role: "dialog" },
+    el("h3", {}, "Küldés a Feli's OCRC-be"),
+    el("p", { class: "hint", style: "margin:0 0 10px" }, "Melyik térképre kerüljön? A leírás és az adatok is átmennek, a kapcsolatokat az OCRC-ben húzhatod be."),
+    sel,
+    el("div", { class: "acts" }, el("button", { class: "btn", type: "button", onclick: close }, "Mégse"), el("button", { class: "btn primary", type: "button", onclick: ok }, "Küldés"))));
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  document.body.append(ov); sel.focus();
+}
+
+/* ---------- küldés a Világ-wikibe (közös böngésző-tároló) ---------- */
+const LORE_IDX = "lore.index.v1", LORE_PREFIX = "lore.world.v1.";
+function loreWorlds() {
+  const ids = lsGet(LORE_IDX, []);
+  return (Array.isArray(ids) ? ids : []).map(id => { const w = lsGet(LORE_PREFIX + id, null); return w && Array.isArray(w.pages) ? w : null; }).filter(Boolean);
+}
+function npcWikiBody(n) {
+  return [
+    `**Nép:** ${RACES[n.race]?.label || ""} · **Nem:** ${GENDERS[n.gender] || ""} · **Kor:** ${n.age} · **Foglalkozás:** ${n.job}`,
+    `## Külső\n${cap(n.appearance)}.`,
+    `## Jellem\n${cap(n.personality)}. ${cap(n.manner)}.`,
+    `**Hozzáállás a csapathoz:** ${n.attitude}`,
+    `[titok]\n## GM-jegyzet\n- **Motiváció:** ${n.motivation}\n- **Titok:** ${n.secret}\n- **Kalandhorog:** ${n.hook}\n[/titok]`
+  ].join("\n\n");
+}
+function sendToWiki() {
+  if (!npc) return;
+  const worlds = loreWorlds();
+  const newName = worlds.length ? "Új világ" : "Első világom";
+  const sel = el("select", {}, worlds.map(w => el("option", { value: w.id }, `${w.name || "Világ"} (${w.pages.length} oldal)`)), el("option", { value: "__new" }, `＋ Új világ: „${newName}”`));
+  const ov = el("div", { class: "overlay" });
+  const close = () => ov.remove();
+  const ok = () => {
+    let w = sel.value === "__new" ? null : worlds.find(x => x.id === sel.value);
+    if (!w) w = { id: newId("world-"), name: newName, pages: [], created: Date.now(), updated: Date.now() };
+    // azonos nevű oldal esetén sorszám, hogy ne írjunk felül semmit
+    let title = npc.name, i = 2;
+    while (w.pages.some(p => String(p.title).trim().toLowerCase() === title.toLowerCase())) title = `${npc.name} (${i++})`;
+    w.pages.push({ id: newId("p"), title, cat: "person", tags: [RACES[npc.race]?.label || "", npc.job].filter(Boolean).map(s => s.toLowerCase()), body: npcWikiBody(npc), gmOnly: false, cover: "", created: Date.now(), updated: Date.now() });
+    w.updated = Date.now();
+    if (!lsSet(LORE_PREFIX + w.id, w)) { toast("Nem sikerült: betelt a böngésző tárolója."); return; }
+    const ids = lsGet(LORE_IDX, []); const idList = Array.isArray(ids) ? ids : [];
+    if (!idList.includes(w.id)) { idList.push(w.id); lsSet(LORE_IDX, idList); }
+    close(); toast(`📖 „${title}” → „${w.name}” wiki`);
+  };
+  ov.append(el("div", { class: "modal", role: "dialog" },
+    el("h3", {}, "Küldés a Világ-wikibe"),
+    el("p", { class: "hint", style: "margin:0 0 10px" }, "Melyik világba kerüljön? Személy-oldal lesz belőle; a motiváció, a titok és a kalandhorog GM-titokként (a játékosoknak szánt szövegből kimarad)."),
+    sel,
+    el("div", { class: "acts" }, el("button", { class: "btn", type: "button", onclick: close }, "Mégse"), el("button", { class: "btn primary", type: "button", onclick: ok }, "Küldés"))));
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  document.body.append(ov); sel.focus();
+}
+
+/* ---------- küldés a VTT token könyvtárába (csak a VTT-be ágyazva) ---------- */
+const EMBED = window.parent !== window;
+let reqSeq = 0;
+const pendingReq = new Map();
+function askParent(type, data = {}) {
+  if (!EMBED) return Promise.resolve(null);
+  const reqId = ++reqSeq;
+  return new Promise(res => {
+    pendingReq.set(reqId, res);
+    try { window.parent.postMessage({ type, reqId, ...data }, "*"); } catch (e) { pendingReq.delete(reqId); res(null); return; }
+    setTimeout(() => { if (pendingReq.has(reqId)) { pendingReq.delete(reqId); res(null); } }, 2000);
+  });
+}
+addEventListener("message", e => {
+  if (e.source !== window.parent || !e.data || !pendingReq.has(e.data.reqId)) return;
+  const res = pendingReq.get(e.data.reqId); pendingReq.delete(e.data.reqId); res(e.data);
+});
+async function refreshVttStatus() {
+  const b = $("#toLibBtn");
+  if (!EMBED) { b.disabled = true; b.title = "Csak a VTT-ből megnyitva működik (☰ Menü → 🎭 NPC-generátor)"; return; }
+  const r = await askParent("feli-vtt-status");
+  const c = r && r.campaign;
+  b.disabled = !c;
+  b.title = c ? `A(z) „${c.name}” kampány token könyvtárába (NPC-k mappa)` : "Előbb nyiss meg egy kampányt a VTT-ben";
+}
+async function sendToLibrary() {
+  if (!npc) return;
+  const notes = npcText(npc).split("\n").slice(1).join("\n");
+  const r = await askParent("feli-npc-to-library", { npc: { name: npc.name, notes, folder: "NPC-k", tags: [RACES[npc.race]?.label || "", npc.job].filter(Boolean).map(s => s.toLowerCase()) } });
+  if (r && r.ok) toast(`📚 ${npc.name} → „${r.campaign.name}” token könyvtár`);
+  else if (r && r.error === "no-campaign") { toast("Előbb nyiss meg egy kampányt a VTT-ben."); refreshVttStatus(); }
+  else toast("Nem sikerült elküldeni a VTT-nek.");
+}
+
+/* ================= névgenerátor fül ================= */
+const TAVERN_ADJ = ["Részeg","Arany","Vidám","Rozsdás","Táncoló","Alvó","Fekete","Ezüst","Sánta","Vörös","Mosolygó","Böfögő","Kóbor","Fáradt","Hűséges","Bolond","Csillogó","Öreg","Éhes","Kacsintó","Füstös","Énekes"];
+const TAVERN_NOUN = ["Griff","Sárkány","Kecske","Póni","Vándor","Kancsó","Hordó","Holló","Medve","Lant","Kard","Malac","Szarvas","Kakas","Tündér","Lovag","Patkó","Hold","Bárd","Kobold","Csiga","Macska"];
+const TAVERN_TYPE = ["Fogadó","Kocsma","Csárda","Söröző","Vendégfogadó","Borozó"];
+const TOWN_PRE = ["Köd","Ezüst","Holló","Fehér","Fekete","Arany","Szél","Vas","Tölgy","Nyír","Mohos","Kő","Sas","Farkas","Hamu","Hold","Csend","Rozsda","Sós","Méz","Vörös","Rőt","Fagy","Bükk","Gyöngy"];
+const TOWN_SUF = ["vár","patak","falva","háza","halom","kút","völgy","rév","mező","liget","szög","lak","hegy","tó","erdő","kapu","telek","fok","sziget","part"];
+const SHOP_NOUN = ["Üllő","Mozsár","Tű és Cérna","Patkó","Gyertya","Pergamen","Bájital","Íj és Tegez","Kalapács","Fazék","Kulcs","Mérleg","Penge","Gyógyfű"];
+const SHOP_OWNER_TYPE = ["Műhelye","Boltja","Kereskedése","Boltocskája","Raktára","Szatócsboltja","Patikája","Kovácsműhelye"];
+const article = w => (/^[aáeéiíoóöőuúüű]/i.test(w) ? "Az" : "A");
+
+function genPlace(kind) {
+  if (kind === "town") {
+    const base = pick(TOWN_PRE) + pick(TOWN_SUF);
+    // néha előtag: Felsőködvár, Kisezüstpatak
+    return chance(.15) ? pick(["Felső","Alsó","Kis","Nagy","Új","Ó"]) + base.toLowerCase() : base;
+  }
+  if (kind === "tavern") {
+    const n = `${pick(TAVERN_ADJ)} ${pick(TAVERN_NOUN)}`;
+    return chance(.5) ? `${article(n)} ${n}` : `${n} ${pick(TAVERN_TYPE)}`;
+  }
+  // bolt: tulajdonos neve + bolttípus, vagy jelképes név
+  if (chance(.5)) { const r = pick(RACE_KEYS.filter(k => k !== "tiefling")); const first = RACES[r][pick(["m", "f"])](); return `${first} ${pick(SHOP_OWNER_TYPE)}`; }
+  const n = `${pick(["Ezüst","Arany","Rozsdás","Görbe","Öreg","Fényes","Szerencsés","Csorba"])} ${pick(SHOP_NOUN)}`;
+  return `${article(n)} ${n}`;
+}
+function genNames() {
+  const kind = $("#nameKind").value;
+  const out = $("#namesOut"); out.replaceChildren();
+  for (let i = 0; i < 18; i++) {
+    let name, sub = "";
+    if (kind === "person") {
+      const rv = $("#nameRace").value, gv = $("#nameGender").value;
+      const race = rv === "any" ? pick(RACE_KEYS) : rv, g = gv === "any" ? pick(["m", "f"]) : gv;
+      name = genName(race, g); sub = `${RACES[race].label} · ${GENDERS[g]}`;
+    } else name = genPlace(kind);
+    out.append(el("button", { class: "chip", type: "button", title: "Másolás", onclick: async () => { toast((await copyText(name)) ? `📋 Kimásolva: ${name}` : name); } }, name, sub ? el("small", {}, sub) : null));
+  }
+}
+function syncNameControls() { const p = $("#nameKind").value === "person"; $("#nameRaceWrap").hidden = !p; $("#nameGenderWrap").hidden = !p; }
+
+/* ================= téma (közös a Feli's OCRC-vel) ================= */
+const THEME_KEY = "ocrel.theme";
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : darkMq.matches; };
+function applyTheme(t) {
+  if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const d = isDark(); $("#themeBtn").textContent = d ? "☀️" : "🌙"; $("#themeBtn").title = d ? "Világos mód" : "Sötét mód (szemkímélő)";
+}
+$("#themeBtn").addEventListener("click", () => { const next = isDark() ? "light" : "dark"; try { localStorage.setItem(THEME_KEY, next); } catch (e) {} applyTheme(next); });
+darkMq.addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
+addEventListener("storage", e => { if (e.key === THEME_KEY) applyTheme(e.newValue); if (e.key === SAVED_KEY) { saved = lsGet(SAVED_KEY, []); renderSaved(); } });
+applyTheme(document.documentElement.dataset.theme);
+
+/* ================= bekötés ================= */
+function fillSelect(sel, entries, withAny = true) {
+  sel.replaceChildren(...(withAny ? [el("option", { value: "any" }, "Bármelyik")] : []), ...entries.map(([v, l]) => el("option", { value: v }, l)));
+}
+fillSelect($("#selRace"), RACE_KEYS.map(k => [k, RACES[k].label]));
+fillSelect($("#nameRace"), RACE_KEYS.map(k => [k, RACES[k].label]));
+fillSelect($("#selGender"), Object.entries(GENDERS));
+fillSelect($("#nameGender"), Object.entries(GENDERS));
+fillSelect($("#selSetting"), Object.entries(SETTINGS).filter(([k]) => k !== "any").map(([k, s]) => [k, s.label]));
+$("#selSetting").options[0].textContent = "Bármilyen";
+// a beállítások megmaradnak
+const PREF_KEY = "feli.npc.prefs.v1";
+const prefs = lsGet(PREF_KEY, {});
+["selRace", "selGender", "selSetting", "nameKind", "nameRace", "nameGender"].forEach(id => {
+  const s = $("#" + id);
+  if (prefs[id] && [...s.options].some(o => o.value === prefs[id])) s.value = prefs[id];
+  s.addEventListener("change", () => { prefs[id] = s.value; lsSet(PREF_KEY, prefs); });
+});
+
+$("#genBtn").addEventListener("click", () => generate(true));
+$("#nameReroll").addEventListener("click", () => { npc.name = genName(npc.race, npc.gender); render(false); });
+$("#nameLock").addEventListener("click", () => { locks.has("name") ? locks.delete("name") : locks.add("name"); render(false); });
+$("#npcName").addEventListener("input", e => { npc.name = e.target.value; });
+$("#prevBtn").addEventListener("click", () => { if (!history.length) return; npc = history.pop(); render(true); });
+$("#saveBtn").addEventListener("click", saveCurrent);
+$("#copyBtn").addEventListener("click", async () => { toast((await copyText(npcText(npc))) ? "📋 NPC kimásolva" : "Nem sikerült a másolás"); });
+$("#toOcrcBtn").addEventListener("click", sendToOcrc);
+$("#toWikiBtn").addEventListener("click", sendToWiki);
+$("#toLibBtn").addEventListener("click", sendToLibrary);
+$("#namesBtn").addEventListener("click", genNames);
+$("#nameKind").addEventListener("change", () => { syncNameControls(); genNames(); });
+function showTab(names) {
+  $("#tabNpc").classList.toggle("on", !names); $("#tabNames").classList.toggle("on", names);
+  $("#viewNpc").hidden = names; $("#viewNames").hidden = !names;
+  if (names && !$("#namesOut").children.length) genNames();
+}
+$("#tabNpc").addEventListener("click", () => showTab(false));
+$("#tabNames").addEventListener("click", () => showTab(true));
+
+// Szóköz: új NPC / új nevek (ha nem mezőben gépelsz); Esc: vissza a VTT-be / főmenübe
+addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
+  if (e.key === "Escape") {
+    if (document.querySelector(".overlay")) { document.querySelector(".overlay").remove(); return; }
+    if (typing) { document.activeElement.blur(); return; }
+    if (EMBED) closeEmbed();
+    return;
+  }
+  if (e.key === " " && !typing && !document.querySelector(".overlay") && !(document.activeElement && document.activeElement.tagName === "BUTTON")) {
+    e.preventDefault();
+    $("#viewNames").hidden ? generate(true) : genNames();
+  }
+});
+
+/* ================= VTT-be ágyazva ================= */
+function closeEmbed() { try { window.parent.postMessage({ type: "feli-tool-close" }, "*"); } catch (e) {} }
+if (EMBED) {
+  $("#backHome").removeAttribute("href"); $("#backHome").removeAttribute("title");
+  $("#closeEmbed").hidden = false; $("#closeEmbed").addEventListener("click", closeEmbed);
+  // a kampány megnyitása/váltása után a gomb állapota frissüljön, amikor újra ide nézel
+  addEventListener("focus", refreshVttStatus);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshVttStatus(); });
+}
+
+syncNameControls();
+renderSaved();
+refreshVttStatus();
+generate(false);
+</script>
+</body>
+</html>

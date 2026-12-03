@@ -1,0 +1,88 @@
+/* Rendszerválasztó: nagyobb, filmszerű kártyák rendszerenként saját színnel, ROOT-tal kiegészítve. */
+.system-picker-overlay {
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(124,58,237,.22), transparent 60%),
+    radial-gradient(800px 500px at 90% 90%, rgba(217,119,6,.14), transparent 60%),
+    radial-gradient(700px 400px at 50% 100%, rgba(16,185,129,.12), transparent 60%),
+    #080b17;
+  overflow: auto;
+}
+.system-picker-overlay::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgba(255,255,255,.35) 1px, transparent 1.5px);
+  background-size: 46px 46px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+.system-picker-dialog {
+  position: relative; max-width: 1040px; width: 94%; padding: 2.4rem 1.6rem 1.8rem;
+  background: linear-gradient(180deg, rgba(23,28,48,.72), rgba(12,15,28,.72));
+  border: 1px solid rgba(167,139,250,.18); border-radius: 28px;
+  backdrop-filter: blur(10px); box-shadow: 0 30px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.system-picker-logo {
+  display: inline-grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; font-size: 0;
+  background: radial-gradient(circle at 50% 38%, #fbf5ff 0%, #e9dcff 46%, #b9a2f0 100%);
+  box-shadow: 0 0 0 3px rgba(196,181,253,.35), 0 0 36px rgba(139,92,246,.5), inset 0 -5px 12px rgba(91,60,160,.25);
+}
+.system-picker-logo img { width: 74px; height: 74px; display: block; margin-top: 2px; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 4px rgba(40,20,70,.35)); }
+.system-picker-dialog h1 {
+  font-size: 34px; letter-spacing: .02em;
+  background: linear-gradient(90deg, #c4b5fd, #f0abfc 50%, #fcd34d); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.system-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.system-card {
+  --acc: 167,139,250;
+  min-height: 300px; padding: 0 18px 24px; border-radius: 22px; border: 1.5px solid rgba(var(--acc), .28);
+  justify-content: flex-end; text-align: center; background-color: #101626;
+  transition: transform .25s cubic-bezier(.2,.8,.3,1), border-color .2s, box-shadow .25s;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+.system-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at 50% 120%, rgba(var(--acc), .45), transparent 60%); opacity: 0; transition: opacity .25s;
+}
+.system-card:hover:not(:disabled), .system-card:focus-visible {
+  transform: translateY(-8px) scale(1.02); border-color: rgba(var(--acc), .9);
+  box-shadow: 0 18px 50px rgba(var(--acc), .35), 0 0 0 1px rgba(var(--acc), .4); outline: none;
+}
+.system-card:hover::after, .system-card:focus-visible::after { opacity: 1; }
+.system-card strong { font-size: 20px; letter-spacing: .01em; position: relative; z-index: 1; }
+.system-card small { font-size: 13px; position: relative; z-index: 1; }
+.system-card .system-tag {
+  position: relative; z-index: 1; margin-top: 8px; font-size: 12px; line-height: 1.4; color: #e2e8f0;
+  opacity: 0; max-height: 0; overflow: hidden; transition: opacity .25s, max-height .3s;
+}
+.system-card:hover .system-tag, .system-card:focus-visible .system-tag { opacity: .95; max-height: 60px; }
+.system-card[data-system="dnd5e"] { --acc: 239,68,68; }
+.system-card[data-system="cain"] { --acc: 161,0,255; }
+.system-card[data-system="root"] {
+  --acc: 245,158,11;
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,.05) 0%, rgba(8,18,10,.88) 78%),
+    radial-gradient(circle at 70% 22%, rgba(251,191,36,.55), transparent 26%),
+    radial-gradient(ellipse at 20% 40%, rgba(21,128,61,.75), transparent 60%),
+    linear-gradient(160deg, #14532d 0%, #1c3d2a 45%, #3b2410 100%);
+}
+.system-card[data-system="root"]::before {
+  content: '🦊'; position: absolute; top: 34px; left: 0; right: 0; font-size: 82px; line-height: 1;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); transition: transform .3s;
+}
+.system-card[data-system="root"]:hover::before { transform: scale(1.12) rotate(-4deg); }
+.system-card-soon { min-height: 300px; }
+.system-picker-hint { color: #64748b; margin-top: 4px; }
+@media (max-width: 860px) {
+  .system-picker-grid { grid-template-columns: 1fr; }
+  .system-card { min-height: 190px; }
+}
+@media (prefers-reduced-motion: reduce) { .system-card, .system-card::after { transition: none; } }
+
+/* ROOT: fejlesztés alatt álló oldal */
+.root-wip { display: none; position: fixed; inset: 0; z-index: 9000; align-items: center; justify-content: center;
+  background: radial-gradient(700px 400px at 50% 30%, rgba(245,158,11,.18), transparent 60%), linear-gradient(160deg, #0f2a1a, #14100a); }
+body[data-system="root"] .root-wip { display: flex; }
+.root-wip-card { text-align: center; padding: 40px 48px; border-radius: 24px; border: 1px solid rgba(245,158,11,.35); background: rgba(10,16,12,.7); box-shadow: 0 24px 70px rgba(0,0,0,.5); color: #f5efe0; }
+.root-wip-fox { font-size: 72px; line-height: 1; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
+.root-wip-card h2 { margin: 10px 0 6px; font-size: 30px; color: #fbbf24; }
+.root-wip-card p { margin: 0 0 22px; opacity: .85; }
+/* Nyelvváltó gomb */
+.lang-btn { font-weight: 700; }
+.lang-btn-picker { position: absolute; top: 14px; right: 16px; padding: 6px 12px; border-radius: 999px; }

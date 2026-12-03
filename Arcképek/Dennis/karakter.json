@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Dennis/Dennis.png",
+  "name": "Dennis",
+  "epithet": "Dennis Moreno",
+  "race": "Human",
+  "role": "Rendőrtiszt (Officer, NYPD)",
+  "age": "27 év (halálakor)",
+  "home": "New York, USA",
+  "desc": "Természet: Nyugodt, apás figura, viccelődős, chilles, védelmező.\n\nEredet: New York, USA. Szolgálat közben halt meg, miután egy égő épületből gyermekeket mentett ki. A menekítés során a gyerekek apja mellkason lőtte, de Dennis az utolsó erejével is kijuttatta a gyerekeket, majd az épület előtt, állva halt meg.",
+  "ability": "The Living Shield\n• Átveszi a társait érő sérüléseket.\n• A társai teljesen sértetlenek maradnak.\n• Minden sérülés Dennis testén jelenik meg.\n• Érzi a fájdalmat, és a sérülések felhalmozódhatnak.\n• Pris képességének visszatükrözött sebzését nem veszi át.",
+  "note": "„Nem számított, kik. Csak az, hogy biztonságban legyenek.” — Dennis Moreno",
+  "tags": [],
+  "accent": "frost",
+  "createdAt": 1795987528203,
+  "updatedAt": 1795989531882,
+  "image": "Dennis.png"
+}

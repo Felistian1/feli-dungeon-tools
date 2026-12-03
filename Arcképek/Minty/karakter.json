@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Minty/Minty.webp",
+  "name": "Minty",
+  "epithet": "",
+  "race": "High Elf",
+  "role": "Druida",
+  "age": "? (újjáélesztett)",
+  "home": "Végtelen Könyvtár – Papírkert",
+  "desc": "Eredet: Yggdrasil fájánál halt meg. A Világfa a testét a Végtelen Könyvtárba küldte Elenorának, hogy segítsen rajta. A Papírkert gondozója, segít a kert fenntartásában és a Könyvtár lakóit is támogatja. Rendkívül kedves, gondoskodó, türelmes és békés, különösen gyengéd a gyerekekkel; könnyen barátkozik, és szereti a társaságot.\n\nStátusz: Elhunyt, Elenora a saját erejéből újraalkotta.",
+  "note": "„Amíg van élet, addig van, amit gondozni, óvni és szeretni.” – Minty",
+  "tags": [],
+  "accent": "moss",
+  "marked": false,
+  "createdAt": 1795988834005,
+  "updatedAt": 1796034943416,
+  "image": "Minty.png"
+}

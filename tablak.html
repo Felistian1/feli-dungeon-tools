@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Véletlen táblák – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#0d0b0a;--line:rgba(198,161,91,.24);--brass:#c6a15b;--hi:#ecd08f;--bone:#ece2cf;--mute:#ab9f8b;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--ink)}
+body{margin:0;min-height:100vh;color:var(--bone);font:15px/1.45 var(--sans);background:radial-gradient(1100px 600px at 50% -160px,rgba(170,82,38,.24),transparent 68%),var(--ink);background-attachment:fixed}
+button,input,textarea{font:inherit;color:inherit}
+header{padding:14px clamp(12px,2.5vw,32px) 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;border:1px solid transparent;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px;cursor:pointer}
+.back:hover{color:var(--bone);border-color:var(--line)}
+.suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:2px 0 0;padding-bottom:.12em;font:400 clamp(26px,3vw,36px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:16px;padding:8px clamp(12px,2.5vw,32px) 28px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(172deg,#211915,#110d0b 70%);padding:12px 14px}
+h2{margin:0 0 8px;font:600 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.list button{display:flex;width:100%;align-items:center;gap:8px;padding:7px 10px;margin-bottom:3px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.list button:hover{background:rgba(198,161,91,.08)}
+.list button.on{background:rgba(198,161,91,.16);border-color:rgba(198,161,91,.4);color:var(--hi)}
+.list small{margin-left:auto;color:var(--mute)}
+input[type=text],textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.3);outline:none}
+textarea{min-height:300px;resize:vertical;line-height:1.55;font-size:14px}
+input:focus,textarea:focus{border-color:var(--brass)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);cursor:pointer}
+.btn:hover{background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn.primary{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+.btn.big{min-height:52px;font-size:18px;padding:0 26px}
+.btn.danger{color:#e8837b}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 0}
+.result{min-height:120px;display:grid;place-items:center;text-align:center;padding:18px;margin:12px 0;border-radius:14px;border:1px dashed rgba(198,161,91,.4);background:rgba(0,0,0,.25);font:400 24px/1.35 var(--serif);color:var(--hi)}
+.result.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.92);opacity:.3}100%{transform:none;opacity:1}}
+.hist div{padding:6px 8px;border-bottom:1px solid rgba(198,161,91,.12);font-size:13.5px}
+.hist small{display:block;color:var(--mute);font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221a15;border:1px solid var(--brass);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" id="backLink" href="index.html"><span id="backIcon">←</span> <span id="backText">Vissza a főmenübe</span></a>
+  <div><p class="suite">Feli's Dungeon Tools</p><h1>Véletlen táblák</h1></div>
+</header>
+<main>
+  <aside class="card">
+    <h2>Tábláim</h2>
+    <div class="list" id="list"></div>
+    <button class="btn" id="newBtn" type="button" style="width:100%;margin-top:6px">＋ Új tábla</button>
+  </aside>
+  <section class="card">
+    <input type="text" id="name" placeholder="A tábla neve" maxlength="60" style="font-size:18px;font-weight:600">
+    <div class="result" id="result">Nyomd meg a 🎲 Dobás gombot (vagy a Szóközt)</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn primary big" id="rollBtn" type="button">🎲 Dobás</button>
+      <button class="btn" id="chatBtn" type="button" title="Az eredmény a VTT chatjébe (csak a GM látja)">💬 A VTT chatbe</button>
+      <button class="btn" id="copyBtn" type="button">📋 Másolás</button>
+    </div>
+    <h2 style="margin-top:16px">Sorok (soronként egy lehetőség)</h2>
+    <textarea id="rows" spellcheck="false"></textarea>
+    <p class="hint">Súlyozás: a sor elején <b>3x</b> = háromszor akkora eséllyel. Kockák a szövegben: pl. <b>[2d6] arany</b> → dobáskor kiszámolja. Másik tábla: <b>{Kocsmai pletykák}</b> → abból is dob.</p>
+    <div class="row"><button class="btn danger" id="delBtn" type="button">🗑 Tábla törlése</button></div>
+  </section>
+  <aside class="card">
+    <h2>Előzmények</h2>
+    <div class="hist" id="hist"></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "feli.tablak";
+const EMBED = window.parent !== window;
+function closeEmbed() { try { window.parent.postMessage({ type: "feli-tool-close" }, "*"); } catch (e) {} }
+if (EMBED) { const b = $("backLink"); b.removeAttribute("href"); b.setAttribute("role", "button"); b.tabIndex = 0; $("backIcon").textContent = "✕"; $("backText").textContent = "Vissza"; b.addEventListener("click", closeEmbed); }
+let tT; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => t.classList.remove("on"), 3000); }
+let reqN = 0; const wait = new Map();
+addEventListener("message", e => { if (e.source === window.parent && e.data && wait.has(e.data.reqId)) { wait.get(e.data.reqId)(e.data); wait.delete(e.data.reqId); } });
+const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = "tb" + (++reqN); wait.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, "*"); setTimeout(() => { if (wait.has(reqId)) { wait.delete(reqId); res(null); } }, 3000); });
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const SAMPLES = [
+  { name: "Kocsmai pletykák", rows: "A molnár lánya eltűnt a telihold éjjelén.\nAz öreg kútban hangokat hallani éjfélkor.\nA városőrség kapitánya titokban szerencsejátékos.\n2x Valaki aranyat fizet egy térképért, amit senki sem látott.\nA Könyvtár kapuja újra megjelent a hegy lábánál.\nA kovács [1d4] napja nem nyitott ki." },
+  { name: "Útközbeni találkozás", rows: "3x Csend, csak a szél fúj.\nEgy fáradt kereskedő [1d6] szekérrel.\nFarkasfalka nyoma a sárban.\nKoldus, aki túl sokat tud.\n{Időjárás-csavar}\nRablók: [1d4+1] fő, alkudni akarnak.\nElhagyott tábor, még meleg a parázs." },
+  { name: "Zsákmány a zsebben", rows: "[2d6] rézpénz\n[1d6] ezüst\nRégi levél, félig elégett\nCsontkocka, mindig hatost dob (?)\nEgy kis kulcs, ismeretlen zárhoz\n2x Semmi, csak szösz" },
+  { name: "Időjárás-csavar", rows: "Hirtelen sűrű köd ereszkedik le.\nJégeső, [1d10] percig.\nFurcsán meleg szél fúj északról.\nVörös színű naplemente – rossz előjel.\n2x Szitáló eső." },
+  { name: "NPC hangulata", rows: "Barátságos, beszédes\nGyanakvó, kurta válaszok\nSiet, valami elől menekül\nRészeg és sentimentális\nTúlzottan udvarias – titkol valamit\nUnott, de pénzért mindent elmond" }
+];
+let data;
+try { data = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { data = null; }
+if (!data || !Array.isArray(data.tables)) data = { tables: SAMPLES.map(t => ({ id: uid(), ...t })), cur: null, hist: [] };
+if (!data.cur || !data.tables.some(t => t.id === data.cur)) data.cur = data.tables[0] && data.tables[0].id;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+const cur = () => data.tables.find(t => t.id === data.cur);
+
+function rollDice(expr) {
+  const m = /^(\d*)d(\d+)\s*([+-]\s*\d+)?$/i.exec(expr.replace(/\s+/g, ""));
+  if (!m) return null;
+  const n = Math.min(50, Number(m[1] || 1)), d = Number(m[2]), mod = m[3] ? Number(m[3].replace(/\s/g, "")) : 0;
+  let s = 0; for (let i = 0; i < n; i++) s += 1 + Math.floor(Math.random() * d);
+  return s + mod;
+}
+function pick(table, depth = 0) {
+  const rows = String(table.rows || "").split("\n").map(r => r.trim()).filter(Boolean).map(r => { const m = /^(\d+)x\s+(.*)$/i.exec(r); return m ? { w: Math.min(50, Number(m[1])), t: m[2] } : { w: 1, t: r }; });
+  if (!rows.length) return "(üres tábla)";
+  let total = rows.reduce((s, r) => s + r.w, 0), x = Math.random() * total, row = rows[0];
+  for (const r of rows) { x -= r.w; if (x < 0) { row = r; break; } }
+  return row.t
+    .replace(/\[([^\]]+)\]/g, (all, e) => { const v = rollDice(e); return v == null ? all : String(v); })
+    .replace(/\{([^}]+)\}/g, (all, n) => { if (depth > 3) return all; const t = data.tables.find(x => x.name.toLowerCase() === n.trim().toLowerCase()); return t ? pick(t, depth + 1) : all; });
+}
+function renderList() {
+  $("list").replaceChildren(...data.tables.map(t => { const b = document.createElement("button"); b.type = "button"; b.className = t.id === data.cur ? "on" : ""; b.innerHTML = `<span></span><small></small>`; b.firstChild.textContent = t.name || "Névtelen"; b.lastChild.textContent = String(t.rows || "").split("\n").filter(r => r.trim()).length; b.addEventListener("click", () => { data.cur = t.id; save(); renderAll(); }); return b; }));
+}
+function renderEditor() { const t = cur(); $("name").value = t ? t.name : ""; $("rows").value = t ? t.rows : ""; }
+function renderHist() { $("hist").replaceChildren(...data.hist.slice(0, 30).map(h => { const d = document.createElement("div"); d.textContent = h.r; const s = document.createElement("small"); s.textContent = `${h.t} · ${new Date(h.at).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" })}`; d.appendChild(s); return d; })); }
+function renderAll() { renderList(); renderEditor(); renderHist(); }
+let last = "";
+function roll() {
+  const t = cur(); if (!t) return;
+  last = pick(t);
+  const r = $("result"); r.textContent = last; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
+  data.hist.unshift({ t: t.name, r: last, at: Date.now() }); data.hist = data.hist.slice(0, 60); save(); renderHist();
+}
+$("rollBtn").addEventListener("click", roll);
+$("name").addEventListener("input", () => { const t = cur(); if (t) { t.name = $("name").value; save(); renderList(); } });
+$("rows").addEventListener("input", () => { const t = cur(); if (t) { t.rows = $("rows").value; save(); renderList(); } });
+$("newBtn").addEventListener("click", () => { const t = { id: uid(), name: "Új tábla", rows: "" }; data.tables.push(t); data.cur = t.id; save(); renderAll(); $("name").focus(); $("name").select(); });
+$("delBtn").addEventListener("click", () => { const t = cur(); if (!t || !confirm(`Törlöd: ${t.name}?`)) return; data.tables = data.tables.filter(x => x.id !== t.id); data.cur = data.tables[0] && data.tables[0].id; save(); renderAll(); });
+$("copyBtn").addEventListener("click", async () => { if (!last) return; try { await navigator.clipboard.writeText(last); toast("📋 Kimásolva"); } catch (e) {} });
+$("chatBtn").addEventListener("click", async () => {
+  if (!last) { toast("Előbb dobj egyet."); return; }
+  if (!EMBED) { toast("A programból megnyitva működik."); return; }
+  const r = await ask("feli-chat", { who: "🎲 " + (cur() ? cur().name : "Tábla"), text: last, gmOnly: true });
+  if (r && r.ok) toast("💬 Elküldve a VTT chatbe (csak te látod)");
+  else if (r && r.error === "no-campaign") toast("Előbb nyiss meg egy kampányt a VTT-ben.");
+  else toast("Nem sikerült elküldeni.");
+});
+addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === "Escape") { if (typing) document.activeElement.blur(); else if (EMBED) closeEmbed(); return; }
+  if (!typing && e.key === " ") { e.preventDefault(); roll(); }
+});
+renderAll();
+</script>
+</body>
+</html>

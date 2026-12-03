@@ -1,0 +1,132 @@
+/* ==========================================================
+   Rendezett fejléc: egy sor, a ritkán használt gombok a ☰ Menüben.
+   ========================================================== */
+.topbar {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 16px;
+}
+.brand { flex: 0 0 auto; min-width: 0; }
+.brand > div { min-width: 0; }
+.top-actions {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+.top-actions > * { flex: 0 0 auto; min-width: auto; }
+.top-actions .field.compact { flex: 0 1 140px; min-width: 90px; }
+.top-actions .field.compact input,
+.top-actions .field.compact select { width: 100%; }
+.current-campaign-badge { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+
+/* jobbra rendezett eszköz-ikonok */
+#openDungeonEditorBtn { margin-left: auto; }
+#shortcutsBtn, #themePicker > button, .menu-picker > button { min-width: 38px; }
+.menu-picker { position: relative; display: inline-flex; }
+
+.menu-popover { width: 230px; padding: 10px; gap: 4px; }
+.menu-popover h3 {
+  margin: 8px 4px 2px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .65;
+}
+.menu-popover h3:first-child { margin-top: 2px; }
+.menu-popover button, .menu-popover .buttonlike {
+  width: 100%; justify-content: flex-start; text-align: left; margin: 0; min-height: 34px;
+  display: flex; align-items: center;
+}
+.menu-popover button.danger { background: rgba(180, 35, 58, .15) !important; color: #ff9aae !important; border: 1px solid rgba(255, 130, 150, .35) !important; }
+
+/* keskenyebb ablaknál a sor törhet, de rendezetten */
+@media (max-width: 1500px) {
+  .topbar { flex-wrap: wrap; }
+  .top-actions { flex-wrap: wrap; row-gap: 6px; }
+  #openDungeonEditorBtn { margin-left: 0; }
+  /* laptopméretben néhány gomb csak ikonként (a felirat a súgóban marad), így a sáv egy sorban elfér */
+  #undoBtn, #redoBtn, #playerViewBtn, #openRelMapBtn, #openDungeonEditorBtn { font-size: 0 !important; gap: 0; min-width: 38px; justify-content: center; }
+  #undoBtn::before { content: '↶'; }
+  #redoBtn::before { content: '↷'; }
+  #playerViewBtn::before { content: '👁'; }
+  #openRelMapBtn::before { content: '🕸'; }
+  #openDungeonEditorBtn::before { content: '⬡'; }
+  :is(#undoBtn, #redoBtn, #playerViewBtn, #openRelMapBtn, #openDungeonEditorBtn)::before { font-size: 15px; line-height: 1; }
+}
+
+/* --- Betűméret / felületméret a téma-ablakban --- */
+.size-control { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(128, 128, 140, .3); }
+.size-control label { display: flex; justify-content: space-between; font-size: 12px; }
+.size-control input[type="range"] { width: 100%; }
+.size-control .row-btns { display: flex; gap: 6px; }
+.size-control .row-btns button { flex: 1; padding: 4px 6px; font-size: 12px; }
+
+/* --- Egységes vezérlő-magasság a fejlécben --- */
+.top-actions { --ctl-h: 36px; }
+.top-actions > button, .top-actions > .buttonlike, .top-actions > a.buttonlike,
+.top-actions .theme-picker > button, .top-actions .menu-picker > button {
+  height: var(--ctl-h); min-height: var(--ctl-h); padding-top: 0; padding-bottom: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.top-actions .field.compact {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 8px; margin: 0;
+  height: var(--ctl-h); font-size: 12px; white-space: nowrap;
+}
+.top-actions .field.compact input, .top-actions .field.compact select {
+  height: var(--ctl-h); min-height: var(--ctl-h); margin: 0; padding-top: 0; padding-bottom: 0; box-sizing: border-box;
+}
+.top-actions .auth-userbar, .top-actions .current-campaign-badge {
+  height: var(--ctl-h); min-height: var(--ctl-h); box-sizing: border-box; padding-top: 0; padding-bottom: 0;
+}
+#menuPicker { order: 99; }
+
+/* A fejléc (és a belőle lenyíló Menü / Téma ablak) minden rendszerben a oldalsávok fölött legyen.
+   A CAIN stílus a fejlécet és az oldalsávot is z-index: 1-re teszi, ezért a lenyíló ablak eltűnt az oldalsáv mögött. */
+body .topbar, body[data-system] .topbar { position: relative; z-index: 6000; }
+
+/* CAIN: a fix 72 px-es fejléc ne vágja le a törő sorokat */
+body[data-system="cain"] .topbar { height: auto !important; min-height: 72px; }
+
+/* Eszköz-réteg: Feli's OCRC, NPC-generátor (tools.js) */
+.relmap-layer { position: fixed; inset: 0; z-index: 14000; background: #efe7dc; animation: relmapIn .18s ease-out; }
+/* Az eszközök (OCRC, NPC, wiki, Arcképcsarnok) a böngésző saját 100%-os méretében jelenjenek meg,
+   ne kapják meg a VTT felület-kicsinyítését (--ui-zoom), különben minden 75%-os lenne bennük. */
+.relmap-layer { zoom: calc(1 / var(--ui-zoom, 1)); }
+.relmap-layer.dark { background: #1c1714; }
+.relmap-layer.hidden { display: none; }
+.relmap-frame { width: 100%; height: 100%; border: 0; display: block; }
+body.player-view #openRelMapBtn { display: none; }
+@keyframes relmapIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+html.perf-mode .relmap-layer { animation: none; }
+
+/* Feli logó a fejléc és a belépő kis kockájában: a fekete üst világos, lilás alapon, minden témában */
+html .brand .logo.logo-img,
+html .mock-auth-logo.logo-img {
+  overflow: hidden; padding: 0; font-size: 0; text-shadow: none;
+  background: radial-gradient(circle at 50% 38%, #fbf5ff 0%, #e9dcff 50%, #b9a2f0 100%);
+  border: 1px solid rgba(196,181,253,.55);
+}
+html .brand .logo.logo-img img { width: 31px; height: 31px; display: block; margin-top: 2px; user-select: none; -webkit-user-drag: none; }
+html .mock-auth-logo.logo-img img { width: 54px; height: 54px; display: block; margin-top: 2px; user-select: none; -webkit-user-drag: none; }
+
+/* Rétegváltó a vászon eszköztárán (layers.js) */
+.layer-switch { display: inline-flex; gap: 2px; padding: 2px; margin-right: 6px; border-radius: 10px; border: 1px solid rgba(148,163,184,.28); background: rgba(148,163,184,.08); }
+.layer-switch.hidden { display: none; }
+.layer-switch button { border: 0 !important; background: transparent !important; padding: 4px 9px !important; border-radius: 8px !important; font-size: 12px; font-weight: 700; opacity: .72; box-shadow: none !important; }
+.layer-switch button:hover { opacity: 1; }
+.layer-switch button.active { opacity: 1; background: rgba(167,139,250,.28) !important; }
+.layer-switch button[data-layer="gm"].active { background: rgba(239,68,68,.30) !important; }
+.layer-switch button[data-layer="map"].active { background: rgba(34,197,94,.26) !important; }
+/* GM-rétegen dolgozva a vászon szélén halvány piros keret jelzi, hogy amit most csinálsz, az titok */
+body[data-layer="gm"] #boardCanvas { outline: 3px solid rgba(239,68,68,.55); outline-offset: -3px; }
+body[data-layer="map"] #boardCanvas { outline: 3px solid rgba(34,197,94,.45); outline-offset: -3px; }
+#layerPopup button.active strong { color: #c4b5fd; }
+
+/* Varázslat-effekt választó a sablonok alatt (spellfx.js) */
+.spellfx-row { align-items: flex-end; margin-top: 6px; }
+.spellfx-row button { flex: 0 0 auto; }
+
+/* A belépés az egész eszköztáré: a felhasználó és a Kilépés a főmenü alján van, a VTT fejlécében nem.
+   (Az elem megmarad rejtve, mert a főmenü Kilépés gombja ezt használja.) */
+#mockUserBar { display: none !important; }

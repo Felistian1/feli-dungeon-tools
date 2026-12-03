@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>A Végtelen Könyvtár Atlasza – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#0d0b0a;--line:rgba(198,161,91,.24);--line2:rgba(198,161,91,.5);--brass:#c6a15b;--hi:#ecd08f;--bone:#ece2cf;--mute:#ab9f8b;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+html{background:var(--ink)}
+body{margin:0;display:flex;flex-direction:column;color:var(--bone);font:15px/1.45 var(--sans);overflow:hidden;
+  background:radial-gradient(1100px 600px at 50% -160px,rgba(170,82,38,.22),transparent 68%),radial-gradient(900px 700px at 100% 100%,rgba(70,38,90,.22),transparent 65%),var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+header{padding:12px clamp(12px,2vw,24px) 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex:none}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px 0 8px;border:1px solid transparent;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px;cursor:pointer;background:none}
+.back:hover{color:var(--bone);border-color:var(--line)}
+.titles{flex:1;min-width:220px}
+.suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:2px 0 0;padding-bottom:.12em;font:400 clamp(24px,2.6vw,34px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pager{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);white-space:nowrap}
+.btn:hover{background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.primary{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+.pageno{font:600 13px var(--serif);letter-spacing:.12em;color:var(--hi);min-width:64px;text-align:center}
+main{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:14px;padding:6px clamp(12px,2vw,24px) 16px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(172deg,#211915,#110d0b 70%);box-shadow:0 18px 50px rgba(0,0,0,.45);min-height:0}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-right:2px}
+aside .card{padding:12px 14px}
+h2{margin:0 0 8px;font:600 11.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.toc button{display:flex;width:100%;align-items:center;gap:10px;padding:8px 10px;margin-bottom:3px;border:1px solid transparent;border-radius:9px;background:none;text-align:left}
+.toc button:hover{background:rgba(198,161,91,.08)}
+.toc button.on{background:rgba(198,161,91,.16);border-color:rgba(198,161,91,.45)}
+.toc .num{font:600 13px var(--serif);color:var(--hi);width:26px;text-align:center}
+.toc b{display:block;font:400 15px/1.2 var(--serif);color:var(--bone)}
+.toc small{display:block;color:var(--mute);font-size:11.5px;line-height:1.3}
+.quote{margin:0;font:italic 14.5px/1.55 var(--serif);color:#d9c9a6;border-left:2px solid var(--line2);padding-left:10px}
+.quote cite{display:block;margin-top:6px;font-style:normal;font-size:12.5px;color:var(--mute)}
+.viewer{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.vhead{display:flex;align-items:baseline;gap:10px;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.vhead h3{margin:0;font:400 20px/1.2 var(--serif);color:var(--hi)}
+.vhead small{color:var(--mute);font-style:italic}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:zoom-in;background:radial-gradient(circle at 50% 40%,rgba(60,40,24,.35),rgba(0,0,0,.4))}
+.stage.zoomed{cursor:grab}.stage.drag{cursor:grabbing}
+.stage img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;box-shadow:0 10px 40px rgba(0,0,0,.6);border-radius:4px}
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;align-items:center;padding:4px;border-radius:999px;background:rgba(13,11,10,.8);border:1px solid var(--line)}
+.zoombar button{width:32px;height:32px;border-radius:50%;border:0;background:none;font-weight:700}
+.zoombar button:hover{background:rgba(198,161,91,.16)}
+.zoombar span{min-width:44px;text-align:center;font-size:12px;color:var(--mute)}
+.vhint{position:absolute;left:12px;bottom:14px;font-size:12px;color:rgba(171,159,139,.75);pointer-events:none}
+.places{display:grid;gap:4px}
+.place{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 8px;border-radius:8px;border:1px solid transparent}
+.place:hover{background:rgba(198,161,91,.06);border-color:var(--line)}
+.place .nm{flex:1;min-width:0;font:400 14.5px/1.25 var(--serif)}
+.place .nm small{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);background:rgba(198,161,91,.08);font:600 11.5px var(--sans);color:var(--hi);cursor:pointer}
+.chip:hover{background:rgba(198,161,91,.2)}
+.wk{flex:none;min-width:34px;height:28px;border-radius:7px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-size:13px}
+.wk.has{border-color:var(--line2);color:var(--hi)}
+.wk:hover{border-color:var(--brass);background:rgba(198,161,91,.15)}
+.acts{display:grid;gap:6px}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221a15;border:1px solid var(--brass);opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media (max-width:1100px){main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}.viewer{min-height:70vh}aside{overflow:visible}}
+/* helyszín-jelölők és tűk a térképen */
+.vhead{flex-wrap:wrap}
+.vtools{margin-left:auto;display:flex;gap:4px}
+.vtools button{min-height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-size:12.5px;color:var(--mute)}
+.vtools button:hover{color:var(--bone);border-color:var(--line2)}
+.vtools button.on{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+#marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#marks.off .spot,#marks.off .pin{display:none}
+.spot{position:absolute;pointer-events:auto;width:22px;height:22px;margin:-11px 0 0 -11px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,rgba(236,208,143,.95) 0 3px,rgba(236,208,143,.28) 4px 7px,transparent 8px);cursor:pointer}
+.spot::after{content:attr(data-name);position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);padding:3px 9px;border-radius:7px;background:rgba(13,11,10,.92);border:1px solid var(--line2);color:var(--hi);font:400 13.5px/1.2 var(--serif);white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+.spot:hover::after,.spot.hl::after,.spot.sel::after{opacity:1}
+.spot:hover,.spot.hl,.spot.sel{background:radial-gradient(circle,#fff3cf 0 4px,rgba(236,208,143,.55) 5px 8px,transparent 10px)}
+.spot.hl{animation:spotPulse 1s ease-in-out infinite}
+.spot.wk-has{background:radial-gradient(circle,rgba(236,208,143,.95) 0 3px,rgba(120,190,140,.35) 4px 7px,transparent 8px)}
+@keyframes spotPulse{50%{transform:scale(1.5)}}
+.adjust .spot{cursor:move;background:radial-gradient(circle,#ffb36b 0 4px,rgba(255,150,70,.4) 5px 8px,transparent 10px)}
+.adjust .spot::after{opacity:1;font-size:12px}
+.pin{position:absolute;pointer-events:auto;width:24px;height:30px;margin:-30px 0 0 -12px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.pin svg{display:block;width:24px;height:30px}
+.pin .tx{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);max-width:220px;width:max-content;padding:4px 9px;border-radius:7px;background:rgba(13,11,10,.94);border:1px solid var(--pc,var(--line2));color:var(--bone);font:13px/1.35 var(--sans);text-align:left;white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none}
+.pin:hover .tx{opacity:1}
+.pinmode .stage,.pinmode .stage.zoomed{cursor:crosshair}
+.pop{position:absolute;z-index:3;pointer-events:auto;width:260px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:linear-gradient(172deg,#2a1f19,#14100d 80%);box-shadow:0 14px 40px rgba(0,0,0,.65);font-size:13.5px;cursor:default}
+.pop h4{margin:0 22px 6px 0;font:400 17px/1.2 var(--serif);color:var(--hi)}
+.pop .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:none;color:var(--mute);font-size:16px}
+.pop .x:hover{color:var(--hi);background:rgba(198,161,91,.15)}
+.pop .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pop .row .btn{min-height:30px;padding:0 10px;font-size:13px}
+.pop textarea{width:100%;min-height:70px;resize:vertical;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--bone);font:13.5px/1.4 var(--sans);padding:7px 9px}
+.pop .cols{display:flex;gap:5px;margin-top:6px}
+.pop .cols button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0}
+.pop .cols button.on{border-color:#fff}
+.pop small{color:var(--mute)}
+.place .nm{cursor:pointer}
+.place .nm.placed::before{content:'◉ ';color:var(--brass);font-size:11px}
+.place.hl{background:rgba(198,161,91,.14);border-color:var(--line2)}
+.check{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backLink" type="button"><span id="backIcon">←</span> <span id="backText">Vissza a főmenübe</span></button>
+  <div class="titles"><p class="suite">Feli's Dungeon Tools · Végtelen Könyvtár</p><h1>A Végtelen Könyvtár Atlasza</h1></div>
+  <div class="pager">
+    <button class="btn" id="prev" type="button" title="Előző lap (←)">‹</button>
+    <span class="pageno" id="pageno">I / V</span>
+    <button class="btn" id="next" type="button" title="Következő lap (→)">›</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <section class="card"><h2>Lapok</h2><div class="toc" id="toc"></div></section>
+    <section class="card"><p class="quote">„A könyvtár szintjei nem egyenletesek; az átjárók titkosak, és az idő néha eltérően folyik a különböző termekben.”</p></section>
+  </aside>
+  <section class="card viewer">
+    <div class="vhead"><h3 id="vtitle"></h3><small id="vsub"></small>
+      <div class="vtools">
+        <button id="tShow" type="button" title="A helyszín-jelölők és tűk ki / be">👁 Jelölők</button>
+        <button id="tPin" type="button" title="Tű szúrása: kattints a térképre, és írj hozzá jegyzetet">📌 Tű</button>
+        <button id="tAdjust" type="button" title="A helyszín-jelölők áthúzhatók a pontos helyükre">✥ Igazítás</button>
+        <button id="tReset" type="button" title="Ezen a lapon az eredeti jelölőhelyek vissza" hidden>↺ Eredeti</button>
+      </div></div>
+    <div class="stage" id="stage"><img id="map" alt="" draggable="false"><div id="marks"></div>
+      <span class="vhint">görgő: nagyítás · húzás: mozgatás · dupla kattintás: vissza</span>
+      <div class="zoombar"><button id="zout" type="button" title="Kicsinyítés">−</button><span id="zpct">100%</span><button id="zin" type="button" title="Nagyítás">+</button><button id="zfit" type="button" title="Egész lap (0)">⛶</button></div>
+    </div>
+  </section>
+  <aside>
+    <section class="card"><h2 id="phead">Helyszínek ezen a lapon</h2><div class="places" id="places"></div>
+      <p class="hint">📖 = megnyitás a Világ-wikiben (ha még nincs ilyen oldal, ＋ létrehozza). A nevek alatt a csarnok és az OCRC szereplői, akiknél ez a hely szerepel.</p></section>
+    <section class="card"><h2>Elenora megjegyzése</h2><p class="quote" id="note"></p></section>
+    <section class="card"><h2>Ezzel a lappal</h2><div class="acts">
+      <button class="btn" id="toWiki" type="button" title="Ez a térképlap lesz a borítóképe egy wikioldalnak (pl. „Felső Rétegek”)">🖼 Borítónak a wikibe</button>
+      <button class="btn" id="toScene" type="button" title="A megnyitott VTT-kampány aktív jelenetének háttere lesz">🗺 Háttérnek a VTT jelenetbe</button>
+      <label class="check" title="A VTT-be és a wikibe küldött képre a tűk (és a jegyzetük első sora) is rákerülnek"><input type="checkbox" id="withPins"> a tűkkel együtt</label>
+    </div></section>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// A lapok, helyszínek és megjegyzések a felhasználó atlaszából és a térképlapok jelmagyarázatából.
+const ATLAS = [
+  { n: 'I', title: 'Felső Rétegek', sub: 'Felső és középső-felső szintek', img: 'Atlasz/1.png',
+    note: 'Szeretem ezeket a helyeket, mert itt néha nem olyan hangos a magány.',
+    places: ['Központi Átrium', 'Nyugvó Lapok Büféje', 'Papírkert', 'Opera folyosója / Operaszínpad', 'Smoking Barrel Tavern', 'Lehetséges Emlékek Galériája', 'Elfeledett Gyermekek Játszótere', 'Őrző Lakosztálya', 'Plüssállatok Menedéke', 'Árván Maradt Képzelet Menhelye', 'Tintakávéház', 'Tintaváros'] },
+  { n: 'II', title: 'Középső Mélységek', sub: 'Emlékező és tintamélységi rétegek', img: 'Atlasz/2.png',
+    note: 'Itt már a csend is néha… A könyvek elfelejtik, miért írták őket. Én is néha elfelejtem.',
+    places: ['Visszhangfolyosók', 'Ismétlődő Termek', 'Eltorzult Olvasótermek', 'Az Emlékek Suttogói', 'Időhajlatok Köre', 'Láncok Könyvei Mélyebb Raktára', 'Névtelen Könyvek Labirintusa', 'Üres Polcok Csarnoka', 'Arcok Nélküli Galéria', 'Félbehagyott Könyvek Temploma', 'Tördelékek Piaca', 'Lebegő Archívumok', 'Látogatók Álmodói', 'Folytogató Csend Katedrálisa', 'Tintaszakadékok', 'Megőrzött Sikolyok Tára', 'Idő Nélküli Folyók', 'Miss Roulette Bárja'] },
+  { n: 'III', title: 'Alsó és Tiltott Rétegek', sub: 'A legmélyebb, eredeti és tiltott szintek', img: 'Atlasz/3.png',
+    note: 'Itt lent a tinta beszél hozzám. Azt mondja, hogy az én szavaim még nincsenek megírva. Talán ezért van itt annyi hely. Vagy azért, mert én még nem álmodtam eleget.',
+    places: ['Üresség Köre', 'Szerzők Előtere', 'Leendő Világok Csarnokai', 'Idő Nélküli Folyók', 'Lezáratlan Oldalak Óceánja', 'Legelső Könyv', 'Fekete Tinta Óceánja', 'Név Nélküli Szerző', 'Az Eredet Kapuja', 'Elenora szobája', 'Elveszett Kezdetek Folyosója', 'Nem Megírt Történetek Könyvtára', 'Torzult Emlékek Archívuma', 'Elhangzatlan Gondolatok Kamrája', 'Tiltott Nevek Peremjárata', 'Visszhangok Csarnoka', 'Elfelejtett Nyelvek Szentélye'] },
+  { n: 'IV', title: 'Határhelyek és Álomterek', sub: 'Csillagok fénye és a kikötő, ahová soha nem érkezett hajó', img: 'Atlasz/4.png',
+    note: 'A Kikötő olyan, szomorian szép… Mintha várna valakire, aki talán már elfelejtette, hogy ide akart érkezni…',
+    places: ['Az Álmatlanok Kollégiuma', 'Álmatlanok Kolostora', 'Álomszövet Folyosók', 'Az Étertükör Megfigyelői', 'A Csillagok Olvasóterme', 'Asztrolábium Galéria', 'Időcsillag Pódiuma', 'Álomperem Könyvtára', 'Leptek Nélküli Folyosók', 'A Kikötő, Ahová Soha Nem Érkezett Hajó', 'Tintaöböl Mólók', 'Horgonytalan Medence', 'A Visszhangzó Rakpart', 'Árapály-Levéltár Kamrái', 'Hallgatag Világítótorony', 'Tintaszél Terasza', 'Álomtükör Kertje', 'Emlékhínár Kertkönyvtára'] },
+  { n: 'V', title: 'Tintalovagok Főhadiszállása: A Fekete Toll Erőd', short: 'A Fekete Toll Erőd', suffix: ' (Fekete Toll Erőd)', sub: 'A kard, a toll és az eskü eggyé válik', img: 'Atlasz/5.png',
+    note: 'A Tintalovagok mindenhol jelen vannak, ahol a betűk veszélyben forognak.',
+    places: ['Főkapu', 'Előcsarnok', 'Haditerem', 'Kardterem', 'Edzőudvar', 'Lakószárny', 'Gyógyítóterem', 'Étkező', 'Eskü Csarnoka', 'Emlékcsarnok', 'Belső Kert', 'Őrtorony'] }
+];
+
+/* ---------- beágyazás, üzenetek ---------- */
+const EMBED = window.parent !== window;
+function closeEmbed() { try { window.parent.postMessage({ type: 'feli-tool-close' }, '*'); } catch (e) {} }
+if (EMBED) { $('backIcon').textContent = '✕'; $('backText').textContent = 'Vissza'; }
+$('backLink').addEventListener('click', () => { if (EMBED) closeEmbed(); else location.href = 'index.html'; });
+let reqN = 0; const wait = new Map();
+addEventListener('message', e => { if (e.source === window.parent && e.data && wait.has(e.data.reqId)) { wait.get(e.data.reqId)(e.data); wait.delete(e.data.reqId); } });
+const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = 'at' + (++reqN); wait.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, '*'); setTimeout(() => { if (wait.has(reqId)) { wait.delete(reqId); res(null); } }, 4000); });
+const send = data => { if (EMBED) window.parent.postMessage(data, '*'); };
+let tT; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); }
+
+/* ---------- a wiki, a csarnok és az OCRC adatai (csak olvasás, ugyanabból a böngésző-tárolóból) ---------- */
+const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const core = s => fold(s).replace(/^(a|az)\s+/, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const lsJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+let wikiTitles = new Map(), people = [];
+function loadWiki() {
+  wikiTitles = new Map();
+  for (const id of lsJson('lore.index.v1') || []) { const w = lsJson('lore.world.v1.' + id); if (w && Array.isArray(w.pages)) w.pages.forEach(p => { if (!wikiTitles.has(core(p.title))) wikiTitles.set(core(p.title), p.title); }); }
+}
+// A wikioldal címe: a hely neve (a „ / ” előtti rész); a Fekete Toll Erőd termeinél utótaggal, pl. „Főkapu (Fekete Toll Erőd)”
+const wikiTitleFor = (place, pg) => place.split(' / ')[0] + (pg && pg.suffix ? pg.suffix : '');
+const wikiPageFor = (place, pg) => wikiTitles.get(core(wikiTitleFor(place, pg))) || (!(pg && pg.suffix) && (wikiTitles.get(core(place)) || wikiTitles.get(core(place.split('/')[0])))) || null;
+function idbAll(name, store) {
+  return new Promise(res => {
+    let created = false, r; try { r = indexedDB.open(name); } catch (e) { res([]); return; }
+    r.onupgradeneeded = () => { created = true; r.transaction.abort(); };
+    r.onerror = () => res([]);
+    r.onsuccess = () => { const db = r.result; if (created || !db.objectStoreNames.contains(store)) { db.close(); res([]); return; }
+      const q = db.transaction(store).objectStore(store).getAll(); q.onsuccess = () => { db.close(); res(q.result || []); }; q.onerror = () => { db.close(); res([]); }; };
+  });
+}
+async function loadPeople() {
+  people = [];
+  for (const g of await idbAll('karakterkartyak', 'chars')) people.push({ name: g.name, icon: '🎴', text: fold([g.home, g.desc, g.ability, g.note, g.epithet, (g.tags || []).join(' ')].join(' ')), open: { tool: 'gallery', forward: { type: 'feli-gallery-open', id: g.id } } });
+  for (const id of lsJson('ocrel.index.v2') || []) { const ch = lsJson('ocrel.chart.v2.' + id); if (!ch || !Array.isArray(ch.chars)) continue;
+    for (const c of ch.chars) if (!people.some(p => fold(p.name) === fold(c.name))) people.push({ name: c.name, icon: '🕸', text: fold([c.title, c.desc, (c.fields || []).map(f => f.v).join(' ')].join(' ')), open: { tool: 'ocrc', forward: { type: 'feli-ocrc-focus', chart: ch.id, char: c.id } } }); }
+}
+// „Papírkert” → Minty (lakhely: „Végtelen Könyvtár – Papírkert”); rövid, általános neveknél (Főkapu, Étkező) nem keresünk
+const whoIsAt = place => { const k = core(place.split('/')[0]); if (k.length < 8) return []; return people.filter(p => p.text.includes(k)).slice(0, 4); };
+
+/* ---------- lapok ---------- */
+let cur = 0;
+function renderToc() {
+  $('toc').replaceChildren(...ATLAS.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = i === cur ? 'on' : '';
+    b.innerHTML = `<span class="num">${p.n}</span><span><b></b><small></small></span>`; b.querySelector('b').textContent = p.short || p.title; b.querySelector('small').textContent = p.sub;
+    b.addEventListener('click', () => go(i)); return b; }));
+}
+function renderPlaces() {
+  const p = ATLAS[cur];
+  $('phead').textContent = `Helyszínek ezen a lapon (${p.places.length})`;
+  $('places').replaceChildren(...p.places.map(name => {
+    const row = document.createElement('div'); row.className = 'place'; row.dataset.place = name;
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name;
+    const who = whoIsAt(name);
+    if (who.length) { const sm = document.createElement('small'); who.forEach(w => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = `${w.icon} ${w.name}`; c.title = 'Megnyitás'; c.addEventListener('click', () => send({ type: 'feli-open-tool', tool: w.open.tool, forward: w.open.forward })); sm.appendChild(c); }); nm.appendChild(sm); }
+    const page = wikiPageFor(name, p);
+    const wk = document.createElement('button'); wk.type = 'button'; wk.className = 'wk' + (page ? ' has' : '');
+    wk.textContent = page ? '📖' : '＋'; wk.title = page ? `Megnyitás a wikiben: „${page}”` : 'Még nincs wikioldala: kattints, és létrejön (Helyszín)';
+    wk.addEventListener('click', () => {
+      if (!EMBED) { toast('A programból megnyitva működik (főmenü → Atlasz).'); return; }
+      const title = page || wikiTitleFor(name, p);
+      const body = page ? '' : `[[A Végtelen Könyvtár]] helyszíne, az atlasz ${p.n}. lapján (${p.short || p.title}).\n\n# Leírás\n(Írd ide, milyen ez a hely.)`;
+      send({ type: 'feli-open-tool', tool: 'wiki', page: title, cat: 'place', body });
+    });
+    row.append(nm, wk); return row;
+  }));
+}
+function go(i) {
+  cur = Math.max(0, Math.min(ATLAS.length - 1, i));
+  const p = ATLAS[cur];
+  $('vtitle').textContent = `${p.n}. lap — ${p.title}`; $('vsub').textContent = p.sub;
+  $('note').textContent = '„' + p.note + '”'; $('pageno').textContent = `${p.n} / ${ATLAS[ATLAS.length - 1].n}`;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === ATLAS.length - 1;
+  const img = $('map'); img.onload = () => { fitView(); renderMarks(); }; img.src = p.img; img.alt = p.title;
+  renderToc(); renderPlaces();
+  try { localStorage.setItem('feli.atlasz.lap', String(cur)); } catch (e) {}
+}
+$('prev').addEventListener('click', () => go(cur - 1));
+$('next').addEventListener('click', () => go(cur + 1));
+
+/* ---------- nagyítás, mozgatás ---------- */
+const stage = $('stage'), img = $('map');
+let view = { k: 1, x: 0, y: 0, fit: 1 };
+function apply() {
+  img.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
+  img.style.left = '0'; img.style.top = '0';
+  $('zpct').textContent = Math.round(view.k / view.fit * 100) + '%';
+  stage.classList.toggle('zoomed', view.k > view.fit * 1.01);
+  if (typeof placeMarks === 'function') placeMarks();
+}
+function fitView() {
+  if (!img.naturalWidth) return;
+  const r = stage.getBoundingClientRect(), k = Math.min((r.width - 24) / img.naturalWidth, (r.height - 24) / img.naturalHeight);
+  view = { k, fit: k, x: (r.width - img.naturalWidth * k) / 2, y: (r.height - img.naturalHeight * k) / 2 }; apply();
+}
+function zoomAt(cx, cy, f) {
+  const r = stage.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+  const k2 = Math.max(view.fit, Math.min(view.fit * 6, view.k * f));
+  view.x = px - (px - view.x) * (k2 / view.k); view.y = py - (py - view.y) * (k2 / view.k); view.k = k2;
+  if (k2 === view.fit) { fitView(); return; } apply();
+}
+stage.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 0.85 : 1.18); }, { passive: false });
+let drag = null;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('.zoombar')) return; drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
+stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 3) drag.moved = true; view.x = drag.vx + dx; view.y = drag.vy + dy; apply(); });
+stage.addEventListener('pointerup', e => {
+  const d = drag; drag = null; stage.classList.remove('drag');
+  if (!d || d.moved || e.target.closest('.zoombar')) return;
+  if (mode === 'pin') {
+    const q = toPct(e.clientX, e.clientY);
+    if (q.x >= 0 && q.x <= 100 && q.y >= 0 && q.y <= 100) { mode = ''; document.body.classList.remove('pinmode'); $('tPin').classList.remove('on'); addPin(q.x, q.y); }
+    return;
+  }
+  if (pop) { closePop(); return; }   // üres helyre kattintás: a kártya bezárul
+  if (view.k <= view.fit * 1.01) zoomAt(e.clientX, e.clientY, 2);
+});
+stage.addEventListener('dblclick', () => fitView());
+$('zin').addEventListener('click', () => { const r = stage.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.3); });
+$('zout').addEventListener('click', () => { const r = stage.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.3); });
+$('zfit').addEventListener('click', fitView);
+addEventListener('resize', fitView);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+  else if (e.key === '0') fitView();
+  else if (e.key === 'Escape') { if (pop) closePop(); else if (mode) setMode(mode); else if (view.k > view.fit * 1.01) fitView(); else if (EMBED) closeEmbed(); else location.href = 'index.html'; }
+});
+
+/* ---------- továbbküldés ---------- */
+async function pageDataUrl() {
+  const b = await (await fetch(ATLAS[cur].img)).blob();
+  // a nagy PNG helyett jó minőségű JPEG (kisebb tárhely a wikiben / a kampányban)
+  const bmp = await createImageBitmap(b), s = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  if ($('withPins').checked) drawPins(cv.getContext('2d'), cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.9);
+}
+$('toWiki').addEventListener('click', async () => {
+  if (!EMBED) { toast('A programból megnyitva működik.'); return; }
+  const p = ATLAS[cur], title = p.short || p.title;
+  toast('🖼 Előkészítés…');
+  await ask('feli-wiki-cover', { title, cat: 'place', src: await pageDataUrl() });
+});
+$('toScene').addEventListener('click', async () => {
+  if (!EMBED) { toast('A programból megnyitva működik.'); return; }
+  toast('🗺 Előkészítés…');
+  const r = await ask('feli-scene-map', { src: await pageDataUrl() });
+  if (r && r.ok) toast(`🗺 A(z) „${r.campaign.name}” kampány aktív jelenetének háttere lett.`);
+  else if (r && r.error === 'no-campaign') toast('Előbb nyiss meg egy kampányt a VTT-ben.');
+  else toast('Nem sikerült elküldeni a VTT-nek.');
+});
+
+/* ---------- helyszín-jelölők (a térképre nyomtatott nevek helyén), tűk és jegyzetek ---------- */
+// Az alap pozíciók a térképlapok feliratai alapján (a kép szélességének / magasságának %-ában).
+// Az „✥ Igazítás” módban áthúzhatók; a saját pozíciók a feli.atlasz.helyek, a tűk a feli.atlasz.tuk kulcsban vannak.
+const SPOTS = {
+  I: { 'Központi Átrium': [48.1, 46.1], 'Nyugvó Lapok Büféje': [38.3, 18], 'Papírkert': [64, 17.3], 'Opera folyosója / Operaszínpad': [23, 33.6], 'Smoking Barrel Tavern': [79.4, 33.7],
+    'Lehetséges Emlékek Galériája': [21.5, 54.1], 'Elfeledett Gyermekek Játszótere': [74.8, 54.3], 'Őrző Lakosztálya': [25.2, 69.9], 'Plüssállatok Menedéke': [65.7, 70.4],
+    'Árván Maradt Képzelet Menhelye': [86.8, 71.6], 'Tintakávéház': [48.1, 75.1], 'Tintaváros': [20.5, 86] },
+  II: { 'Visszhangfolyosók': [48.3, 8.2], 'Ismétlődő Termek': [27.8, 13.3], 'Eltorzult Olvasótermek': [72.5, 12.7], 'Az Emlékek Suttogói': [48.2, 21.7], 'Időhajlatok Köre': [25.8, 30.8],
+    'Láncok Könyvei Mélyebb Raktára': [69.1, 31.5], 'Névtelen Könyvek Labirintusa': [48.2, 37.8], 'Üres Polcok Csarnoka': [23.9, 43.8], 'Arcok Nélküli Galéria': [69.6, 44.9],
+    'Félbehagyott Könyvek Temploma': [48.2, 56.3], 'Tördelékek Piaca': [25, 60.4], 'Lebegő Archívumok': [71, 64], 'Látogatók Álmodói': [24.2, 75.5], 'Folytogató Csend Katedrálisa': [48.2, 73.3],
+    'Tintaszakadékok': [25, 89.5], 'Megőrzött Sikolyok Tára': [48.5, 88.8], 'Idő Nélküli Folyók': [67.5, 92.8], 'Miss Roulette Bárja': [66, 81.1] },
+  III: { 'Üresség Köre': [51.2, 10.2], 'Szerzők Előtere': [51.4, 18.8], 'Leendő Világok Csarnokai': [30.7, 32.1], 'Idő Nélküli Folyók': [67.4, 32.8], 'Lezáratlan Oldalak Óceánja': [50.2, 47.2],
+    'Legelső Könyv': [51.7, 63.4], 'Fekete Tinta Óceánja': [29.3, 71.7], 'Név Nélküli Szerző': [69.9, 74.7], 'Az Eredet Kapuja': [51.4, 84.8], 'Elenora szobája': [68.8, 91.5],
+    'Elveszett Kezdetek Folyosója': [27.9, 90.2], 'Nem Megírt Történetek Könyvtára': [82, 48], 'Torzult Emlékek Archívuma': [80.9, 56.8], 'Elhangzatlan Gondolatok Kamrája': [24, 22.4],
+    'Tiltott Nevek Peremjárata': [79.1, 21.8], 'Visszhangok Csarnoka': [20.6, 47.7], 'Elfelejtett Nyelvek Szentélye': [20.5, 57.3] },
+  IV: { 'Az Álmatlanok Kollégiuma': [49, 12.8], 'Álmatlanok Kolostora': [23.9, 15.1], 'Álomszövet Folyosók': [49, 21.2], 'Az Étertükör Megfigyelői': [72.7, 17.6], 'A Csillagok Olvasóterme': [49, 37.4],
+    'Asztrolábium Galéria': [23.7, 34.7], 'Időcsillag Pódiuma': [73.7, 35.6], 'Álomperem Könyvtára': [23, 46.6], 'Leptek Nélküli Folyosók': [19.8, 55.2], 'A Kikötő, Ahová Soha Nem Érkezett Hajó': [48.8, 60.6],
+    'Tintaöböl Mólók': [27.6, 69], 'Horgonytalan Medence': [47.9, 70.4], 'A Visszhangzó Rakpart': [68, 68.9], 'Árapály-Levéltár Kamrái': [24.3, 87.4], 'Hallgatag Világítótorony': [48.3, 90.7],
+    'Tintaszél Terasza': [64.2, 82.6], 'Álomtükör Kertje': [71.5, 48.1], 'Emlékhínár Kertkönyvtára': [72.7, 58.4] },
+  V: { 'Főkapu': [50.6, 91.4], 'Előcsarnok': [50.6, 52.2], 'Haditerem': [74, 33.5], 'Kardterem': [24.1, 48.9], 'Edzőudvar': [24.6, 65.1], 'Lakószárny': [78.3, 49], 'Gyógyítóterem': [74.5, 63.3],
+    'Étkező': [76, 69.8], 'Eskü Csarnoka': [50.3, 77.2], 'Emlékcsarnok': [28.9, 33.1], 'Belső Kert': [50.8, 32.5], 'Őrtorony': [51.2, 15.2] }
+};
+const PIN_COLORS = ['#e0574f', '#ecd08f', '#6fc28a', '#6aa8e0', '#b07ae0', '#f0f0f0'];
+const marks = $('marks');
+let myPos = lsJson('feli.atlasz.helyek') || {}, pins = lsJson('feli.atlasz.tuk') || {};
+let mode = '', pop = null;   // mode: '' | 'pin' | 'adjust'
+const saveLs = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Nem sikerült menteni (betelt a tárhely?).'); } };
+const pageKey = () => ATLAS[cur].n;
+const posOf = name => (myPos[pageKey()] || {})[name] || (SPOTS[pageKey()] || {})[name] || null;
+const pagePins = () => { const k = pageKey(); if (!Array.isArray(pins[k])) pins[k] = []; return pins[k]; };
+const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (tag === 'button') n.type = 'button'; return n; };
+// kép-% ↔ a stage pixelei
+const toStage = (x, y) => ({ left: view.x + x / 100 * img.naturalWidth * view.k, top: view.y + y / 100 * img.naturalHeight * view.k });
+const toPct = (cx, cy) => { const r = stage.getBoundingClientRect(); return { x: ((cx - r.left - view.x) / view.k) / img.naturalWidth * 100, y: ((cy - r.top - view.y) / view.k) / img.naturalHeight * 100 }; };
+const pinSvg = c => `<svg viewBox="0 0 24 30"><path d="M12 29C12 29 3 18 3 11a9 9 0 0 1 18 0c0 7-9 18-9 18z" fill="${c}" stroke="#1a120c" stroke-width="1.5"/><circle cx="12" cy="11" r="3.4" fill="#1a120c" opacity=".55"/></svg>`;
+
+function renderMarks() {
+  closePop();
+  marks.querySelectorAll('.spot,.pin').forEach(n => n.remove());
+  if (!img.naturalWidth) return;
+  const p = ATLAS[cur];
+  for (const name of p.places) {
+    const pos = posOf(name); if (!pos) continue;
+    const b = mk('button', 'spot' + (wikiPageFor(name, p) ? ' wk-has' : ''));
+    b.dataset.name = name.split(' / ')[0]; b.dataset.place = name; b.dataset.x = pos[0]; b.dataset.y = pos[1];
+    b.setAttribute('aria-label', name);
+    marks.appendChild(b);
+  }
+  for (const pn of pagePins()) {
+    const b = mk('button', 'pin'); b.dataset.id = pn.id; b.dataset.x = pn.x; b.dataset.y = pn.y;
+    b.style.setProperty('--pc', pn.color); b.innerHTML = pinSvg(pn.color);
+    if (pn.text) b.appendChild(mk('span', 'tx', pn.text));
+    marks.appendChild(b);
+  }
+  placeMarks();
+}
+function placeMarks() {
+  for (const n of marks.querySelectorAll('.spot,.pin')) { const s = toStage(+n.dataset.x, +n.dataset.y); n.style.left = s.left + 'px'; n.style.top = s.top + 'px'; }
+  if (pop) positionPop();
+}
+function positionPop() {
+  const s = toStage(pop.anchor[0], pop.anchor[1]), r = stage.getBoundingClientRect(), w = 260, h = pop.el.offsetHeight || 140;
+  let l = s.left + 16; if (l + w > r.width - 8) l = s.left - w - 16;
+  pop.el.style.left = Math.max(8, l) + 'px'; pop.el.style.top = Math.max(8, Math.min(r.height - h - 8, s.top - h / 2)) + 'px';
+}
+function closePop() {
+  if (pop) { pop.el.remove(); pop = null; }
+  marks.querySelectorAll('.spot.sel').forEach(n => n.classList.remove('sel'));
+  $('places').querySelectorAll('.place.hl').forEach(r => r.classList.remove('hl'));
+}
+function openPop(anchor, build) {
+  closePop();
+  const el = mk('div', 'pop');
+  el.addEventListener('pointerdown', e => e.stopPropagation());
+  el.addEventListener('wheel', e => e.stopPropagation());
+  el.addEventListener('dblclick', e => e.stopPropagation());
+  const x = mk('button', 'x', '×'); x.title = 'Bezárás'; x.addEventListener('click', closePop);
+  el.appendChild(x); build(el);
+  marks.appendChild(el); pop = { el, anchor }; positionPop();
+  return el;
+}
+function openWikiFor(name) {
+  const p = ATLAS[cur], page = wikiPageFor(name, p);
+  if (!EMBED) { toast('A programból megnyitva működik (főmenü → Atlasz).'); return; }
+  const title = page || wikiTitleFor(name, p);
+  const body = page ? '' : `[[A Végtelen Könyvtár]] helyszíne, az atlasz ${p.n}. lapján (${p.short || p.title}).\n\n# Leírás\n(Írd ide, milyen ez a hely.)`;
+  send({ type: 'feli-open-tool', tool: 'wiki', page: title, cat: 'place', body });
+}
+// helyszín kártyája: név, kik kötődnek hozzá, wiki, tű
+function spotPop(name) {
+  const pos = posOf(name); if (!pos) return;
+  const p = ATLAS[cur], page = wikiPageFor(name, p);
+  openPop(pos, el => {
+    el.appendChild(mk('h4', '', name));
+    const who = whoIsAt(name);
+    if (who.length) {
+      const sm = mk('div', 'row');
+      who.forEach(w => { const c = mk('span', 'chip', `${w.icon} ${w.name}`); c.title = 'Megnyitás'; c.addEventListener('click', () => send({ type: 'feli-open-tool', tool: w.open.tool, forward: w.open.forward })); sm.appendChild(c); });
+      el.appendChild(sm);
+    } else el.appendChild(mk('small', '', page ? `Wikioldal: „${page}”` : 'Még nincs wikioldala.'));
+    const row = mk('div', 'row');
+    const wb = mk('button', 'btn primary', page ? '📖 Wikioldal' : '＋ Wikioldal'); wb.addEventListener('click', () => openWikiFor(name));
+    const pb = mk('button', 'btn', '📌 Tű ide'); pb.title = 'Jegyzet-tű ennél a helynél';
+    pb.addEventListener('click', () => addPin(pos[0] + 1.2, pos[1] - 1.2));
+    row.append(wb, pb); el.appendChild(row);
+  });
+  marks.querySelector(`.spot[data-place="${CSS.escape(name)}"]`)?.classList.add('sel');
+  $('places').querySelectorAll('.place').forEach(r => r.classList.toggle('hl', r.dataset.place === name));
+}
+function addPin(x, y) {
+  const pn = { id: 'p' + Date.now().toString(36), x: +x.toFixed(2), y: +y.toFixed(2), text: '', color: PIN_COLORS[0] };
+  pagePins().push(pn); saveLs('feli.atlasz.tuk', pins); renderMarks(); pinPop(pn);
+}
+// tű szerkesztése: szöveg, szín, törlés
+function pinPop(pn) {
+  const el = openPop([pn.x, pn.y], el => {
+    el.appendChild(mk('h4', '', '📌 Jegyzet'));
+    const ta = mk('textarea'); ta.value = pn.text || ''; ta.placeholder = 'Pl. Itt rejtették el a kék kulcsot. / A csapat itt táborozott.';
+    ta.addEventListener('input', () => { pn.text = ta.value; saveLs('feli.atlasz.tuk', pins); });
+    ta.addEventListener('keydown', e => e.stopPropagation());
+    el.appendChild(ta);
+    const cols = mk('div', 'cols');
+    PIN_COLORS.forEach(c => { const b = mk('button', pn.color === c ? 'on' : ''); b.style.background = c; b.title = 'Szín';
+      b.addEventListener('click', () => { pn.color = c; saveLs('feli.atlasz.tuk', pins); renderMarks(); pinPop(pn); }); cols.appendChild(b); });
+    el.appendChild(cols);
+    const row = mk('div', 'row');
+    const ok = mk('button', 'btn primary', 'Kész'); ok.addEventListener('click', renderMarks);
+    const del = mk('button', 'btn', '🗑 Törlés');
+    del.addEventListener('click', () => { const l = pagePins(); l.splice(l.indexOf(pn), 1); saveLs('feli.atlasz.tuk', pins); renderMarks(); toast('Tű törölve.'); });
+    row.append(ok, del); el.appendChild(row);
+    el.appendChild(mk('small', '', 'A tűt húzással arrébb teheted.'));
+  });
+  setTimeout(() => el.querySelector('textarea')?.focus(), 30);
+}
+// a listából: nagyít és odaviszi a nézetet
+function flyTo(name) {
+  const pos = posOf(name); if (!pos) { toast('Ennek a helynek nincs jelölője a térképen.'); return; }
+  const r = stage.getBoundingClientRect(), k = Math.max(view.k, view.fit * 2.2);
+  view.k = k; view.x = r.width / 2 - pos[0] / 100 * img.naturalWidth * k; view.y = r.height / 2 - pos[1] / 100 * img.naturalHeight * k;
+  apply(); spotPop(name);
+}
+// húzás: tű (mindig), helyszín (Igazítás módban); kattintás: kártya / szerkesztő
+let markDrag = null;
+marks.addEventListener('pointerdown', e => {
+  const n = e.target.closest('.spot,.pin'); if (!n) return;
+  e.stopPropagation();
+  markDrag = { n, x: e.clientX, y: e.clientY, moved: false, movable: n.classList.contains('pin') || mode === 'adjust' };
+  n.setPointerCapture(e.pointerId);
+});
+marks.addEventListener('pointermove', e => {
+  if (!markDrag) return;
+  if (Math.hypot(e.clientX - markDrag.x, e.clientY - markDrag.y) > 4) markDrag.moved = true;
+  if (!markDrag.moved || !markDrag.movable) return;
+  const q = toPct(e.clientX, e.clientY);
+  markDrag.n.dataset.x = q.x.toFixed(2); markDrag.n.dataset.y = q.y.toFixed(2);
+  const s = toStage(q.x, q.y); markDrag.n.style.left = s.left + 'px'; markDrag.n.style.top = s.top + 'px';
+});
+marks.addEventListener('pointerup', () => {
+  const d = markDrag; markDrag = null; if (!d) return;
+  const n = d.n, x = +n.dataset.x, y = +n.dataset.y;
+  if (d.moved && d.movable) {
+    if (n.classList.contains('pin')) { const pn = pagePins().find(p => p.id === n.dataset.id); if (pn) { pn.x = x; pn.y = y; saveLs('feli.atlasz.tuk', pins); } }
+    else { const k = pageKey(); myPos[k] = myPos[k] || {}; myPos[k][n.dataset.place] = [x, y]; saveLs('feli.atlasz.helyek', myPos); }
+    return;
+  }
+  if (d.moved) return;
+  if (n.classList.contains('pin')) { const pn = pagePins().find(p => p.id === n.dataset.id); if (pn) pinPop(pn); }
+  else if (mode !== 'adjust') spotPop(n.dataset.place);
+});
+marks.addEventListener('dblclick', e => { if (e.target.closest('.spot,.pin')) e.stopPropagation(); });
+function setMode(m) {
+  mode = mode === m ? '' : m;
+  document.body.classList.toggle('pinmode', mode === 'pin');
+  marks.classList.toggle('adjust', mode === 'adjust');
+  $('tPin').classList.toggle('on', mode === 'pin'); $('tAdjust').classList.toggle('on', mode === 'adjust');
+  $('tReset').hidden = mode !== 'adjust';
+  closePop();
+  if (mode) { marksOff = false; applyMarksOff(); }
+  if (mode === 'pin') toast('📌 Kattints a térképre, ahová a tűt szúrnád.');
+  if (mode === 'adjust') toast('✥ Húzd a jelölőket a helyükre. Kész: kattints újra az Igazításra.');
+}
+$('tPin').addEventListener('click', () => setMode('pin'));
+$('tAdjust').addEventListener('click', () => setMode('adjust'));
+$('tReset').addEventListener('click', () => { if (!confirm('Visszaállítod ezen a lapon a helyszín-jelölők eredeti helyét?')) return; delete myPos[pageKey()]; saveLs('feli.atlasz.helyek', myPos); renderMarks(); });
+let marksOff = false; try { marksOff = localStorage.getItem('feli.atlasz.jelolok') === 'off'; } catch (e) {}
+function applyMarksOff() { marks.classList.toggle('off', marksOff); $('tShow').classList.toggle('on', !marksOff); $('tShow').textContent = marksOff ? '🙈 Jelölők' : '👁 Jelölők'; }
+$('tShow').addEventListener('click', () => { marksOff = !marksOff; try { localStorage.setItem('feli.atlasz.jelolok', marksOff ? 'off' : 'on'); } catch (e) {} applyMarksOff(); closePop(); });
+applyMarksOff();
+// a lista sorai: rámutatás = a jelölő felvillan; a névre kattintás = odaugrik
+$('places').addEventListener('pointerover', e => { const r = e.target.closest('.place'); marks.querySelectorAll('.spot.hl').forEach(n => n.classList.remove('hl')); if (r) marks.querySelector(`.spot[data-place="${CSS.escape(r.dataset.place)}"]`)?.classList.add('hl'); });
+$('places').addEventListener('pointerleave', () => marks.querySelectorAll('.spot.hl').forEach(n => n.classList.remove('hl')));
+$('places').addEventListener('click', e => { const nm = e.target.closest('.nm'); if (!nm || e.target.closest('.chip')) return; flyTo(nm.parentElement.dataset.place); });
+// a tűk a VTT-be / wikibe küldött képen (ha be van jelölve)
+function drawPins(ctx, w, h) {
+  const s = Math.max(1, w / 1000);
+  for (const pn of pagePins()) {
+    ctx.save(); ctx.translate(pn.x / 100 * w, pn.y / 100 * h); ctx.scale(s, s);
+    ctx.fillStyle = pn.color; ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-3, -6, -9, -11, -9, -19); ctx.arc(0, -19, 9, Math.PI, 0); ctx.bezierCurveTo(9, -11, 3, -6, 0, 0); ctx.fill(); ctx.stroke();
+    const t = (pn.text || '').split('\n')[0].slice(0, 60);
+    if (t) {
+      ctx.font = '600 13px "Segoe UI", sans-serif';
+      const tw = ctx.measureText(t).width;
+      ctx.fillStyle = 'rgba(13,11,10,.88)'; ctx.fillRect(12, -32, tw + 14, 22); ctx.strokeStyle = pn.color; ctx.strokeRect(12, -32, tw + 14, 22);
+      ctx.fillStyle = '#ece2cf'; ctx.fillText(t, 19, -16);
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- indulás ---------- */
+loadWiki();
+let start = 0; try { start = Number(localStorage.getItem('feli.atlasz.lap')) || 0; } catch (e) {}
+go(start);
+loadPeople().then(renderPlaces);
+// visszatéréskor (pl. a wikiből) frissül, hogy mely helyszíneknek van már oldala
+addEventListener('focus', () => { loadWiki(); loadPeople().then(() => { renderPlaces(); if (!pop) renderMarks(); }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadWiki(); loadPeople().then(renderPlaces); } });
+</script>
+</body>
+</html>

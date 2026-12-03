@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Súgó – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{
+  --ink:#0d0b0a; --line:rgba(198,161,91,.22); --line2:rgba(198,161,91,.5);
+  --brass:#c6a15b; --hi:#ecd08f; --bone:#ece2cf; --mute:#ab9f8b; --red:#e8837b;
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--ink);scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;min-height:100vh;color:var(--bone);font:15px/1.6 var(--sans);
+  background:radial-gradient(1100px 600px at 50% -160px,rgba(170,82,38,.24),transparent 68%),radial-gradient(900px 700px at 100% 100%,rgba(70,38,60,.18),transparent 65%),var(--ink);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+a{color:var(--hi)}
+
+header{padding:14px clamp(12px,2.5vw,32px) 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1320px;margin:0 auto}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;border:1px solid transparent;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px;cursor:pointer}
+.back:hover{color:var(--bone);border-color:var(--line);background:rgba(198,161,91,.06)}
+.titles{flex:1;min-width:200px}
+.suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1{margin:2px 0 0;font:400 clamp(28px,3.2vw,40px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.search{position:relative;flex:0 1 380px;min-width:220px}
+.search input{width:100%;min-height:42px;padding:0 14px 0 38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);outline:none}
+.search input:focus{border-color:var(--brass);background:rgba(255,255,255,.07)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.count{font-size:12.5px;color:var(--mute);min-height:18px;margin-top:4px}
+
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;max-width:1320px;margin:0 auto;padding:8px clamp(12px,2.5vw,32px) 60px;align-items:start}
+nav{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(172deg,#1c1512,#0f0c0a 70%)}
+nav a{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px;line-height:1.3}
+nav a:hover{color:var(--bone);background:rgba(198,161,91,.08)}
+nav a.on{color:var(--hi);background:rgba(198,161,91,.13)}
+nav a.off{opacity:.3}
+nav .ic{width:20px;text-align:center;flex:none}
+
+section{margin:0 0 30px}
+section>h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font:400 26px/1.2 var(--serif);color:var(--hi)}
+section>.lead{margin:0 0 14px;color:var(--mute)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:12px;background:linear-gradient(172deg,#211915,#120e0c 75%);padding:12px 16px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.item.wide{grid-column:1/-1}
+.item h3{margin:0 0 4px;font:600 15.5px/1.35 var(--sans);color:var(--bone)}
+.item p{margin:0 0 6px;color:#d9cfbd}
+.item ul,.item ol{margin:2px 0 6px;padding-left:20px;color:#d9cfbd}
+.item li{margin:2px 0}
+.item.tip{border-color:rgba(236,208,143,.45);background:linear-gradient(172deg,#2a2015,#15100c 75%)}
+.item.warn{border-color:rgba(232,131,123,.45)}
+.item.warn h3{color:var(--red)}
+b,strong{color:var(--bone)}
+kbd{display:inline-block;min-width:22px;padding:0 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;background:rgba(198,161,91,.08);font:600 12.5px/1.6 var(--sans);color:var(--hi);text-align:center;white-space:nowrap}
+code{font:13px Consolas,"Cascadia Mono",monospace;color:#f0d9a6;background:rgba(198,161,91,.1);padding:1px 5px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:5px 8px;border-bottom:1px solid rgba(198,161,91,.12);vertical-align:top}
+td:first-child{white-space:nowrap;width:1%}
+mark{background:rgba(236,208,143,.35);color:inherit;border-radius:3px;padding:0 1px}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--sans);color:#21170b;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+.none{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.top{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:#1c1512;color:var(--hi);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.top.show{opacity:1;pointer-events:auto}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)!important}nav,main{min-width:0}main{overflow-wrap:anywhere}td:first-child{white-space:normal}
+  .wrap{grid-template-columns:1fr}
+  nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:2px}
+  nav a{padding:5px 9px}
+  .items{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" id="backLink" href="index.html"><span id="backIcon">←</span> <span id="backText">Vissza a főmenübe</span></a>
+  <div class="titles">
+    <p class="suite">Feli's Dungeon Tools</p>
+    <h1>Súgó</h1>
+  </div>
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+    <input id="q" type="search" placeholder="Keresés a súgóban… (pl. köd, mentés, Discord)" autocomplete="off" aria-label="Keresés a súgóban">
+    <div class="count" id="count"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav id="toc" aria-label="Tartalom"></nav>
+  <main id="content">
+
+<section id="kezdes" data-ic="🚀">
+  <h2>Első lépések</h2>
+  <p class="lead">Mi ez a program, hogyan indul, és hogyan jutsz el az egyes eszközökhöz.</p>
+  <div class="items">
+    <div class="item tip wide">
+      <h3>Gyors kezdés</h3>
+      <ol class="steps">
+        <li>Indítsd el a <b>Feli's Dungeon Tools.exe</b>-t a program mappájából. Saját ablakban nyílik meg, a tálcán megjelenik az ikonja.</li>
+        <li>A <b>főmenüben</b> válaszd ki az eszközt: kattintással vagy a számbillentyűkkel (<kbd>1</kbd>–<kbd>9</kbd>; a szám a kártya sarkában látszik). A kártyák alatt a <b>További eszközök</b>: Tekercskészítő, Véletlen táblák, Alaprajz-rajzoló.</li>
+        <li>A <b>🔍 keresővel</b> (<kbd>/</kbd>) egyszerre kereshetsz a wikiben, az OCRC-ben, az Arcképcsarnokban és a karakterlapokban; a találatra oda nyílik.</li>
+        <li>A játékhoz a <b>Feli's VTT</b> kell (<kbd>2</kbd>): kampányválasztás, és már rakhatod is ki a térképet és a tokeneket.</li>
+        <li>Bármelyik eszközből <kbd>Esc</kbd> vagy a <b>✕ Vissza</b> gomb visz vissza a főmenübe. A VTT-ből: <b>☰ Menü → 🏠 Főmenü</b>.</li>
+        <li>A program naponta magától ment; ha valami elromlana, a főmenü alján <b>🔄 Visszaállítás</b>. Költözéshez: <b>💾 Mentés és költözés</b>.</li>
+        <li>Bal alul <b>Elenora</b>, a Könyvtáros mond néha egy-egy tippet (az arcára kattintva újat; × = csend). Aki tízszer gyorsan rákattint a logóra, a <b>🏆 Vitrinben</b> megnézheti a címeit. (És van még néhány titok… a szökevény könyvekre érdemes rákattintani.)</li>
+        <li>A főmenü ünnepenként díszbe öltözik: karácsony, újév, Valentin, <b>március 15.</b>, <b>húsvét</b>, <b>április 16. (Elenora születésnapja)</b>, Halloween, és az évszakok.</li>
+        <li>Az egész programban saját egérmutató van: sötét nyíl aranyszegéllyel.</li>
+      </ol>
+    </div>
+    <div class="item">
+      <h3>Az indító program (exe)</h3>
+      <p>Egy helyi szervert indít, ami csak ezen a gépen érhető el (<code>localhost:47321</code>), és egy címsor nélküli Edge-ablakot nyit.</p>
+      <ul>
+        <li>Ha már fut, újraindítva csak egy új ablakot nyit.</li>
+        <li>Tálcaikon, jobb klikk: új ablak, a program mappájának megnyitása, kilépés.</li>
+        <li>Az utolsó ablak bezárásakor magától leáll.</li>
+      </ul>
+    </div>
+    <div class="item warn">
+      <h3>Fontos: a port</h3>
+      <p>A mentett adatok a <code>localhost:47321</code> címhez kötődnek. Ha a programot más címen nyitnád meg (pl. sima böngészőből, fájlként), üresnek látnád. Mindig az exével indítsd.</p>
+    </div>
+    <div class="item">
+      <h3>A főmenü</h3>
+      <table>
+        <tr><td><kbd>1</kbd></td><td>Feli's OCRC: kapcsolati térkép</td></tr>
+        <tr><td><kbd>2</kbd></td><td>Feli's VTT: virtuális asztal</td></tr>
+        <tr><td><kbd>3</kbd></td><td>NPC- és névgenerátor</td></tr>
+        <tr><td><kbd>4</kbd></td><td>Világ-wiki</td></tr>
+        <tr><td><kbd>5</kbd></td><td>Arcképcsarnok</td></tr>
+        <tr><td><kbd>6</kbd></td><td>Token-készítő</td></tr>
+        <tr><td><kbd>7</kbd></td><td>Karakterlapok (5E)</td></tr>
+        <tr><td><kbd>8</kbd></td><td>Zenelejátszó (külön ablak)</td></tr>
+        <tr><td><kbd>9</kbd></td><td>Session-naptár</td></tr>
+        <tr><td><kbd>?</kbd> / <kbd>F1</kbd></td><td>Ez a súgó</td></tr>
+      </table>
+    </div>
+    <div class="item">
+      <h3>Eszközök a VTT-ből</h3>
+      <p>A VTT-ből is elérsz mindent a <b>☰ Menü → Eszközök</b> csoportban, az OCRC-t pedig a felső sáv <b>🕸 OCRC</b> gombjával. Az eszköz a VTT fölött nyílik meg, és bezárás után ugyanott folytathatod a játékot.</p>
+    </div>
+  </div>
+</section>
+
+<section id="vtt" data-ic="🗺">
+  <h2>Feli's VTT</h2>
+  <p class="lead">A virtuális asztal: kampányok, jelenetek, tokenek, köd, harc és chat. Discord mellé készült, a játékosok a külön játékos nézetet látják.</p>
+  <div class="items">
+    <div class="item">
+      <h3>Kampány és rendszer</h3>
+      <ul>
+        <li>Belépés után a kampányválasztó jön: új kampány, megnyitás, törlés.</li>
+        <li>Játékrendszer: D&amp;D 5e vagy CAIN (☰ Menü → 🎲 Rendszer). A ROOT még fejlesztés alatt van.</li>
+        <li>Mentés: a böngészőtárolóba automatikusan. ☰ Menü → <b>Export</b> / <b>Backup</b> / <b>Import</b> egy kampány fájlba mentéséhez. A <b>Player export</b> csak azt menti, amit a játékosok láthatnak.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Felület</h3>
+      <ul>
+        <li>Bal oldalsáv: <b>Jelenet, Eszközök, Könyvtár</b>. Jobb oldalsáv: <b>Token, Karakter, Harc, Jegyzet, Média</b> (CAIN-ben ☠ CAIN fül is).</li>
+        <li>🎨 téma és felületméret, 🌙 szemkímélő mód, 🌐 HU / EN nyelv.</li>
+        <li><b>Teljesítmény mód</b>: kikapcsolja a díszítő animációkat, ha lassú a gép.</li>
+        <li>Érintőképernyőn: hosszú nyomás = jobb klikk, két ujjal nagyítás.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Jelenetek és térkép</h3>
+      <ul>
+        <li>Képet a vászonra húzva az lesz a térkép, <kbd>Shift</kbd>-tel húzva token lesz belőle. Weboldalról húzott kép is működik.</li>
+        <li>Mozgó háttér: MP4 / WebM videó.</li>
+        <li>Rács: négyzet, hexagon (kétféle), vagy rács nélkül. Mértékegység és átlós szabály állítható.</li>
+        <li>Színkorrekció: fényerő, kontraszt, telítettség, árnyalat.</li>
+        <li>Több fájl egyszerre: a <b>Beérkezett képek</b> közé kerülnek, onnan rakhatod őket könyvtárba vagy a jelenetre.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Tokenek</h3>
+      <ul>
+        <li>Jobb klikk a tokenen: <b>körmenü</b> (HP, állapotok, gyors akciók, réteg, karakterlap, támadás…).</li>
+        <li>Aura, csapatszín, névcímke, árnyék, további csíkok, halálmentők, koncentráció.</li>
+        <li><b>Csatolás</b>: a tokenek együtt mozognak. <b>Célzás</b>: <kbd>T</kbd>.</li>
+        <li>Tömeges szerkesztés a kijelöltekre, automatikus számozás (Goblin 2, Goblin 3…).</li>
+        <li><b>Token-könyvtár</b>: mappák, címkék, keresés, CR.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Rétegek</h3>
+      <ul>
+        <li><b>🗺 Térkép</b>: díszletek, bútorok, legalul.</li>
+        <li><b>⬢ Token</b>: a szokásos tokenek.</li>
+        <li><b>👁 GM</b>: csak a GM látja (előkészített szörnyek, csapdák, jegyzetek). Az itt rajzolt alakzat és felirat sem kerül át a játékos nézetbe.</li>
+      </ul>
+      <p>A rétegváltó a vászon eszköztárán van. Mindig csak az aktív réteg tokenjeit jelölöd ki.</p>
+    </div>
+    <div class="item">
+      <h3>Köd</h3>
+      <ul>
+        <li>Ecset, radír, téglalap és sokszög köd / felfedés, minden befedése / felfedése.</li>
+        <li>Puha szél, választható szín és textúra, mozgó változat.</li>
+        <li>Külön átlátszóság a GM-nek és a játékosoknak.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Falak, ajtók, zónák</h3>
+      <ul>
+        <li>Fal, ablak, egyirányú fal, ajtó, zárt ajtó, titkos ajtó. A falak megállítják a tokeneket (a GM <kbd>Alt</kbd>-tal átmehet).</li>
+        <li>Ajtó: kattintás = nyit, <kbd>Ctrl</kbd> + kattintás = zár.</li>
+        <li><b>Zónák</b>: belépéskor üzenet, ping, vagy átvitel másik jelenetre (portál, lépcső).</li>
+        <li>A <b>⬡ Dungeon Szerkesztő</b>ből a pálya és a falai egyben átküldhetők.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Mérés, rajz, sablonok</h3>
+      <ul>
+        <li>Vonalzó a rács szerint. <kbd>Enter</kbd> vagy jobb klikk lezárja.</li>
+        <li>Alakzatok és feliratok: téglalap, kör, vonal, nyíl, szöveg, radír.</li>
+        <li><b>Varázslat-sablonok</b>: kör, kúp, kocka, vonal, méretkiírással és az érintett tokenek listájával. <b>Effekt</b> választható (🔥 ❄️ ⚡ ☠️ ☀️ 🔮 💥), ▶ újrajátssza.</li>
+        <li><b>Ping</b>: <kbd>Alt</kbd> + kattintás vagy dupla kattintás üres helyen.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Kezdeményezés és harc</h3>
+      <ul>
+        <li>Kezdeményezési sor, kör-váltás jelzés, a sorrend a játékos nézeten is.</li>
+        <li><b>Harc-napló</b>: ki mennyit sebzett / gyógyított. Harc összesítő gombbal vagy a harc végén (csak a GM látja).</li>
+        <li><b>Lövedékek</b>: jobb klikk a támadón → 💫 Támadás / varázslat erre… → nyíl, tűzlabda, villám stb. a célzott tokenekre.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Chat és dobások</h3>
+      <ul>
+        <li>Kocka gombok (d4–d100), darabszám, módosító, <b>rejtett</b> jelölő.</li>
+        <li>Képlet a chatbe: pl. <code>1d20+5</code>, <code>/adv +3</code>, <code>/dis</code>, <code>/gmroll 2d6</code>.</li>
+        <li><code>/me</code> szerepjáték-üzenet, <code>/ooc</code> játékon kívüli. A GM token nevében is írhat.</li>
+        <li>Dobásra kattintva Discord-formátumban másolódik. Chat napló mentése .txt-be.</li>
+        <li><b>🎲 Dobás-animáció</b>: nincs, 2D kártya vagy 3D kocka fizikával. 3D-nél mellette <b>🎨 Kocka</b>: Klasszikus, Arany, Csont, Kristály, A Könyvtár tintája, Vér, Smaragd.</li>
+        <li>Dobás-statisztika és szerencsemérő.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>5E karakterlap</h3>
+      <ul>
+        <li>A token 📜 körmenü-gombjával vagy dupla kattintással nyílik, lebegő ablakban.</li>
+        <li>Minden automatikusan számolódik. Egy kattintás a dobás: <kbd>Shift</kbd> = előny, <kbd>Alt</kbd> / <kbd>Ctrl</kbd> = hátrány.</li>
+        <li>A tokenhez kötve a HP és a haláldobások együtt mozognak.</li>
+        <li><b>📄 PDF-ből</b>: a hivatalos kitölthető 5E lapot beolvassa.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Jegyzet fül: idő, naptár, boltok</h3>
+      <ul>
+        <li><b>Játékidő</b> (nap és napszak), session jegyzetek, csapat-készlet, handoutok, jegyzetkereső.</li>
+        <li><b>Naptár és időjárás</b>: saját naptár ünnepekkel, holdakkal, és éghajlat szerinti időjárás. 🎬 rárakja a jelenetre, 💬 a chatbe írja.</li>
+        <li><b>Boltok</b>: kereskedő árlistával, tokenhez rendelhető, 👁 megmutatható a játékosoknak.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Játékos nézet, Discord, stream</h3>
+      <ul>
+        <li><b>👁 Játékos nézet</b> (<kbd>P</kbd>): külön ablak, ezt oszd meg Discordon.</li>
+        <li><b>📋 Nézet</b>: a játékos nézet képe a vágólapra vagy a Discordra.</li>
+        <li><b>Discord webhook</b>: dobások, kör-váltás, harc összesítő, jelenetváltás, handoutok. Az URL csak ezen a gépen tárolódik.</li>
+        <li>Stream-barát kezdeményezési sáv: a rejtett szörnyek neve „???”.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>⏳ Visszaszámláló órák · 💰 Partikincstár</h3>
+      <ul>
+        <li>Jegyzet fül → <b>Visszaszámláló órák</b>: név és 4–12 szegmens; kattints egy szegmensre a kitöltéshez. A 👁 jelölésűek a játékos nézet bal alsó sarkában is látszanak; betelve szól a chatben.</li>
+        <li>Csapat-készlet → <b>👁 Partikincstár a játékos nézeten</b>: a pénz és a közös tárgyak a játékosoknál is megjelennek.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>🛡 Mesélői paraván · 📜 Ülésnapló</h3>
+      <ul>
+        <li><kbd>G</kbd> vagy Jegyzet fül → <b>Paraván</b>: lebegő ablak szabály-emlékeztetőkkel (DC, fedezék, állapotok, utazás, pihenés) és kampányonkénti jegyzettel.</li>
+        <li>Session elején <b>▶ Session indul</b>, a végén <b>📜 Ülésnapló</b>: dobások, harc, órák, kincstár, hírnév összefoglalva → másolás, wiki (Esemény oldal), Discord, vagy <b>💾 Az idővonalra</b>.</li>
+        <li>A következő „Session indul” lezárja az előzőt (az idővonalra kerül), és feljön az <b>📖 Az előző részben…</b>: írj pár mondatot, a <b>📣 Felolvasom</b> a csetbe teszi a játékosoknak. Bármikor elérhető a Jegyzet fülről.</li>
+        <li><b>🗓 Idővonal</b>: az eddigi sessionök időrendben; kinyitva cím, összefoglaló, wikibe küldés, törlés.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>⚜ Frakciók és hírnév</h3>
+      <ul>
+        <li>Jegyzet fül → <b>Frakciók és hírnév</b>: céhek, házak, szekták. A sáv vagy a −/+ állítja, mennyire kedvelik a csapatot (Gyűlöl … Semleges … Rajong értetek).</li>
+        <li>📝: jegyzet és a változások listája. 👁: a játékos nézet bal alsó sarkában is látszik. Minden változás a csetbe és az ülésnaplóba kerül.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>🎭 Hangulat-jelenetek · ⚔ Csapatok</h3>
+      <ul>
+        <li>Jegyzet fül → <b>Hangulat-jelenetek</b>: egy gomb = hangulat-szűrő, részecskék, villámlás és zene (a Zenék mappa azonos nevű almappája). A mostani jelenetből saját gombot is menthetsz; jobb klikk: törlés.</li>
+        <li>Harc fül, Encounter fölött: <b>⚔ Kijelöltekből csapat</b> – a kijelölt tokenekből Encounter, amit később egy kattintással újra lerakhatsz (a kezdeményezésbe is bekerülnek).</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Zene a VTT-ből</h3>
+      <p>A felső sáv <b>🎵</b> gombjából rögtön indíthatod a zenét: kattints egy számra vagy a ▶ gombra (léptetés, hangerő, listák is itt vannak). Nem kell hozzá külön ablak; ha a <b>⧉ Lejátszó ablak</b> gombbal mégis megnyitod, az onnan folytatja, ahol a zene tart.</p>
+    </div>
+    <div class="item">
+      <h3>CAIN rendszer</h3>
+      <p>Csak CAIN kampányban: a jobb oldalon ☠ CAIN fül. CAIN-dobás (<code>/cain force +1 hard risky</code>, <code>/fate</code>, <code>/risk</code>), talizmánok, stressz és sérülés, Bűn, vadászat-követő, Bűn-lap (Admin) és szabály-referencia.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ocrc" data-ic="🕸">
+  <h2>Feli's OCRC</h2>
+  <p class="lead">Kapcsolati térkép a karaktereidről, idővonallal és családfával. Több térképet is vezethetsz (bal felső lenyíló).</p>
+  <div class="items">
+    <div class="item">
+      <h3>Karakterek</h3>
+      <ul>
+        <li><b>+ Karakter</b>: név, profilkép, szín.</li>
+        <li>Kattints egy karakterre: fülek: <b>Leírás, Adatok</b> (saját mezők), <b>Képek, Kapcsolatok, Idővonal, ⋯</b>.</li>
+        <li>Húzással mozgatható, a térkép görgővel nagyítható, üres helyen húzva mozgatható.</li>
+        <li>📖 Wiki: a karakter oldala a Világ-wikiben.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>🎴 Felvétel az Arcképcsarnokból</h3>
+      <ul>
+        <li>A fejléc <b>🎴 Arcképcsarnokból</b> gombja megmutatja a csarnok karaktereit.</li>
+        <li>Kattintásra a karakter <b>azonnal a térképre kerül</b> képpel, leírással, adatokkal. Még egy kattintás leveszi.</li>
+        <li><b>+ Mindenki</b>: mindenkit felvesz, aki még nincs fent.</li>
+        <li>Ha a kerek kép nem az arcot mutatja: karakter → ⋯ → <b>🎯 Profilkép igazítása</b>.</li>
+        <li><b>🔄 Frissítés</b>: ha a csarnokban változott valami, áthozza. Amit az OCRC-ben átírtál, azt nem bántja.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Kapcsolatok</h3>
+      <ul>
+        <li>Karakter → <b>🔗 Kapcsolat</b>, majd kattints a másik karakterre.</li>
+        <li>Név, irány (→ ← ↔ —), <b>típus</b> (💚 Barát, ⚔ Ellenség, 🏠 Család, ❓ Rejtély – a színt is beállítja), szín, szaggatott vonal, megjegyzés.</li>
+        <li>Bal alul a <b>szűrősáv</b>: csak a kiválasztott típusú kapcsolatok látszanak. Típus nélküli kapcsolatnál a címkéből találja ki.</li>
+        <li>Vonalra vagy címkére kattintva szerkeszthető.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>Sok karakter? ✨ Rendezés</h3>
+      <ul>
+        <li>A jobb alsó sáv <b>✨</b> gombja: a legtöbb kapcsolattal rendelkező karakter középre, a többiek körbe, az összetartozók egymás mellé. A ↶ Visszavonás visszarakja.</li>
+        <li>Ha valakinek legalább 3 azonos nevű kapcsolata van, a címke egyszer, a neve alatti jelvényen látszik (pl. <b>EÁV · 15</b>). Egy karakterre kattintva az ő vonalán újra előjön.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>⏳ Idővonal</h3>
+      <ul>
+        <li>Események évvel, záró évvel (időtartam), szöveges dátummal, színnel, szereplőkkel.</li>
+        <li>Dupla kattintás az üres idővonalon: új esemény. Vízszintesen húzva áthelyezhető.</li>
+        <li>🏛 Korszakok színes sávként, ⚙ évszám utótag (pl. „DR”).</li>
+        <li>A bal alsó sávban egy karakterre kattintva csak az ő eseményei világítanak.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>🌳 Családfa</h3>
+      <p>Magától rajzolódik a kapcsolatok nevéből: <i>szülője, apja, anyja</i> · <i>gyermeke, fia, lánya</i> · <i>házastársa, férje, felesége</i> · <i>testvére, bátyja, húga…</i></p>
+      <p>Karakterre kattintva rokont adhatsz hozzá. Fordítva felvett szülő–gyermek kapcsolat: ⇅ gomb.</p>
+    </div>
+    <div class="item">
+      <h3>Mentés, export</h3>
+      <ul>
+        <li>Automatikusan ment (fejléc: 💾 Mentve). Minden kampányból ugyanazok a térképek látszanak.</li>
+        <li>Térkép-menü: export egy térképről vagy mindről, import.</li>
+        <li>Törlés után néhány másodpercig <b>↶ Visszavonás</b>.</li>
+        <li>🌙 / ☀️ sötét és világos mód.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="galeria" data-ic="🎴">
+  <h2>Arcképcsarnok</h2>
+  <p class="lead">Karakterkártyák képpel, leírással és adatokkal. Kattintásra kinyílik a nagy kártya.</p>
+  <div class="items">
+    <div class="item tip">
+      <h3>Az Arcképek mappa</h3>
+      <ul>
+        <li>A program mappájában lévő <code>Arcképek</code> mappába tett képből magától kártya lesz, a <b>név a fájlnév</b>.</li>
+        <li>Minden karakternek saját mappája van, a kép mellett egy <code>karakter.json</code>-nal, amibe a kártya adatai mentődnek.</li>
+        <li>A <b>Mappa</b> gomb beolvassa a mappákat. Ha a mappában frissebb az adat, az érvényesül.</li>
+        <li>Csak az exével indítva működik.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Kártyák</h3>
+      <ul>
+        <li>Felvétel, szerkesztés, törlés. Kép tallózással, ráhúzással vagy <kbd>Ctrl</kbd>+<kbd>V</kbd>-vel.</li>
+        <li>Mezők: titulus, faj, kaszt / szerep, kor, származás, címkék, leírás, <b>Könyvtári képesség</b>, megjegyzés.</li>
+        <li><b>🔖 Fontos karakter</b>: piros könyvjelző a kártyán.</li>
+        <li>Kártyaszín hét árnyalatból. Keresés név és címke szerint, ékezet nélkül is.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Képnéző</h3>
+      <p>A nagy kártyán a képre kattintva teljes képernyőn nyílik. Görgő: nagyítás, húzás: mozgatás, dupla kattintás: ráközelítés, <kbd>0</kbd> egész kép, <kbd>1</kbd> = 100%, <kbd>Esc</kbd> bezár.</p>
+    </div>
+    <div class="item">
+      <h3>Export / import</h3>
+      <p>Az összes kártya egy JSON-fájlba képekkel együtt, és vissza (hozzáadás vagy teljes csere).</p>
+    </div>
+    <div class="item">
+      <h3>🖨 Nyomtatás</h3>
+      <p>A látható kártyák, a fontosak vagy mindenki: kártya méretben (9 egy A4-en), nagyban (4 / A4) vagy teljes oldalon, adatokkal és leírással vagy csak képpel. PDF-be is mentheted; a nyomtatási ablakban a „Háttérgrafika” legyen bekapcsolva.</p>
+    </div>
+  </div>
+</section>
+
+<section id="npc" data-ic="🎭">
+  <h2>NPC- és névgenerátor</h2>
+  <div class="items">
+    <div class="item">
+      <h3>NPC</h3>
+      <ul>
+        <li>Név, nép, kor, foglalkozás (közeg szerint), külső, jellem, beszédmód, motiváció, titok, kalandhorog.</li>
+        <li>Minden mező átírható, 🎲 egyenként újragenerálható, 🔒 rögzíthető. <kbd>Szóköz</kbd>: új NPC.</li>
+        <li>⭐ Mentés, 📋 Másolás, ↶ Előző.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Továbbküldés</h3>
+      <ul>
+        <li><b>🕸 OCRC-be</b>: karakterként a választott térképre.</li>
+        <li><b>📚 Token könyvtárba</b>: a megnyitott kampány „NPC-k” mappájába (a VTT-ből nyitva).</li>
+        <li><b>📖 Wikibe</b>: személy-oldal, a titok GM-titokként.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Nevek</h3>
+      <p>Népenként (ember, magyaros ember, elf, törpe, félszerzet, gnóm, ork, tiefling, sárkányszülött), plusz település-, fogadó- és boltnevek. Kattintásra másol.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wiki" data-ic="📖">
+  <h2>Világ-wiki</h2>
+  <div class="items">
+    <div class="item">
+      <h3>Oldalak</h3>
+      <ul>
+        <li>Kategóriák (helyszín, frakció, személy, isten, lény, tárgy, esemény…), címkék, borítókép.</li>
+        <li><b>🔒 Csak GM</b> jelölés. Több világ, külön mentéssel, export / import.</li>
+        <li>Importáláskor választhatsz: <b>a jelenlegi világba</b> (a már meglévő, azonos című oldalak kimaradnak) vagy <b>új világként</b>.</li>
+        <li>Minden oldal alján: mely oldalak hivatkoznak rá.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>🎴 Karakterek az Arcképcsarnokból</h3>
+      <ul>
+        <li>A fejléc <b>🎴 Arcképcsarnokból</b> gombja megmutatja a csarnok karaktereit.</li>
+        <li>Kattintásra kész <b>Személy-oldal</b> lesz belőle: borítókép, adatok, leírás, Könyvtári képesség, a megjegyzés GM-titokként.</li>
+        <li><b>+ Mindenki</b>: mindenkiről oldal, akinek még nincs. Akinek már van (✓), arra kattintva az oldala nyílik meg.</li>
+        <li>A borítóképre kattintva kinyílik a teljes kép.</li>
+        <li><b>🔄 Frissítés</b>: a csarnokban történt változásokat áthozza az oldalakra. Amit átírtál, azt nem bántja; a cím nem változik.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Írás</h3>
+      <table>
+        <tr><td><code>[[Oldal]]</code></td><td>link (ha nincs ilyen oldal, egy kattintással létrejön)</td></tr>
+        <tr><td><code>[[Oldal|felirat]]</code></td><td>link más felirattal</td></tr>
+        <tr><td><code>**félkövér**</code> <code>*dőlt*</code></td><td>kiemelés</td></tr>
+        <tr><td><code># Címsor</code></td><td>címsor</td></tr>
+        <tr><td><code>- elem</code> <code>&gt; idézet</code></td><td>lista, idézet</td></tr>
+        <tr><td><code>[titok]…[/titok]</code></td><td>GM-titok: a játékos-szövegből és a handoutból kimarad</td></tr>
+      </table>
+    </div>
+    <div class="item">
+      <h3>Gombok és billentyűk</h3>
+      <ul>
+        <li>📋 Játékos-szöveg (pl. Discordra), 📜 Handoutként a VTT-be.</li>
+        <li><kbd>N</kbd> új oldal, <kbd>E</kbd> szerkesztés, <kbd>/</kbd> keresés, <kbd>Esc</kbd> kész / vissza.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="token" data-ic="🪙">
+  <h2>Token-készítő</h2>
+  <div class="items">
+    <div class="item">
+      <h3>Token készítése</h3>
+      <ul>
+        <li>Kép: tallózás, ráhúzás, <kbd>Ctrl</kbd>+<kbd>V</kbd>, vagy <b>🎴 Arcképcsarnokból</b>.</li>
+        <li>Húzással igazítható, görgővel nagyítható, forgatható, tükrözhető.</li>
+        <li>Forma: kör, négyzet, hatszög. Fémes keretek, saját szín, háttér vagy átlátszó, névszalag.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Mentés</h3>
+      <ul>
+        <li>⬇ PNG letöltése (512 × 512), 📋 vágólapra.</li>
+        <li>📚 egyenesen a megnyitott kampány token könyvtárába, a választott mérettel (1×1 … 4×4).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="lapok" data-ic="📜">
+  <h2>Karakterlapok</h2>
+  <div class="items">
+    <div class="item">
+      <h3>Az 5E lapok könyvtára</h3>
+      <ul>
+        <li>Kártyarács portréval, néppel, kaszttal, AC-vel, HP-val, szinttel. Keresés, rendezés.</li>
+        <li>＋ új lap, 📄 PDF-ből (ráhúzással is), az összes lap mentése / betöltése.</li>
+        <li>Kattintásra a teljes lap nyílik, dobásokkal.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Továbbküldés</h3>
+      <ul>
+        <li><b>🎲 VTT-be</b>: a megnyitott kampány karakterei közé (ha már bent van, frissül).</li>
+        <li><b>📖 Wikibe</b>: személy-oldal a lap adataival.</li>
+        <li>⧉ másolat, 🗑 törlés (visszavonható).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="zene" data-ic="🎵">
+  <h2>Zenelejátszó</h2>
+  <div class="items">
+    <div class="item tip">
+      <h3>A Zenék mappa</h3>
+      <ul>
+        <li>A program mappájában lévő <code>Zenék</code> mappából tölt be. Az <b>almappák lejátszási listák</b> (pl. <code>Zenék\Csata</code>, <code>Zenék\Kocsma</code>).</li>
+        <li>Új zene bemásolása után: 🔄.</li>
+        <li>Formátumok: mp3, ogg, opus, wav, m4a, aac, flac, webm.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Lejátszás</h3>
+      <p>Külön ablakban szól, így nem áll le, ha jelenetet váltasz. Keverés, ismétlés, listák, keresés. A billentyűzet médiagombjai is vezérlik.</p>
+      <p><kbd>Szóköz</kbd> lejátszás / szünet · <kbd>←</kbd> <kbd>→</kbd> 5 mp · <kbd>↑</kbd> <kbd>↓</kbd> hangerő · <kbd>N</kbd> / <kbd>P</kbd> következő / előző · <kbd>S</kbd> keverés · <kbd>R</kbd> ismétlés · <kbd>M</kbd> némítás · <kbd>/</kbd> keresés</p>
+    </div>
+  </div>
+</section>
+
+<section id="naptar" data-ic="🗓">
+  <h2>Session-naptár</h2>
+  <div class="items">
+    <div class="item">
+      <h3>Ki mikor ér rá?</h3>
+      <ul>
+        <li>Magyar naptár ünnepnapokkal. Játékosok névvel és színnel.</li>
+        <li>Naponta ✔ ráér / ? talán / ✖ nem ér rá. Kattintással vagy húzással jelölhető.</li>
+        <li>Összesítés: a legjobb időpontok a következő 60 napban, session kitűzése, másolható üzenet a csapatnak.</li>
+      </ul>
+    </div>
+    <div class="item warn">
+      <h3>Csak a te gépeden</h3>
+      <p>A naptárat a játékosok nem látják, és a saját gépükről nem tudják kitölteni. Te jelölöd be, amit mondanak. Ez a valós naptár, a kampány játékbeli naptára (VTT, Jegyzet fül) ettől független.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tovabbi" data-ic="🧰">
+  <h2>További eszközök</h2>
+  <p class="lead">A főmenü kártyái alatt, illetve a VTT-ben ☰ Menü → Eszközök.</p>
+  <div class="items">
+    <div class="item">
+      <h3>📜 Tekercskészítő</h3>
+      <p>Levelek, tekercsek, királyi rendeletek, grimoár-lapok: cím, szöveg, aláírás, betű, viaszpecsét. <b>📜 Handoutként a VTT-be</b> (a megnyitott kampányba, megosztás nélkül), PNG letöltés vagy másolás.</p>
+    </div>
+    <div class="item">
+      <h3>📕 Könyvespolc</h3>
+      <p>A program <b>PDF BOOKS</b> mappájának könyvei. Új könyv: másold be a PDF-et. A polcon az összes könyvben kereshetsz, megnyitva egy könyvben (<kbd>Ctrl</kbd>+<kbd>F</kbd>); a könyvek nyelvén keress, a ★ találatnál címként szerepel a szó.</p>
+      <p><kbd>←</kbd> <kbd>→</kbd> lapozás, <kbd>+</kbd> <kbd>−</kbd> vagy <kbd>Ctrl</kbd>+görgő nagyítás, <kbd>B</kbd> könyvjelző, <kbd>Esc</kbd> vissza. Az oldalszám a PDF oldalszáma, ez a könyvbe nyomtatott számtól eltérhet.</p>
+      <p>🖍 Néha feltűnik egy könyvmoly (csapd le, mielőtt megrágja a sarkot), és Elenora is rárajzol a képekre: a firka elhúzható, dupla kattintásra eltűnik. A 🖍 gomb kérésre rajzol, jobb klikkel molyt hív. Kikapcsolás a polcon: <b>🖍 Mókák</b>.</p>
+    </div>
+    <div class="item">
+      <h3>👹 Szörny a könyvből a térképre</h3>
+      <p>Nyiss meg egy kampányt a VTT-ben, aztán a <b>☰ Menü → 📕 Könyvespolc</b> könyvében lapozz a szörny adataihoz, és nyomd meg a <b>👹 Szörny</b> gombot (<kbd>M</kbd>). Kitölti a nevet, AC-t, HP-t, kezdeményezést, CR-t, méretet és a támadásokat; nézd át, aztán <b>⚔ Lerakás a térképre</b> vagy <b>➕ Token könyvtárba</b>. A <b>✂ Kép a könyvből</b> gombbal a rajzból kerek token lesz.</p>
+      <p>A statblokk képe a token lapjaként, a szövege a jegyzetében lesz ott. Ha rosszul ismerte fel, vagy másik hasábban, oldalon folytatódik: <b>▭ bekeretezés kézzel</b> és <b>＋ Folytatás</b>.</p>
+    </div>
+    <div class="item">
+      <h3>🎲 Véletlen táblák</h3>
+      <p>Saját táblák soronként egy lehetőséggel. <code>3x</code> a sor elején = háromszoros esély, <code>[2d6]</code> = kockadobás a szövegben, <code>{Tábla neve}</code> = másik táblából is dob. <kbd>Szóköz</kbd>: dobás; <b>💬 A VTT chatbe</b> (csak a GM látja). Öt mintatáblával indul.</p>
+    </div>
+    <div class="item">
+      <h3>📐 Alaprajz-rajzoló</h3>
+      <p>Termek (szögletes és kerek), falak, ajtók, feliratok a rácsra; dupla kattintás egy teremre: név. Billentyűk: <kbd>V</kbd> mozgat, <kbd>R</kbd> terem, <kbd>C</kbd> kerek, <kbd>W</kbd> fal, <kbd>D</kbd> ajtó, <kbd>T</kbd> felirat, <kbd>Delete</kbd>, <kbd>Ctrl</kbd>+<kbd>Z</kbd>. <b>📖 A wikibe</b>: egy oldal borítóképe lesz; handout vagy PNG is.</p>
+    </div>
+    <div class="item">
+      <h3>🏰 Városgenerátor</h3>
+      <p>Középkori város térképe egy kattintásra, négy méretben; a városfal, a vár és a főtér véletlen vagy rögzíthető. <kbd>Szóköz</kbd>: másik város. Kattints egy negyedre, és írj rá saját feliratot. Mehet <b>🗺 a VTT-jelenet hátterének</b>, handoutnak, wikioldal borítójának vagy PNG-be. A <b>⭐</b> gombbal elmentett városok bármikor előhívhatók.</p>
+    </div>
+    <div class="item tip">
+      <h3>📖 A Végtelen Könyvtár Atlasza</h3>
+      <p>Csak a Végtelen Könyvtár kampányhoz: a főmenü alján a <b>📚 Végtelen Könyvtár</b> kapcsolóval kapcsolod be (alapból ki van kapcsolva). Ekkor megjelenik az Atlasz kártya (<kbd>0</kbd>) és a VTT menüjében is az Atlasz. Lapozás: a bal oldali lista vagy <kbd>←</kbd> <kbd>→</kbd>; görgő: nagyítás, húzás: mozgatás, dupla kattintás: egész lap.</p>
+      <p>Jobb oldalt a lap <b>helyszínei</b>: 📖 megnyitja a wikioldalát (＋ létrehozza, ha még nincs); alattuk a csarnok és az OCRC szereplői, akiknél az a hely szerepel. A lapot <b>borítónak a wikibe</b> vagy <b>háttérnek a VTT jelenetbe</b> is küldheted (a „tűkkel együtt” jelöléssel a tűk is rákerülnek).</p>
+      <p>A térképen a helyszínek nevénél <b>jelölők</b>: kattintva kártya (szereplők, wikioldal, 📌 tű ide); a listában a névre kattintva odaugrik. <b>📌 Tű</b>: kattints a térképre és írj jegyzetet (szín, húzás, törlés). <b>✥ Igazítás</b>: a jelölők áthúzhatók. <b>👁 Jelölők</b>: mind ki / be.</p>
+    </div>
+    <div class="item">
+      <h3>🪙 Token az Arcképcsarnokból</h3>
+      <p>A csarnok nagy kártyáján a <b>Token a VTT-be</b> gomb kerek, keretezett tokent készít a karakter képéből, és a megnyitott kampány token könyvtárába („Tokenek” mappa) teszi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mentes" data-ic="💾">
+  <h2>Mentés és biztonság</h2>
+  <p class="lead">Minden adat ezen a gépen van, semmi nem megy fel az internetre (kivéve, amit te küldesz a Discordra).</p>
+  <div class="items">
+    <div class="item tip">
+      <h3>💾 Mentés és költözés</h3>
+      <p>A főmenü alján. Az <b>összes</b> adatot (minden eszköz, minden kép) egyetlen <code>.json</code> fájlba menti, és vissza is tölti.</p>
+      <ul>
+        <li>Biztonsági mentésnek: rendszeresen töltsd le, és tedd el.</li>
+        <li>Másik gépre: a régin letöltöd, az újon a programban kiválasztod a fájlt.</li>
+      </ul>
+    </div>
+    <div class="item tip">
+      <h3>Automatikus mentés</h3>
+      <p>A program naponta egyszer, induláskor magától teljes mentést készít a <code>mentesek\auto</code> mappába (a program mappája mellett); az utolsó 10 marad meg. A főmenü alján látod, mikor volt az utolsó.</p>
+      <p><b>🔄 Visszaállítás</b> (a főmenü alján): a mentések listája; válaszd ki, és a következő oldalon „Visszaállítás most”. Előtte a mostani állapotról is készül egy mentés, így ez is visszavonható. Fájlból: 💾 Mentés és költözés.</p>
+    </div>
+    <div class="item">
+      <h3>Hol vannak az adatok?</h3>
+      <ul>
+        <li>A böngészőtárolóban, az exe saját profiljában: <code>%LOCALAPPDATA%\FelisDungeonTools\EdgeProfile</code>.</li>
+        <li>Fájlként a program mappájában: <code>Arcképek</code> (karakterek képei és <code>karakter.json</code>-jai) és <code>Zenék</code>.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Exportok eszközönként</h3>
+      <p>Ha csak egy részt akarsz menteni vagy átadni: VTT kampány (Export / Backup), OCRC térképek, Világ-wiki világok, Arcképcsarnok kártyák, Karakterlapok, mind saját exporttal.</p>
+    </div>
+    <div class="item warn">
+      <h3>Mielőtt törölsz</h3>
+      <p>A VTT ☰ Menü → <b>Törlés</b> a helyi mentést törli. Előtte mindig készíts exportot vagy teljes mentést.</p>
+    </div>
+  </div>
+</section>
+
+<section id="billentyuk" data-ic="⌨">
+  <h2>Billentyűparancsok (VTT)</h2>
+  <p class="lead">A VTT-ben a <kbd>?</kbd> billentyű is megmutatja ezt a listát.</p>
+  <div class="items">
+    <div class="item wide">
+      <table>
+        <tr><td><kbd>Space</kbd> + húzás</td><td>Pálya mozgatása</td></tr>
+        <tr><td>Egérgörgő</td><td>Nagyítás</td></tr>
+        <tr><td><kbd>Shift</kbd> + kattintás / húzás</td><td>Több token kijelölése</td></tr>
+        <tr><td><kbd>Alt</kbd> húzás közben (GM)</td><td>Token mozgatása falon át</td></tr>
+        <tr><td><kbd>Alt</kbd> + kattintás / dupla kattintás üres helyen</td><td>Ping (a játékos nézet is látja)</td></tr>
+        <tr><td>Jobb klikk tokenen</td><td>Körmenü</td></tr>
+        <tr><td><kbd>T</kbd> / <kbd>Shift</kbd>+<kbd>T</kbd></td><td>Célzás be / ki, célzás törlése</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + kattintás ajtón</td><td>Ajtó bezárása és zárolása</td></tr>
+        <tr><td>Dupla kattintás tokenen</td><td>Karakterlap nagy ablakban</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Visszavonás / újra</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>Kijelölt token törlése</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Mérés, sablon, húzás megszakítása</td></tr>
+        <tr><td><kbd>Enter</kbd> / jobb klikk (mérésnél)</td><td>Mérés lezárása</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Fókusz mód</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Játékos nézet</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Billentyűparancsok</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="gyik" data-ic="💡">
+  <h2>Gyakori kérdések</h2>
+  <div class="items">
+    <div class="item">
+      <h3>Üres minden, eltűntek az adataim!</h3>
+      <p>Valószínűleg nem az exével indítottad, hanem böngészőből vagy más címen. Zárd be, és indítsd a <b>Feli's Dungeon Tools.exe</b>-vel. Ha akkor is üres, töltsd vissza az utolsó teljes mentést (💾 Mentés és költözés).</p>
+    </div>
+    <div class="item">
+      <h3>A Mappa gomb nem csinál semmit</h3>
+      <p>Az Arcképek és a Zenék mappát csak az exe látja. Indítsd a programot az exével. Ha frissítés után sem megy: tálcaikon → Kilépés, majd indítsd újra.</p>
+    </div>
+    <div class="item">
+      <h3>Kicseréltem egy képet, de a régi látszik</h3>
+      <p>A kártya szerkesztőjében válassz új képet, az mindig frissít. Ha a fájlt a mappában cserélted, a csarnok csak akkor tölti be, ha a karakter <code>karakter.json</code>-ja frissebb, mint a csarnokban tárolt adat.</p>
+    </div>
+    <div class="item">
+      <h3>Nem szól a zene</h3>
+      <p>Sima böngészőben az első indításhoz egyszer kattintani kell a lejátszó ablakában. Ha a böngésző letiltja a felugró ablakot, engedélyezd.</p>
+    </div>
+    <div class="item">
+      <h3>Lassú, akadozik</h3>
+      <p>Kapcsold be a <b>Teljesítmény mód</b>ot (VTT, 🎨), és állítsd a dobás-animációt 2D-re. Nagy térképképeknél segít, ha kisebb felbontásút használsz.</p>
+    </div>
+    <div class="item">
+      <h3>A játékosok látják a titkaimat?</h3>
+      <p>Nem: a GM-réteg, a rejtett tokenek, a rejtett dobások (<code>/gmroll</code>), a wiki <code>[titok]</code> blokkjai, a boltok 🙈 tárgyai és a GM-jegyzetek nem jutnak át a játékos nézetbe.</p>
+    </div>
+  </div>
+</section>
+
+    <div class="none" id="none" hidden>Nincs találat. Próbálj más szót, pl. „token”, „mentés”, „zene”.</div>
+  </main>
+</div>
+<button class="top" id="toTop" type="button" title="Vissza a tetejére" aria-label="Vissza a tetejére">↑</button>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const sections = [...document.querySelectorAll("main section")];
+
+/* ---------- VTT-be / főmenübe ágyazva ---------- */
+const EMBED = window.parent !== window;
+function closeEmbed() { try { window.parent.postMessage({ type: "feli-tool-close" }, "*"); } catch (e) { /* nem kritikus */ } }
+if (EMBED) {
+  const b = $("backLink"); b.removeAttribute("href"); b.setAttribute("role", "button"); b.tabIndex = 0; b.title = "Vissza (Esc)";
+  $("backIcon").textContent = "✕"; $("backText").textContent = "Vissza";
+  b.addEventListener("click", closeEmbed);
+  b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closeEmbed(); } });
+}
+
+/* ---------- tartalomjegyzék ---------- */
+const toc = $("toc");
+for (const s of sections) {
+  const a = document.createElement("a");
+  a.href = "#" + s.id; a.dataset.id = s.id;
+  const ic = document.createElement("span"); ic.className = "ic"; ic.textContent = s.dataset.ic || "•";
+  a.append(ic, document.createTextNode(s.querySelector("h2").textContent));
+  toc.append(a);
+}
+const links = new Map([...toc.querySelectorAll("a")].map(a => [a.dataset.id, a]));
+const spy = new IntersectionObserver(entries => {
+  const vis = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+  if (vis) { links.forEach(a => a.classList.remove("on")); links.get(vis.target.id)?.classList.add("on"); }
+}, { rootMargin: "0px 0px -70% 0px" });
+sections.forEach(s => spy.observe(s));
+
+/* ---------- keresés (ékezet nélkül is) ---------- */
+const fold = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const items = [...document.querySelectorAll(".item")];
+items.forEach(it => { it._html = it.innerHTML; it._text = fold(it.textContent + " " + it.closest("section").querySelector("h2").textContent); });
+function highlight(el, words) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  for (const n of nodes) {
+    const f = fold(n.data); const hits = [];
+    for (const w of words) { let i = 0; while ((i = f.indexOf(w, i)) !== -1) { hits.push([i, i + w.length]); i += w.length; } }
+    if (!hits.length) continue;
+    hits.sort((a, b) => a[0] - b[0]);
+    const frag = document.createDocumentFragment(); let pos = 0;
+    for (const [s, e] of hits) { if (s < pos) continue; frag.append(n.data.slice(pos, s)); const m = document.createElement("mark"); m.textContent = n.data.slice(s, e); frag.append(m); pos = e; }
+    frag.append(n.data.slice(pos)); n.replaceWith(frag);
+  }
+}
+function search() {
+  const words = fold($("q").value).split(/\s+/).filter(w => w.length > 1);
+  let shown = 0;
+  for (const it of items) {
+    it.innerHTML = it._html;
+    const ok = !words.length || words.every(w => it._text.includes(w));
+    it.hidden = !ok;
+    if (ok) { shown++; if (words.length) highlight(it, words); }
+  }
+  for (const s of sections) {
+    const any = [...s.querySelectorAll(".item")].some(it => !it.hidden);
+    s.hidden = !any; links.get(s.id)?.classList.toggle("off", !any);
+  }
+  $("none").hidden = shown > 0;
+  $("count").textContent = words.length ? (shown ? `${shown} találat` : "") : "";
+}
+$("q").addEventListener("input", search);
+
+/* ---------- billentyűk ---------- */
+addEventListener("keydown", e => {
+  const typing = document.activeElement === $("q");
+  if (e.key === "Escape") {
+    if (typing && $("q").value) { $("q").value = ""; search(); return; }
+    if (typing) { $("q").blur(); return; }
+    if (EMBED) closeEmbed(); else location.href = "index.html";
+    return;
+  }
+  if (!typing && (e.key === "/" || (e.ctrlKey && e.key.toLowerCase() === "f"))) { e.preventDefault(); $("q").focus(); $("q").select(); }
+});
+
+/* ---------- vissza a tetejére ---------- */
+addEventListener("scroll", () => $("toTop").classList.toggle("show", scrollY > 600), { passive: true });
+$("toTop").addEventListener("click", () => scrollTo({ top: 0 }));
+
+// Más eszközből adott fejezetre nyitható: sugo.html#ocrc, vagy üzenettel
+addEventListener("message", e => { if (e.data && e.data.type === "feli-help-open" && $(e.data.section)) $(e.data.section).scrollIntoView(); });
+</script>
+</body>
+</html>

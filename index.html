@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feli's Cauldron VTT</title>
+  <link rel="icon" type="image/png" href="feli-icon.png">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="charsheet.css" />
+  <link rel="stylesheet" href="charsheet5e.css" />
+  <link rel="stylesheet" href="music-remote.css" />
+  <link rel="stylesheet" href="topbar.css" />
+  <link rel="stylesheet" href="dice-fx.css" />
+  <link rel="stylesheet" href="animations.css" />
+  <link rel="stylesheet" href="picker.css" />
+  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="kampany.css" />
+  <link rel="stylesheet" href="entry.css" />
+  <link rel="stylesheet" href="calendar.css" />
+  <link rel="stylesheet" href="shop.css" />
+  <script src="i18n.js"></script>
+  <script src="i18n-en-ui.js"></script>
+  <script src="i18n-en-app.js"></script>
+  <script src="i18n-en-cain.js"></script>
+  <script src="i18n-en-extra.js"></script>
+  <script src="theme.js"></script>
+  <script src="kurzor.js"></script>
+</head>
+<body>
+  <script>if (new URLSearchParams(location.search).get('playerView') === '1') document.documentElement.classList.add('is-player-window');</script>
+
+  <!-- Főmenü: minden előtt ez jelenik meg (hub.js) -->
+  <div id="hubOverlay" class="hub-overlay" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
+    <div class="hub-shell">
+      <header class="hub-head">
+        <span class="hub-logo"><img src="feli-logo.png" alt="Feli's Dungeon Tools logó" width="100" height="100" draggable="false" /></span>
+        <h1 id="hubTitle">Feli's Dungeon Tools</h1>
+        <p>Mit nyitunk meg ma?</p>
+      </header>
+      <div class="hub-welcome" id="hubWelcome" hidden></div>
+      <div class="hub-search" id="hubSearch">
+        <input id="hubSearchInput" type="search" autocomplete="off" placeholder="🔍 Keresés mindenhol: wiki, OCRC, Arcképcsarnok, karakterlapok…  ( / )" aria-label="Keresés mindenhol" />
+        <div class="hub-results" id="hubResults" hidden></div>
+      </div>
+      <div class="hub-grid">
+        <button type="button" class="hub-card hub-card-ocrc" data-hub="ocrc">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="13"/><circle cx="96" cy="24" r="13"/><circle cx="60" cy="70" r="13"/><path d="M37 24h46M30 36l23 23M90 36L67 59" stroke-dasharray="5 5"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Feli's OCRC</strong>
+            <small>Karakterek és kapcsolataik térképe</small>
+            <span class="hub-card-desc">Profilkép, leírás, saját mezők, galéria és elnevezett kapcsolatok, több térképen.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Megnyitás →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-vtt" data-hub="vtt">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><path d="M60 8l38 22v30L60 82 22 60V30z"/><path d="M22 30l38 22 38-22M60 52v30" opacity=".6"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Feli's VTT</strong>
+            <small>Virtuális asztal · Dungeon Szerkesztő</small>
+            <span class="hub-card-desc">Kampányok, jelenetek, tokenek, köd és harc, plusz a pályaszerkesztő.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Kampányok →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-npc" data-hub="npc">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><path d="M30 14h40v26c0 14-9 24-20 24S30 54 30 40z"/><path d="M50 26h40v26c0 14-9 24-20 24S50 66 50 52z" opacity=".6"/><path d="M39 30h4M57 30h4M42 46c3 4 9 4 12 0"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>NPC-generátor</strong>
+            <small>Nevek és mellékszereplők egy kattintásra</small>
+            <span class="hub-card-desc">Név, külső, jellem, beszédmód, motiváció és titok. Mehet az OCRC-be vagy a VTT token könyvtárába.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Generálás →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-wiki" data-hub="wiki">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><path d="M60 20c-10-7-26-8-38-4v58c12-4 28-3 38 4 10-7 26-8 38-4V16c-12-4-28-3-38 4z"/><path d="M60 20v58"/><path d="M32 32h16M32 42h16M72 32h16M72 42h12" opacity=".6"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Világ-wiki</strong>
+            <small>A világod enciklopédiája</small>
+            <span class="hub-card-desc">Helyszínek, frakciók, szereplők és istenek, egymásra hivatkozó oldalakkal és GM-titkokkal.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Lapozás →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-gallery" data-hub="gallery">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><rect x="14" y="16" width="36" height="52" rx="5" transform="rotate(-10 32 42)" opacity=".6"/><rect x="70" y="16" width="36" height="52" rx="5" transform="rotate(10 88 42)" opacity=".6"/><rect x="41" y="10" width="38" height="56" rx="5"/><circle cx="60" cy="31" r="7"/><path d="M48 58c2-9 22-9 24 0"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Arcképcsarnok</strong>
+            <small>Karakterkártyák képpel és leírással</small>
+            <span class="hub-card-desc">Kis kártyák rácsban, kattintásra nagy lap a képpel, néppel, kaszttal, címkékkel és jegyzettel. Keresés, export és import.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Belépés →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-token" data-hub="token">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><circle cx="60" cy="45" r="36"/><circle cx="60" cy="45" r="27" opacity=".6"/><circle cx="60" cy="38" r="8"/><path d="M45 61c3-10 27-10 30 0"/><path d="M96 12l8-6M100 22l10-2M88 6l2-6" opacity=".7"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Token-készítő</strong>
+            <small>Kerek, szögletes vagy hatszög token kerettel</small>
+            <span class="hub-card-desc">Kép igazítása, fémes keretek, háttér és névszalag. Letöltés PNG-ként, vagy egyenesen a VTT token könyvtárába.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Készítés →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-sheets" data-hub="sheets">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><path d="M34 8h38l14 14v60H34z"/><path d="M72 8v14h14" opacity=".6"/><path d="M44 34h32M44 44h32M44 54h20" opacity=".6"/><path d="M80 52l8 4v9c0 6-4 10-8 12-4-2-8-6-8-12v-9z"/><path d="M80 60v9M76 64h8" opacity=".8"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Karakterlapok</strong>
+            <small>D&amp;D 5E karakterlapok egy helyen</small>
+            <span class="hub-card-desc">Teljes 5E lap automatikus számolással és dobásokkal, PDF importtal. Mehet a VTT kampányába vagy a wikibe.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Megnyitás →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-music" data-hub="music">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><circle cx="60" cy="45" r="36"/><circle cx="60" cy="45" r="12" opacity=".6"/><circle cx="60" cy="45" r="3"/><path d="M60 9a36 36 0 0 1 36 36M60 19a26 26 0 0 1 26 26" opacity=".45"/><path d="M98 14v26M98 14l12-4v22" /><circle cx="94" cy="41" r="4"/><circle cx="106" cy="33" r="4"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Zenelejátszó</strong>
+            <small>Hangulat a háttérben, külön ablakban</small>
+            <span class="hub-card-desc">A program „Zenék” mappájából tölt be, az almappák lejátszási listák. Keverés, ismétlés, médiagombok.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Lejátszás →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-planner" data-hub="planner">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><rect x="24" y="16" width="72" height="66" rx="7"/><path d="M24 34h72M42 8v16M78 8v16"/><path d="M36 46h8M56 46h8M76 46h8M36 58h8M36 70h8M56 70h8" opacity=".6"/><path d="M55 59l5 5 10-11M76 70h8" /></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Session-naptár</strong>
+            <small>Ki mikor ér rá játszani?</small>
+            <span class="hub-card-desc">Magyar naptár ünnepnapokkal. Jelöld, ki mikor ér rá, nézd meg a legjobb napokat, és tűzd ki a következő sessiont.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Tervezés →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-books" data-hub="books">
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M14 78h92"/><path d="M24 20h14v58H24zM38 28h12v50H38zM50 16h16v62H50z"/><path d="M72 24l13-4 16 55-13 4z"/><path d="M24 32h14M50 28h16M50 66h16M38 66h12" opacity=".7"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>Könyvespolc</strong>
+            <small>PDF-szabálykönyvek</small>
+            <span class="hub-card-desc">A „PDF BOOKS” mappa könyvei azonnal, élesen: lapozás, nagyítás, könyvjelzők és keresés az összes könyvben.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Olvasás →</span>
+        </button>
+        <button type="button" class="hub-card hub-card-atlas" data-hub="atlas" hidden>
+          <span class="hub-card-art" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3"><path d="M60 22c-12-8-28-9-38-6v58c10-3 26-2 38 6 12-8 28-9 38-6V16c-10-3-26-2-38 6z"/><path d="M60 22v58"/><circle cx="40" cy="44" r="7" opacity=".7"/><path d="M76 38l8 6-8 6M70 60h16M30 60h16" opacity=".7"/></svg>
+          </span>
+          <span class="hub-card-text">
+            <strong>A Végtelen Könyvtár Atlasza</strong>
+            <small>A Könyvtár rétegeinek térképei</small>
+            <span class="hub-card-desc">Lapozható atlasz: Felső Rétegek, Középső Mélységek, Tiltott Rétegek, Határhelyek, A Fekete Toll Erőd. Görgővel nagyítható.</span>
+          </span>
+          <span class="hub-card-go" aria-hidden="true">Lapozás →</span>
+        </button>
+      </div>
+      <div class="hub-more" aria-label="További eszközök">
+        <span class="hub-more-title">További eszközök</span>
+        <button type="button" class="hub-mini hub-vk" id="hubVkToggle" aria-pressed="false" title="A Végtelen Könyvtár kampány eszközei (Atlasz kártya). Csak akkor kapcsold be, ha ezt a kampányt meséled.">📚 Végtelen Könyvtár</button>
+        <button type="button" class="hub-mini" data-hub="scroll" title="Pergamen-levelek, tekercsek, rendeletek: kép a VTT-be handoutként">📜 Tekercskészítő</button>
+        <button type="button" class="hub-mini" data-hub="tables" title="Saját véletlen táblák (pletykák, találkozások, zsákmány), egy kattintással dobva">🎲 Véletlen táblák</button>
+        <button type="button" class="hub-mini" data-hub="plan" title="Egyszerű alaprajzok termekkel, falakkal, ajtókkal: borítókép a wikibe vagy handout">📐 Alaprajz-rajzoló</button>
+        <button type="button" class="hub-mini" data-hub="city" title="Középkori városok térképe egy kattintásra: jelenet háttere, handout vagy borítókép a wikibe">🏰 Városgenerátor</button>
+      </div>
+      <p class="hub-hint"><a href="sugo.html" class="hub-help" data-hub="help" title="Súgó: minden eszköz rövid leírása, kereshető (billentyű: ? vagy F1)">❓ Súgó</a> <a href="#" class="hub-help" data-hub="whatsnew" title="A legutóbbi újdonságok">✨ Mi változott?</a> · Ide bármikor visszajöhetsz: ☰ Menü → 🏠 Főmenü · <a href="atkoltozes.html" title="Minden adat egy fájlba mentése, vagy visszatöltése (költözés másik böngészőből / gépről)">💾 Mentés és költözés</a> · <a href="#" data-hub="restore" title="Visszaállás egy korábbi automatikus mentésre (mentesek\auto)">🔄 Visszaállítás</a><span class="hub-vitrin-wrap" style="display:none"> · <a href="#" data-hub="vitrin">🏆 Vitrin</a></span><span id="hubUser" hidden></span></p>
+    </div>
+  </div>
+
+  <div id="mockAuthOverlay" class="mock-auth-overlay" aria-hidden="false">
+    <div class="mock-auth-shell" role="dialog" aria-modal="true" aria-labelledby="mockAuthTitle">
+      <section class="mock-auth-hero">
+        <span class="mock-auth-logo logo-img"><img src="feli-logo.png" alt="" width="100" height="100" draggable="false" /></span>
+        <p class="mock-auth-kicker">Belépés</p>
+        <h1 id="mockAuthTitle">Feli's Dungeon Tools</h1>
+        <p class="mock-auth-copy">Egy belépés az egész eszköztárhoz. Utána a főmenüből éred el a VTT-t, az OCRC-t, a Világ-wikit, az Arcképcsarnokot és a többi eszközt.</p>
+        <p class="mock-auth-soon-title">Hamarosan: online mód</p>
+        <div class="mock-auth-feature-grid soon" aria-label="Hamarosan érkező online funkciók (még nem működnek)">
+          <span title="Még nem működik">☁️ Felhőmentés <em>hamarosan</em></span>
+          <span title="Még nem működik">🧙 GM / játékos szerep <em>hamarosan</em></span>
+          <span title="Még nem működik">🔗 Meghívó link <em>hamarosan</em></span>
+          <span title="Még nem működik">🛰️ Közös játékterem <em>hamarosan</em></span>
+        </div>
+        <p class="mock-auth-warning">A fiókok és az adatok csak ezen a gépen tárolódnak. Ez még nem valódi, szerveres belépés, a jelszó nem véd semmit.</p>
+      </section>
+
+      <section class="mock-auth-card">
+        <div class="mock-auth-tabs" role="tablist" aria-label="Belépés vagy regisztráció">
+          <button type="button" id="mockLoginTab" class="mock-auth-tab active">Belépés</button>
+          <button type="button" id="mockRegisterTab" class="mock-auth-tab ghost">Regisztráció</button>
+        </div>
+
+        <form id="mockLoginForm" class="mock-auth-form">
+          <label class="field">Név
+            <input id="mockLoginName" type="text" autocomplete="username" placeholder="Feli" />
+          </label>
+          <label class="field">Jelszó
+            <input id="mockLoginPassword" type="password" autocomplete="current-password" placeholder="12345" />
+          </label>
+          <button type="submit" class="full mock-auth-submit">Belépés</button>
+          <button type="button" id="mockDemoLoginBtn" class="ghost full">⚡ Belépés Feliként</button>
+          <p class="hint">Demo: <code>Feli</code> / <code>12345</code></p>
+        </form>
+
+        <form id="mockRegisterForm" class="mock-auth-form hidden">
+          <label class="field">Név
+            <input id="mockRegisterName" type="text" maxlength="32" autocomplete="username" placeholder="Feli" />
+          </label>
+          <label class="field">Jelszó
+            <input id="mockRegisterPassword" type="password" autocomplete="new-password" placeholder="Legalább 3 karakter" />
+          </label>
+          <label class="field">Kezdő szerep
+            <select id="mockRegisterRole">
+              <option value="gm">GM</option>
+              <option value="player">Játékos</option>
+            </select>
+          </label>
+          <button type="submit" class="full mock-auth-submit">Fiók létrehozása és belépés</button>
+        </form>
+
+        <p id="mockAuthMessage" class="mock-auth-message" role="status"></p>
+      </section>
+    </div>
+  </div>
+
+  <div id="campaignOverlay" class="campaign-overlay hidden" aria-hidden="true">
+    <div class="campaign-shell" role="dialog" aria-modal="true" aria-labelledby="campaignTitle">
+      <section class="campaign-header-card">
+        <span class="campaign-logo">📚</span>
+        <p class="campaign-kicker">KAMPÁNYOK</p>
+        <h1 id="campaignTitle">Válassz kampányt</h1>
+        <p class="campaign-copy">Minden kampány külön mentést kap. Ha újat hozol létre, tiszta asztallal indul: alap jelenet, üres térkép, üres tokenlista.</p>
+      </section>
+
+      <section class="campaign-card">
+        <button type="button" id="createCampaignBtn" class="full campaign-primary">+ Új kampány</button>
+
+        <form id="newCampaignForm" class="campaign-new-form hidden">
+          <label class="field">Kampány neve
+            <input id="newCampaignName" type="text" maxlength="60" placeholder="Pl. Curse of the Amber Moon" autocomplete="off" />
+          </label>
+          <div class="row gap">
+            <button type="submit" class="grow">Létrehozás</button>
+            <button type="button" id="cancelNewCampaignBtn" class="ghost">Mégse</button>
+          </div>
+        </form>
+
+        <div id="campaignList" class="campaign-list"></div>
+        <p id="campaignMessage" class="campaign-message" role="status"></p>
+      </section>
+    </div>
+  </div>
+  <input id="campaignImportInput" type="file" accept="application/json,.json" hidden />
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo logo-img"><img src="feli-logo.png" alt="" width="100" height="100" draggable="false" /></span>
+      <div>
+        <strong>Feli's Cauldron VTT</strong>
+        <small id="activeSystemBadge">Nincs rendszer kiválasztva</small>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div id="mockUserBar" class="auth-userbar hidden" title="Bejelentkezett felhasználó">
+        <span class="auth-user-dot"></span>
+        <span id="mockUserName">Nincs belépve</span>
+        <small id="mockUserRole"></small>
+        <button id="mockLogoutBtn" type="button" class="ghost auth-logout-btn">Kilépés</button>
+      </div>
+      <button id="campaignSwitchBtn" type="button" class="ghost" title="Kampányválasztó megnyitása">📚 Kampányok</button>
+      <span id="currentCampaignBadge" class="current-campaign-badge empty">📚 Nincs kampány</span>
+      <label class="field compact">
+        Név
+        <input id="usernameInput" type="text" maxlength="32" />
+      </label>
+      <label class="field compact">
+        Mód
+        <select id="roleSelect">
+          <option value="gm">GM</option>
+          <option value="player">Játékos</option>
+        </select>
+      </label>
+      <button id="hubBtn" type="button" class="ghost" title="Vissza a főmenübe (Feli's OCRC / Feli's VTT)">🏠 Főmenü</button>
+      <button id="openNpcBtn" type="button" class="ghost" title="NPC- és névgenerátor (a VTT-n belül nyílik, Esc: vissza)">🎭 NPC-generátor</button>
+      <button id="openWikiBtn" type="button" class="ghost" title="Világ-wiki: helyszínek, frakciók, szereplők, titkok (a VTT-n belül nyílik, Esc: vissza)">📖 Világ-wiki</button>
+      <button id="openGalleryBtn" type="button" class="ghost" title="Arcképcsarnok: karakterkártyák (a VTT-n belül nyílik, Esc: vissza)">🎴 Arcképcsarnok</button>
+      <button id="openMusicBtn" type="button" class="ghost" title="Zenelejátszó külön ablakban: a „Zenék” mappa zenéi, a háttérben szól">🎵 Zenelejátszó</button>
+            <button id="openPlannerBtn" type="button" class="ghost" title="Session-naptár: ki mikor ér rá, kitűzött sessionök (a VTT-n belül nyílik, Esc: vissza)">🗓 Session-naptár</button>
+            <button id="openSheetsBtn" type="button" class="ghost" title="Karakterlapok: 5E lapok könyvtára, PDF import, küldés a kampányba vagy a wikibe (a VTT-n belül nyílik, Esc: vissza)">📜 Karakterlapok</button>
+            <button id="openTokenBtn" type="button" class="ghost" title="Token-készítő: kép kerettel a token könyvtárba (a VTT-n belül nyílik, Esc: vissza)">🪙 Token-készítő</button>
+            <button id="openScrollBtn" type="button" class="ghost" title="Tekercskészítő: levelek, tekercsek handoutnak (a VTT-n belül nyílik, Esc: vissza)">📜 Tekercskészítő</button>
+            <button id="openTablesBtn" type="button" class="ghost" title="Véletlen táblák: saját táblák, dobás a chatbe (a VTT-n belül nyílik, Esc: vissza)">🎲 Véletlen táblák</button>
+            <button id="openPlanBtn" type="button" class="ghost" title="Alaprajz-rajzoló: termek, falak, ajtók (a VTT-n belül nyílik, Esc: vissza)">📐 Alaprajz-rajzoló</button>
+            <button id="openCityBtn" type="button" class="ghost" title="Városgenerátor: középkori városok térképe egy kattintásra (a VTT-n belül nyílik, Esc: vissza)">🏰 Városgenerátor</button>
+            <button id="openBooksBtn" type="button" class="ghost" title="Könyvespolc: a PDF-szabálykönyveid, kereshetően (a VTT-n belül nyílik, Esc: vissza)">📕 Könyvespolc</button>
+            <button id="openAtlasBtn" type="button" class="ghost" style="display:none" title="A Végtelen Könyvtár Atlasza (a VTT-n belül nyílik, Esc: vissza)">📖 Atlasz</button>
+            <button id="openHelpBtn" type="button" class="ghost" title="Súgó: minden eszköz rövid leírása, kereshető (a VTT-n belül nyílik, Esc: vissza)">❓ Súgó</button>
+      <button id="changeSystemBtn" class="ghost" title="Játékrendszer megváltoztatása" style="font-size:12px;">🎲 Rendszer</button>
+      <button id="playerViewBtn" title="Játékos nézet külön ablakban (ezt mutasd Discordon)" style="background:#1d4ed8;">👁 Játékos nézet</button>
+      <button id="undoBtn" class="ghost" title="Visszavonás (Ctrl+Z)">↶ Undo</button>
+      <button id="redoBtn" class="ghost" title="Újra (Ctrl+Y / Ctrl+Shift+Z)">↷ Redo</button>
+      <button id="exportPlayerBtn" class="ghost" title="Csak játékosoknak látható kampány exportálása">Player export</button>
+      <button id="backupBtn" class="ghost" title="Biztonsági mentés letöltése">Backup</button>
+      <button id="exportBtn" title="Kampány exportálása JSON fájlba">Export</button>
+      <label class="buttonlike" title="Kampány importálása JSON fájlból">
+        Import
+        <input id="importInput" type="file" accept="application/json,.json" hidden />
+      </label>
+      <button id="resetBtn" class="danger" title="Helyi mentés törlése">Törlés</button>
+      <button id="openRelMapBtn" type="button" class="ghost" title="Feli&#39;s OCRC – karakterek kapcsolati térképe (a VTT-n belül nyílik, Esc: vissza)">🕸 OCRC</button>
+      <a id="openDungeonEditorBtn" class="buttonlike" href="dungeon-editor.html" title="Dungeon Szerkesztő megnyitása">⬡ Dungeon Szerkesztő</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar left">
+      <section data-pkey="scenes" class="panel">
+        <h2>Jelenetek</h2>
+        <div id="sceneList" class="scene-list"></div>
+        <div class="row gap">
+          <button id="addSceneBtn">+ Jelenet</button>
+          <button id="duplicateSceneBtn" class="ghost">Duplikálás</button>
+          <button id="deleteSceneBtn" class="danger ghost">Törlés</button>
+        </div>
+      </section>
+
+      <section data-pkey="atmosphere" class="panel scene-atmosphere-panel">
+        <h2>🎞 Jelenet hangulat</h2>
+        <label class="field">Átmenet
+          <select id="sceneTransitionSelect">
+            <option value="auto">Automata rendszer szerint</option>
+            <option value="theme">Téma szerinti áttűnés</option>
+            <option value="parchment">Parchment flip</option>
+            <option value="casefile">CAIN case file opened</option>
+            <option value="none">Nincs átmenet</option>
+          </select>
+        </label>
+        <label class="field">Szín hangulat
+          <select id="sceneMoodSelect">
+            <option value="none">Nincs filter</option>
+            <option value="moon">Hideg holdfény</option>
+            <option value="blood">Vérvörös veszély</option>
+            <option value="poison">Mérgező zöld</option>
+            <option value="ember">Parázs / tűzfény</option>
+            <option value="arcane">Mágikus lila</option>
+            <option value="casefile">CAIN aktazaj</option>
+            <option value="livingfog">CAIN Living Fog</option>
+            <option value="rain">Eső overlay</option>
+            <option value="snow">Hó overlay</option>
+            <option value="sindistortion">CAIN Sin Distortion</option>
+            <option value="catastrophe">CAIN Catastrophe</option>
+          </select>
+        </label>
+        <label class="field">Filter erősség
+          <input id="sceneMoodIntensity" type="range" min="0" max="100" step="5" value="35" />
+        </label>
+        <label class="field">Lebegő részecskék
+          <select id="sceneParticlesSelect">
+            <option value="none">Nincs</option>
+            <option value="dust">Por / fénypor</option>
+            <option value="fireflies">Szentjánosbogarak</option>
+            <option value="ash">Hamu</option>
+            <option value="embers">Parázs</option>
+            <option value="leaves">Hulló falevelek</option>
+            <option value="spores">Varázs-spórák</option>
+          </select>
+        </label>
+        <label class="field">Részecskék sűrűsége
+          <input id="sceneParticlesDensity" type="range" min="5" max="100" step="5" value="40" />
+        </label>
+        <label class="check"><input id="sceneLightning" type="checkbox" /> ⚡ Villámlás</label>
+        <label class="field">Villámlás gyakorisága
+          <input id="sceneLightningFreq" type="range" min="5" max="100" step="5" value="50" />
+        </label>
+        <label class="check"><input id="sceneLightningSound" type="checkbox" checked /> Mennydörgés hang</label>
+        <button id="playSceneTransitionBtn" type="button" class="ghost full">▶ Átmenet teszt</button>
+        <p class="hint">A filter csak a vásznon jelenik meg. Az átmenet jelenetváltáskor automatikusan lejátszik.</p>
+      </section>
+
+      <section data-pkey="map" class="panel">
+        <h2>Térkép</h2>
+        <label class="buttonlike full">
+          Térkép / videó feltöltése
+          <input id="mapInput" type="file" accept="image/*,.gif,video/mp4,video/webm,.mp4,.webm" hidden />
+        </label>
+        <button id="clearMapBtn" class="ghost full">Térkép törlése</button>
+        <label class="field">
+          Grid méret
+          <input id="gridSizeInput" type="number" min="10" max="300" step="5" />
+        </label>
+        <details class="fog-style-box">
+          <summary>🎨 Térkép színkorrekció</summary>
+          <label class="field">Fényerő <input id="mapBrightness" type="range" min="30" max="200" step="5" value="100" /></label>
+          <label class="field">Kontraszt <input id="mapContrast" type="range" min="30" max="200" step="5" value="100" /></label>
+          <label class="field">Telítettség <input id="mapSaturate" type="range" min="0" max="250" step="5" value="100" /></label>
+          <label class="field">Színárnyalat <input id="mapHue" type="range" min="-180" max="180" step="5" value="0" /></label>
+          <button id="mapFilterReset" type="button" class="ghost full">Visszaállítás</button>
+        </details>
+        <label class="check"><input id="showGridInput" type="checkbox" /> Grid látszik</label>
+        <label class="check"><input id="snapGridInput" type="checkbox" /> Token snap gridre</label>
+        <label class="field">Rács típusa
+          <select id="gridTypeSelect">
+            <option value="square">Négyzetrács</option>
+            <option value="hexV">Hexagon (hegyes tetejű)</option>
+            <option value="hexH">Hexagon (lapos tetejű)</option>
+            <option value="none">Rács nélkül</option>
+          </select>
+        </label>
+        <label class="field">Átlós lépés (négyzetrács)
+          <select id="diagonalRuleSelect">
+            <option value="euclid">Pontos (egyenes vonal)</option>
+            <option value="cheb">Mindig 1 mező (5-5-5)</option>
+            <option value="alt">Felváltva 1 és 2 mező (5-10-5)</option>
+          </select>
+        </label>
+        <div class="row gap">
+          <label class="field grow">Egy mező távolsága <input id="unitValueInput" type="number" min="0.01" step="0.5" value="5" /></label>
+          <label class="field grow">Mértékegység
+            <select id="unitLabelSelect"><option value="láb">láb</option><option value="m">méter</option><option value="km">km</option><option value="mérföld">mérföld</option></select>
+          </label>
+        </div>
+      </section>
+
+      <section data-pkey="walls" class="panel walls-panel">
+        <h2>🧱 Falak és ajtók</h2>
+        <label class="check"><input id="sceneWallsBlock" type="checkbox" checked /> Falak blokkolják a tokenmozgatást</label>
+        <p class="hint">A GM Alt lenyomásával átmozgathatja a tokent a falon. Az ajtóra kattintva nyitható/zárható.</p>
+        <label class="field">Fal-típus („Fal” eszköz)
+          <select id="wallKindSelect"><option value="wall">Fal</option><option value="window">Ablak</option><option value="oneway">Egyirányú fal</option></select>
+        </label>
+        <label class="field">Ajtó-típus („Ajtó” eszköz)
+          <select id="doorKindSelect"><option value="door">Ajtó</option><option value="locked">Zárt ajtó (feloldható)</option><option value="secret">Titkos ajtó (felfedhető)</option></select>
+        </label>
+        <p class="hint">Ajtóra kattintva nyitod/zárod. Ctrl+kattintás bezár és zárol, a zárt vagy titkos ajtóra kattintva feloldod/felfeded.</p>
+        <button id="importDungeonBtn" type="button" class="ghost full" title="A Dungeon Szerkesztőben a „Küldés a VTT-nek” gombbal elmentett pályát tölti be">📥 Dungeon Szerkesztő export betöltése</button>
+        <button id="clearWallsBtn" type="button" class="danger ghost full">Falak és ajtók törlése</button>
+        <h3 class="zone-title">📍 Zónák</h3>
+        <p class="hint">A „📍 Zóna” eszközzel jelölj ki egy területet. Ha egy token belép, üzenet jelenik meg, ping villan, vagy a token másik jelenetre kerül (lépcső, portál).</p>
+        <div id="zoneList" class="zone-list"></div>
+      </section>
+
+      <section data-pkey="tools" class="panel">
+        <h2>Eszközök</h2>
+        <div class="tool-groups">
+          <details class="tool-group" open>
+            <summary>🖱 Alap</summary>
+            <div class="tool-grid">
+              <button data-tool="select" class="tool active">Mozgatás</button>
+              <button data-tool="ruler" class="tool">Mérés</button>
+            </div>
+          </details>
+          <details class="tool-group" open>
+            <summary>🌫 Köd</summary>
+            <div class="tool-grid">
+              <button data-tool="fog" class="tool" title="Ecsettel befedés">🌫 Ecset</button>
+              <button data-tool="fog-erase" class="tool" title="Ecsettel felfedés">🧹 Radír</button>
+              <button data-tool="fog-rect" class="tool" title="Téglalap alakú terület befedése ködbe">▭ Köd téglalap</button>
+              <button data-tool="fog-rect-erase" class="tool" title="Téglalap alakú terület felfedése">▭ Felfed téglalap</button>
+              <button data-tool="fog-poly" class="tool" title="Sokszög alakú terület befedése (kattintások, Enter/dupla kattintás zár)">⬠ Köd sokszög</button>
+              <button data-tool="fog-poly-erase" class="tool" title="Sokszög alakú terület felfedése">⬠ Felfed sokszög</button>
+              <button id="fogCoverAllBtn" type="button" class="tool ghost" title="Az egész térkép befedése ködbe">▣ Mindent befed</button>
+              <button id="clearFogBtn" class="tool danger ghost" title="Az egész köd eltávolítása (mindent felfed)">Mindent felfed</button>
+            </div>
+          </details>
+          <details class="tool-group" open>
+            <summary>✏️ Rajz és alakzatok</summary>
+            <div class="tool-grid">
+              <button data-tool="draw" class="tool">✏️ Szabadkéz</button>
+              <button data-tool="draw-erase" class="tool">⌫ Rajz radír</button>
+              <button data-tool="shape-rect" class="tool" title="Téglalap">▭ Téglalap</button>
+              <button data-tool="shape-circle" class="tool" title="Kör / ellipszis">◯ Kör</button>
+              <button data-tool="shape-line" class="tool" title="Egyenes vonal">╱ Vonal</button>
+              <button data-tool="shape-arrow" class="tool" title="Nyíl">➜ Nyíl</button>
+              <button data-tool="shape-text" class="tool" title="Szöveg-felirat a térképen">🅣 Felirat</button>
+              <button data-tool="shape-erase" class="tool" title="Alakzat törlése (kattints rá)">⌫ Alakzat radír</button>
+              <button id="clearDrawingsBtn" class="tool danger ghost">Rajzok törlése</button>
+            </div>
+          </details>
+          <details class="tool-group" open>
+            <summary>🎯 Varázslat-sablonok</summary>
+            <div class="tool-grid">
+              <button data-tool="tpl-circle" class="tool" title="Kör alakú varázslat-terület">⭕ Kör</button>
+              <button data-tool="tpl-cone" class="tool" title="Kúp alakú terület">◣ Kúp</button>
+              <button data-tool="tpl-cube" class="tool" title="Kocka alakú terület">⬜ Kocka</button>
+              <button data-tool="tpl-line" class="tool" title="Vonal alakú terület (1 mező széles)">➖ Vonal</button>
+            </div>
+          </details>
+          <details class="tool-group" open>
+            <summary>🧱 Pálya-elemek</summary>
+            <div class="tool-grid">
+              <button data-tool="wall" class="tool" title="Fal rajzolása (GM)">🧱 Fal</button>
+              <button data-tool="door" class="tool" title="Ajtó rajzolása (GM), kattintással nyitható">🚪 Ajtó</button>
+              <button data-tool="wall-erase" class="tool" title="Fal/ajtó törlése">⌫ Fal radír</button>
+              <button data-tool="zone" class="tool" title="Zóna rajzolása: ha egy token belép, üzenet, ping vagy áthelyezés történik">📍 Zóna</button>
+            </div>
+          </details>
+        </div>
+        <label class="field">
+          Rajz színe
+          <input id="drawColorInput" type="color" value="#fde68a" />
+        </label>
+        <label class="field">
+          Rajz vonalvastagság
+          <input id="drawSizeInput" type="range" min="1" max="18" step="1" value="4" />
+        </label>
+        <label class="check"><input id="shapeFill" type="checkbox" /> Alakzatok kitöltése</label>
+        <label class="field">
+          Köd / radír méret
+          <input id="fogSizeInput" type="range" min="20" max="300" step="10" value="45" style="padding:4px 0;" />
+        </label>
+        <details class="fog-style-box">
+          <summary>🌫 Köd megjelenése</summary>
+          <label class="field">Köd színe
+            <select id="fogColorPreset">
+              <option value="#16233a">Éjkék</option>
+              <option value="#4a4f5c">Szürke köd</option>
+              <option value="#2b1d44">Lila köd</option>
+              <option value="#1d3a33">Mélyzöld</option>
+              <option value="#c9b68c">Pergamen (ismeretlen térkép)</option>
+              <option value="#07070b">Fekete</option>
+              <option value="custom">Egyedi szín…</option>
+            </select>
+          </label>
+          <input id="fogColorInput" type="color" value="#16233a" class="hidden" />
+          <label class="field">Szél puhasága <input id="fogSoft" type="range" min="0" max="100" step="5" value="55" /></label>
+          <label class="field">Átlátszóság a GM-nek <input id="fogGmAlpha" type="range" min="10" max="100" step="5" value="55" /></label>
+          <label class="field">Fedettség a játékosoknak <input id="fogPlayerAlpha" type="range" min="40" max="100" step="2" value="96" /></label>
+          <label class="check"><input id="fogMist" type="checkbox" checked /> Ködfoszlányok (felhős textúra)</label>
+          <label class="check"><input id="fogAnimate" type="checkbox" /> Lassan mozgó köd</label>
+        </details>
+        <p class="hint">Egérgörgő: zoom. Space + húzás: pálya mozgatása. Mérésnél kattintásokkal több szakaszt raksz le, jobb klikk/Enter lezár, Esc töröl.</p>
+      </section>
+
+      <section data-pkey="tokens" class="panel">
+        <h2>Tokenek</h2>
+        <button id="addTokenBtn" class="full">+ Token</button>
+        <div class="token-style-box">
+          <label class="check"><input id="tokenShadowToggle" type="checkbox" checked /> Token árnyék</label>
+          <label class="field">Névcímke stílusa
+            <select id="tokenLabelStyle">
+              <option value="plain">Egyszerű (körvonalas)</option>
+              <option value="pill">Lekerekített háttérrel</option>
+            </select>
+          </label>
+          <label class="field">Névcímke mérete
+            <input id="tokenLabelSize" type="range" min="10" max="24" step="1" value="14" />
+          </label>
+        </div>
+        <label class="buttonlike full">
+          Token kép feltöltése
+          <input id="tokenImageInput" type="file" accept="image/*" hidden />
+        </label>
+        <div id="tokenList" class="token-list"></div>
+      </section>
+
+      <section data-pkey="library" class="panel">
+        <h2>Token könyvtár</h2>
+        <p class="hint">Globális NPC / karakter sablonok – bármelyik jelenetre bedobhatók.</p>
+        <div class="row gap" style="margin-bottom:8px;">
+          <button id="addLibraryEntryBtn">+ Új sablon</button>
+          <label class="buttonlike ghost">
+            Képpel
+            <input id="libraryImageInput" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+        <div class="row gap library-filters">
+          <input id="librarySearch" type="search" class="grow" placeholder="Keresés névre, címkére…" />
+          <select id="libraryFolderFilter" title="Szűrés mappára"><option value="">Minden mappa</option></select>
+        </div>
+        <div id="libraryList" class="library-list"></div>
+        <div id="libraryEditor" class="library-editor hidden">
+          <hr style="border-color:var(--border);margin:10px 0;" />
+          <label class="field">Név <input id="libName" type="text" /></label>
+          <div class="row gap">
+            <label class="field grow">HP <input id="libHp" type="number" /></label>
+            <label class="field grow">Max HP <input id="libMaxHp" type="number" /></label>
+            <label class="field grow">AC <input id="libAc" type="number" /></label>
+          </div>
+          <div class="row gap">
+            <label class="field grow">Szél. <input id="libW" type="number" min="10" /></label>
+            <label class="field grow">Mag. <input id="libH" type="number" min="10" /></label>
+            <label class="field">Szín <input id="libColor" type="color" /></label>
+          </div>
+          <label class="buttonlike ghost full" style="margin-bottom:6px;">
+            Kép csere
+            <input id="libImageInput" type="file" accept="image/*" hidden />
+          </label>
+          <div class="row gap">
+            <label class="field grow">Mappa <input id="libFolder" type="text" list="libFolderList" maxlength="40" placeholder="pl. Goblinok" /></label>
+            <label class="field">CR
+              <select id="libCr"><option value="">—</option><option>0</option><option>1/8</option><option>1/4</option><option>1/2</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select>
+            </label>
+          </div>
+          <datalist id="libFolderList"></datalist>
+          <label class="field">Címkék (vesszővel elválasztva) <input id="libTags" type="text" placeholder="pl. goblin, erdő, bandita" /></label>
+          <label class="field">Jegyzet <textarea id="libNotes" rows="2"></textarea></label>
+          <div class="row gap">
+            <button id="spawnLibraryEntryBtn" class="grow">▶ Bedobás</button>
+            <button id="deleteLibraryEntryBtn" class="danger ghost">Törlés</button>
+          </div>
+        </div>
+      </section>
+
+      <section data-pkey="frames" class="panel token-frame-panel">
+        <h2>Token keretek</h2>
+        <p class="hint">Átlátszó PNG/WebP kereteket tölts ide. Jobb klikk tokenen → 🖼 Keret, és a keret mindig együtt nagyítódik/kicsinyül a tokennel.</p>
+        <label class="buttonlike ghost full">
+          + Keret feltöltése
+          <input id="frameImageInput" type="file" accept="image/*" hidden />
+        </label>
+        <div id="frameLibraryList" class="frame-library-list"></div>
+      </section>
+
+
+      <section data-pkey="inbox" class="panel inbox-panel">
+        <h2>📥 Beérkezett képek</h2>
+        <p class="hint">Húzz ide sok képet vagy videót egyszerre (vagy a vászonra több fájlt egyszerre). Itt várakoznak, amíg átrakod őket az asset könyvtárba, a token könyvtárba vagy a jelenetre.</p>
+        <label class="buttonlike ghost full">
+          + Képek hozzáadása
+          <input id="inboxFileInput" type="file" accept="image/*,video/mp4,video/webm,.gif" multiple hidden />
+        </label>
+        <div id="inboxDrop" class="inbox-drop">Húzd ide a képeket</div>
+        <div id="inboxTools" class="inbox-tools hidden">
+          <label class="check"><input id="inboxAll" type="checkbox" /> Mind</label>
+          <button type="button" id="inboxSelBig" class="ghost" title="A nagy képek (térkép-méret) kijelölése">🗺 nagyok</button>
+          <button type="button" id="inboxSelSmall" class="ghost" title="A kis képek (token-méret) kijelölése">🧍 kicsik</button>
+          <select id="inboxBulkAction"></select>
+          <button type="button" id="inboxBulkApply">Kijelöltek (<span id="inboxSelCount">0</span>)</button>
+        </div>
+        <div id="inboxGrid" class="inbox-grid"></div>
+      </section>
+      <section data-pkey="assets" class="panel asset-panel">
+        <h2>Asset könyvtár</h2>
+        <p class="hint">Mapek és tárgy/effekt képek. A map betölthető az aktív jelenetre, a prop tokenként bedobható.</p>
+        <div class="row gap" style="margin-bottom:8px;">
+          <label class="buttonlike ghost grow">
+            + Map
+            <input id="assetMapInput" type="file" accept="image/*" hidden />
+          </label>
+          <label class="buttonlike ghost grow">
+            + Prop
+            <input id="assetPropInput" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+        <div id="assetLibraryList" class="asset-library-list"></div>
+      </section>
+
+      <section data-pkey="encounters" class="panel encounter-panel">
+        <h2>Encounter builder</h2>
+        <p class="hint">Előre összerakott harcok. A kijelölt token könyvtár-elemet hozzáadhatod, majd egy kattintással bedobhatod a jelenetre.</p>
+        <div class="row gap" style="margin-bottom:8px;">
+          <button id="addEncounterBtn">+ Encounter</button>
+          <button id="deleteEncounterBtn" class="danger ghost">Törlés</button>
+        </div>
+        <div id="encounterList" class="encounter-list"></div>
+        <div id="encounterEditor" class="encounter-editor hidden">
+          <hr style="border-color:var(--border);margin:10px 0;" />
+          <label class="field">Név <input id="encounterName" type="text" /></label>
+          <div class="row gap">
+            <label class="field grow">Darab <input id="encounterCount" type="number" min="1" max="30" value="1" /></label>
+            <label class="field grow">Init bónusz <input id="encounterInitBonus" type="number" value="0" /></label>
+          </div>
+          <button id="addEncounterEntryBtn" class="ghost full">+ Kijelölt könyvtár elem hozzáadása</button>
+          <div id="encounterEntryList" class="encounter-entry-list"></div>
+          <button id="spawnEncounterBtn" class="full">⚔ Encounter bedobása</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="canvas-toolbar">
+        <span id="autosaveIndicator" class="autosave-indicator saved" title="Mentési állapot">✓</span><span id="statusText">Kész</span>
+        <span class="spacer"></span>
+        <button id="sharePointerBtn" title="Mutató megosztása: a játékos nézetben látszik, merre mutatsz az egérrel">🔦 Mutató</button>
+        <button id="copyViewBtn" title="A játékosok nézetének képe a vágólapra (Discordba beilleszthető)">📋 Nézet</button>
+        <button id="sendViewBtn" class="hidden" title="A játékosok nézetének képe a Discord csatornába">📤 Discord</button>
+        <button id="toggleLeftSidebarBtn" title="Bal oldalsáv mutatása/elrejtése">◀ Bal</button>
+        <button id="toggleRightSidebarBtn" title="Jobb oldalsáv mutatása/elrejtése">Jobb ▶</button>
+        <button id="focusModeBtn" title="Fókusz mód – csak a pálya látszik (F)">⛶ Fókusz</button>
+        <span style="width:1px;background:var(--border);height:20px;margin:0 4px;"></span>
+        <button id="zoomOutBtn">−</button>
+        <button id="zoomResetBtn">100%</button>
+        <button id="zoomInBtn">+</button>
+      </div>
+      <canvas id="boardCanvas" width="1600" height="1000"></canvas>
+    </section>
+
+    <aside class="sidebar right">
+      <section data-pkey="token" class="panel">
+        <h2>Kijelölt token</h2>
+        <div id="emptySelection" class="empty">Nincs kijelölve token.</div>
+        <div id="tokenEditor" class="token-editor hidden">
+          <label class="field">Név <input id="tokName" type="text" /></label>
+          <div class="row gap">
+            <label class="field grow">HP <input id="tokHp" type="number" /></label>
+            <label class="field grow">Max <input id="tokMaxHp" type="number" /></label>
+          </div>
+          <div class="row gap">
+            <label class="field grow">Szél. <input id="tokW" type="number" min="10" /></label>
+            <label class="field grow">Mag. <input id="tokH" type="number" min="10" /></label>
+          </div>
+          <label class="field">Szín <input id="tokColor" type="color" /></label>
+          <div class="row gap token-send-row">
+            <label class="field grow">Áthelyezés másik jelenetre <select id="tokSendScene"></select></label>
+            <button type="button" id="tokSendBtn" class="ghost" title="A token átkerül a kiválasztott jelenetre">Küldés</button>
+          </div>
+          <label class="field">Csapat (névcímke színe)
+            <select id="tokTeam">
+              <option value="">Nincs (fehér)</option>
+              <option value="player">Játékos (kék)</option>
+              <option value="ally">Szövetséges (zöld)</option>
+              <option value="enemy">Ellenség (piros)</option>
+              <option value="neutral">Semleges (sárga)</option>
+            </select>
+          </label>
+          <label class="field">Hozzárendelt karakterlap
+            <select id="tokCharacter"></select>
+          </label>
+          <div id="tokShopRow" class="tok-shop-row">
+            <label class="field">🛒 Bolt (kereskedő)
+              <select id="tokShop"></select>
+            </label>
+            <div class="row gap">
+              <button type="button" id="tokShopOpenBtn" class="ghost grow">Bolt szerkesztése</button>
+              <button type="button" id="tokShopShareBtn" class="ghost grow">👁 Megmutatás</button>
+            </div>
+          </div>
+          <label class="buttonlike full">
+            Token saját lap feltöltése (PNG / kép)
+            <input id="tokSheetInput" type="file" accept="image/*" hidden />
+          </label>
+          <div class="row gap">
+            <button type="button" id="clearTokSheetBtn" class="danger ghost grow">Lap törlése</button>
+          </div>
+          <div id="tokSheetPreview" class="sheet-preview"></div>
+          <label class="check"><input id="tokVisible" type="checkbox" /> Látható játékosnak</label>
+          <label class="check"><input id="tokLocked" type="checkbox" /> 🔒 Zárolt token mozgatás ellen</label>
+          <div class="field">
+            <span>Állapotjelzők</span>
+            <div class="status-picker" id="tokStatusPicker"></div>
+          </div>
+          <div class="token-zone-editor">
+            <h3>Látás / zóna</h3>
+            <label class="check"><input id="tokDarkvisionEnabled" type="checkbox" /> 🌙 Sötétlátás</label>
+            <label class="field">Sötétlátás hatótáv
+              <input id="tokDarkvisionRange" type="number" min="0" max="1200" step="5" placeholder="60" />
+            </label>
+            <label class="check"><input id="tokSinPresenceEnabled" type="checkbox" /> △ CAIN Sin presence zóna</label>
+            <div class="row gap">
+              <label class="field grow">Sin sugár
+                <input id="tokSinPresenceRange" type="number" min="0" max="1600" step="5" placeholder="120" />
+              </label>
+              <label class="field grow">Intenzitás
+                <select id="tokSinPresenceLevel">
+                  <option value="1">I</option>
+                  <option value="2">II</option>
+                  <option value="3">III</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="token-zone-editor">
+            <h3>Aura és réteg</h3>
+            <label class="check"><input id="tokAuraEnabled" type="checkbox" /> ◯ Aura megjelenítése</label>
+            <div class="row gap">
+              <label class="field grow">Aura sugár (px)
+                <input id="tokAuraRange" type="number" min="0" max="3000" step="5" placeholder="60" />
+              </label>
+              <label class="field">Szín <input id="tokAuraColor" type="color" value="#38bdf8" /></label>
+            </div>
+            <div class="row gap">
+              <button type="button" id="tokFrontBtn" class="ghost grow" title="Token előrébb a rétegek között">⬆ Előre</button>
+              <button type="button" id="tokBackBtn" class="ghost grow" title="Token hátrébb a rétegek között">⬇ Hátra</button>
+            </div>
+          </div>
+          <div class="token-zone-editor">
+            <h3>⚔ Akciók (gyors dobás a körmenüből)</h3>
+            <p class="hint">Képlet pl. <code>1d20+4</code>, több dobás ;-vel: <code>1d20+4; 1d6+2</code></p>
+            <div id="tokActionList" class="mini-list"></div>
+            <button type="button" id="tokActionAdd" class="ghost full">+ Akció</button>
+          </div>
+          <div class="token-zone-editor">
+            <h3>📊 További csíkok</h3>
+            <div id="tokBarList" class="mini-list"></div>
+            <button type="button" id="tokBarAdd" class="ghost full">+ Csík (pl. ideiglenes HP, varázshely)</button>
+          </div>
+          <div class="token-zone-editor">
+            <h3>🎲 Jelzők és kapcsolatok</h3>
+            <label class="check"><input id="tokConcentrating" type="checkbox" /> Koncentrál</label>
+            <div class="death-saves">
+              <span>Halálmentők:</span>
+              <span class="pips" id="tokDsSuccess" title="Sikeres"></span>
+              <span class="pips fail" id="tokDsFail" title="Sikertelen"></span>
+            </div>
+            <label class="field">Kihívási érték (CR)
+              <select id="tokCr"><option value="">—</option><option>0</option><option>1/8</option><option>1/4</option><option>1/2</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select>
+            </label>
+            <label class="field">Csatolva ehhez (együtt mozognak)
+              <select id="tokAttach"></select>
+            </label>
+          </div>
+          <label class="field">Jegyzet <textarea id="tokNotes" rows="4"></textarea></label>
+          <button id="duplicateTokenBtn">Duplikálás</button>
+          <button id="deleteTokenBtn" class="danger">Token törlése</button>
+        </div>
+        <div id="bulkPanel" class="bulk-panel hidden">
+          <h3>🧰 Tömeges szerkesztés (<span id="bulkCount">0</span> token)</h3>
+          <p class="hint">Csak azt módosítja, amit kitöltesz vagy átállítasz. A kijelölést Shift+kattintással vagy Shift+húzással bővítheted.</p>
+          <div class="row gap">
+            <label class="field grow">Szél. <input id="bulkW" type="number" min="10" placeholder="—" /></label>
+            <label class="field grow">Mag. <input id="bulkH" type="number" min="10" placeholder="—" /></label>
+          </div>
+          <label class="field">Csapat
+            <select id="bulkTeam"><option value="__">— változatlan —</option><option value="">Nincs</option><option value="player">Játékos</option><option value="ally">Szövetséges</option><option value="enemy">Ellenség</option><option value="neutral">Semleges</option></select>
+          </label>
+          <div class="row gap">
+            <label class="field grow">Láthatóság
+              <select id="bulkVisible"><option value="__">—</option><option value="1">Látható</option><option value="0">Rejtett</option></select>
+            </label>
+            <label class="field grow">Zárolás
+              <select id="bulkLocked"><option value="__">—</option><option value="1">Zárol</option><option value="0">Felold</option></select>
+            </label>
+          </div>
+          <div class="row gap">
+            <label class="field grow">Állapot hozzáadása <select id="bulkStatusAdd"></select></label>
+            <label class="field grow">Állapot eltávolítása <select id="bulkStatusRemove"></select></label>
+          </div>
+          <div class="row gap bulk-hp">
+            <input id="bulkHpValue" type="number" min="1" placeholder="HP érték" />
+            <button type="button" id="bulkDamage" class="danger ghost">⚔ Sebzés mind</button>
+            <button type="button" id="bulkHeal" class="ghost">💚 Gyógyít mind</button>
+          </div>
+          <div class="row gap">
+            <button type="button" id="bulkApply" class="grow">Alkalmaz</button>
+            <button type="button" id="bulkTarget" class="ghost" title="A kijelölt tokenek célzottnak jelölése (T)">🎯 Célzás</button>
+            <button type="button" id="bulkDelete" class="danger ghost">Törlés</button>
+          </div>
+        </div>
+      </section>
+
+
+
+      <section data-pkey="sheet" class="panel token-sheet-panel">
+        <h2>Token karakterlap néző</h2>
+        <p class="hint">Token kijelölésre vagy dupla kattintásra itt jelenik meg a token saját PNG/JPG lapja.</p>
+        <div class="row gap sheet-side-controls">
+          <button type="button" id="sideSheetZoomOutBtn" class="ghost">−</button>
+          <button type="button" id="sideSheetZoomResetBtn" class="ghost">100%</button>
+          <button type="button" id="sideSheetZoomInBtn" class="ghost">+</button>
+          <button type="button" id="sideSheetFitBtn" class="ghost">Illesztés</button>
+          <button type="button" id="openLargeSheetBtn" class="ghost">Nagy ablak</button>
+        </div>
+        <div id="sideSheetEmpty" class="empty">Nincs kiválasztott tokenlap.</div>
+        <div id="sideSheetViewport" class="side-sheet-viewport hidden">
+          <img id="sideSheetImage" alt="Token karakterlap" draggable="false" />
+        </div>
+      </section>
+
+      <section data-pkey="characters" class="panel character-panel">
+        <h2>Karakterlapok</h2>
+        <p class="hint">GM módban ide viheted fel a játékosok karakterlapjait. A lista játék közben is itt marad a jobb oldalon.</p>
+        <div id="playerCharacterNotice" class="empty hidden">Játékos módban csak a publikusra állított lapok látszanak. Ez nem valódi védelem, csak helyi nézet.</div>
+        <div class="row gap character-actions">
+          <button id="addCharacterBtn">+ Karakterlap</button>
+          <button id="deleteCharacterBtn" class="danger ghost">Törlés</button>
+        </div>
+        <div id="characterList" class="character-list"></div>
+        <div id="emptyCharacter" class="empty">Nincs kiválasztva karakterlap.</div>
+        <div id="characterEditor" class="character-editor hidden">
+          <label class="field">Karakter neve <input id="charName" type="text" /></label>
+          <label class="field">Játékos neve <input id="charPlayer" type="text" /></label>
+          <div class="row gap">
+            <label class="field grow">Faj / nép <input id="charAncestry" type="text" /></label>
+            <label class="field grow">Kaszt / szerep <input id="charClass" type="text" /></label>
+            <label class="field tiny">Szint <input id="charLevel" type="number" min="0" /></label>
+          </div>
+          <div class="row gap">
+            <label class="field grow">AC / Védelem <input id="charAc" type="number" /></label>
+            <label class="field grow">HP <input id="charHp" type="number" /></label>
+            <label class="field grow">Max HP <input id="charMaxHp" type="number" /></label>
+          </div>
+          <div class="stat-grid">
+            <label class="field">STR <input id="charStr" type="number" /></label>
+            <label class="field">DEX <input id="charDex" type="number" /></label>
+            <label class="field">CON <input id="charCon" type="number" /></label>
+            <label class="field">INT <input id="charInt" type="number" /></label>
+            <label class="field">WIS <input id="charWis" type="number" /></label>
+            <label class="field">CHA <input id="charCha" type="number" /></label>
+          </div>
+          <label class="field">Karakterlap link / külső dokumentum
+            <input id="charSheetLink" type="url" placeholder="https://..." />
+          </label>
+          <label class="buttonlike full">
+            Karakterlap fájl feltöltése
+            <input id="charFileInput" type="file" accept="image/*,application/pdf" hidden />
+          </label>
+          <button id="clearCharFileBtn" class="ghost full">Feltöltött fájl törlése</button>
+          <div id="charFilePreview" class="sheet-preview"></div>
+          <label class="check"><input id="charPublic" type="checkbox" /> Látható játékos módban</label>
+          <label class="field">Gyors jegyzetek / képességek / felszerelés
+            <textarea id="charNotes" rows="7" placeholder="Ide jöhetnek a képességek, varázslatok, felszerelés, fontos szabályok..."></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section data-pkey="initiative" class="panel">
+        <h2>Kezdeményezés</h2>
+        <div class="row gap">
+          <input id="initName" placeholder="Név" />
+          <input id="initValue" type="number" placeholder="Init" />
+          <button id="addInitBtn">+</button>
+        </div>
+        <div class="initiative-controls">
+          <span id="initiativeRound" class="round-pill">Kör 1</span>
+          <button id="prevInitBtn" class="ghost" title="Előző kezdeményezés">←</button>
+          <button id="nextInitBtn" title="Következő kezdeményezés, kör végén státusz időtartam csökkentés">Következő ▶</button>
+          <button id="tickStatusesBtn" class="ghost" title="Státusz időtartamok kézi csökkentése">−1 státusz</button>
+        </div>
+        <div id="initiativeList" class="initiative"></div>
+        <div class="row gap">
+          <button id="sortInitBtn" class="ghost">Rendezés</button>
+          <button id="partySummaryBtn" type="button" class="ghost" title="Játékos-összefoglaló kép (HP, állapotok, sorrend) a vágólapra">🖼 Összefoglaló kép</button>
+          <button id="partySummarySendBtn" type="button" class="ghost hidden" title="Az összefoglaló kép a Discord csatornába">📤 Discordra</button>
+          <button id="combatSummaryBtn" type="button" class="ghost" title="Sebzés és gyógyítás összesítése a chatbe (a Törlés is ezt küldi a harc végén)">📊 Összesítő</button>
+          <button id="clearInitBtn" class="ghost danger">Törlés</button>
+        </div>
+      </section>
+
+
+      <section data-pkey="clock" class="panel game-clock-panel" id="gameClockPanel">
+        <h2>🕰 Játékidő</h2>
+        <div class="clock-display"><strong id="gameClockText">1. nap · 08:00</strong> <small id="gameClockPhase">Reggel</small></div>
+        <div class="row gap clock-buttons">
+          <button type="button" class="ghost" data-clock="10">+10 perc</button>
+          <button type="button" class="ghost" data-clock="60">+1 óra</button>
+          <button type="button" class="ghost" data-clock="480">+8 óra</button>
+          <button type="button" class="ghost" data-clock="-10">−10 perc</button>
+        </div>
+        <div class="row gap">
+          <button type="button" id="clockResetBtn" class="ghost danger grow">Nullázás</button>
+          <button type="button" id="clockNextDawnBtn" class="ghost grow">Következő hajnal</button>
+        </div>
+      </section>
+
+      <section data-pkey="calendar" class="panel calendar-panel" id="calendarPanel">
+        <h2>📅 Naptár és időjárás</h2>
+        <div id="calendarBody"></div>
+      </section>
+
+      <section data-pkey="handouts" class="panel handout-panel" id="handoutPanel">
+        <h2>📜 Handoutok</h2>
+        <p class="hint">Levelek, térképrészletek, titkok. A „Megosztva” jelölésű handout megjelenik a játékos nézeten.</p>
+        <div class="row gap">
+          <button type="button" id="addHandoutBtn" class="grow">+ Handout</button>
+          <label class="buttonlike ghost">Képpel<input id="handoutImageInput" type="file" accept="image/*" hidden /></label>
+        </div>
+        <div id="handoutList" class="handout-list"></div>
+        <div id="handoutEditor" class="handout-editor hidden">
+          <label class="field">Cím <input id="handoutTitle" type="text" /></label>
+          <label class="field">Szöveg <textarea id="handoutText" rows="5"></textarea></label>
+          <label class="check"><input id="handoutShared" type="checkbox" /> Megosztva a játékosokkal</label>
+          <div class="row gap">
+            <button type="button" id="handoutClearImageBtn" class="ghost grow">Kép törlése</button>
+            <button type="button" id="handoutDeleteBtn" class="danger ghost">Törlés</button>
+          </div>
+          <img id="handoutPreview" class="handout-preview hidden" alt="Handout kép" />
+        </div>
+      </section>
+
+      <section data-pkey="shops" class="panel shop-panel" id="shopPanel">
+        <h2>🛒 Boltok</h2>
+        <p class="hint">Kereskedők árulistával. Egy boltot több tokenhez is hozzárendelhetsz (Token fül), a „Megmutatás” pedig felugrik a játékos nézeten.</p>
+        <button type="button" id="addShopBtn" class="full">+ Bolt</button>
+        <div id="shopList" class="shop-list"></div>
+      </section>
+
+      <section data-pkey="search" class="panel notes-search-panel" id="notesSearchPanel">
+        <h2>🔎 Jegyzetkereső</h2>
+        <input id="notesSearchInput" type="search" placeholder="Keresés jegyzetekben, karakterekben, tokenekben, chatben..." />
+        <div id="notesSearchResults" class="notes-search-results"></div>
+      </section>
+
+      <section data-pkey="notes" class="panel session-notes-panel">
+        <h2>Session jegyzetek</h2>
+        <p class="hint">Kampányonként mentett GM jegyzet. Rövid session recap, következő lépések, loot, titkok.</p>
+        <textarea id="sessionNotes" rows="8" placeholder="Session 1:
+- ...
+
+Következő alkalom:
+- ..."></textarea>
+
+        <div class="character-journal-box">
+          <div class="row gap character-journal-menu">
+            <button id="toggleCharacterJournalBtn" type="button" class="ghost grow">👥 Karakter notes</button>
+            <select id="characterJournalSelect" aria-label="Karakter jegyzet választó"></select>
+          </div>
+          <div id="characterJournalEditor" class="character-journal-editor hidden">
+            <div class="journal-editor-head">
+              <strong id="characterJournalTitle">Karakter jegyzet</strong>
+              <button id="closeCharacterJournalBtn" type="button" class="ghost">×</button>
+            </div>
+            <p class="hint">Külön, kampányonként mentett GM notes a kiválasztott karakterhez. Nem írja felül a karakterlap képesség/felszerelés mezőjét.</p>
+            <textarea id="characterJournalNotes" rows="7" placeholder="Pl. titkok, tartozások, személyes questek, CAIN-es anomáliák..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section data-pkey="music" class="panel music-panel">
+        <h2>🎵 Hangulat zene</h2>
+        <div class="music-actions">
+          <button id="createPlaylistBtn" type="button">🎵 Playlist létrehozása</button>
+          <label class="buttonlike ghost">📁 MP3 mappa<input id="musicFolderInput" type="file" accept="audio/mpeg,audio/mp3,.mp3" webkitdirectory directory multiple hidden /></label>
+        </div>
+        <div id="musicPlaylistList" class="music-playlist-list"></div>
+        <div id="musicPlaylistEditor" class="music-playlist-editor hidden">
+          <div class="music-playlist-head"><strong id="musicPlaylistName">Playlist</strong><button id="deletePlaylistBtn" type="button" class="danger ghost" title="Playlist törlése">Törlés</button></div>
+          <div class="music-actions">
+            <label class="buttonlike ghost">＋ MP3 fájlok<input id="musicFilesInput" type="file" accept="audio/mpeg,audio/mp3,.mp3" multiple hidden /></label>
+            <button id="musicAddFolderBtn" type="button" class="ghost">📁 Mappa hozzáadása</button>
+          </div>
+          <div id="musicTrackList" class="music-track-list"></div>
+          <audio id="localMusicPlayer" controls preload="metadata" class="local-music-player"></audio>
+          <div class="row gap"><button id="musicPrevTrackBtn" type="button" class="ghost">◀ Előző</button><button id="musicNextTrackBtn" type="button" class="ghost">Következő ▶</button></div>
+          <p class="hint">Az MP3-ak azonnal a gépedről indulnak. Biztonsági okból böngészőből nem menthetők tartósan, ezért oldalfrissítés után újra hozzá kell adni őket.</p>
+        </div>
+        <p class="hint">Készíts playlistet, majd adj hozzá MP3 fájlokat vagy egy teljes, MP3-akkal teli mappát.</p>
+      </section>
+
+      <section data-pkey="soundboard" class="panel soundboard-panel">
+        <h2>🔊 Soundboard</h2>
+        <div class="soundboard-grid">
+          <button type="button" class="sound-cue ghost" data-sound="door">🚪 Ajtó</button>
+          <button type="button" class="sound-cue ghost" data-sound="sword">⚔️ Csapás</button>
+          <button type="button" class="sound-cue ghost" data-sound="roar">🐉 Morgás</button>
+          <button type="button" class="sound-cue ghost" data-sound="explosion">💥 Robbanás</button>
+          <button type="button" class="sound-cue ghost" data-sound="static">📻 Static</button>
+          <button type="button" class="sound-cue ghost" data-sound="stinger">🩸 Horror sting</button>
+          <button type="button" class="sound-cue ghost" data-sound="rain">🌧 Eső</button>
+          <button type="button" class="sound-cue ghost" data-sound="bell">🔔 Harang</button>
+        </div>
+        <label class="field">Hangerő
+          <input id="soundboardVolume" type="range" min="0" max="100" step="5" value="45" />
+        </label>
+        <p class="hint">Beépített offline WebAudio effektek. Nem kell hozzá fájl vagy net.</p>
+      </section>
+
+      <section data-pkey="cain-roll" class="panel cain-only"><h2>🎲 CAIN dobás</h2><div id="cainRollBody"></div></section>
+      <section data-pkey="cain-hunt" class="panel cain-only"><h2>🕵 Vadászat</h2><div id="cainHuntBody"></div></section>
+      <section data-pkey="cain-talisman" class="panel cain-only"><h2>🗡 Talizmánok</h2><div id="cainTalismanBody"></div></section>
+      <section data-pkey="cain-sin" class="panel cain-only"><h2>👁 Bűn-lap (Admin)</h2><div id="cainSinBody"></div></section>
+      <section data-pkey="cain-ref" class="panel cain-only"><h2>📚 Kategória és referencia</h2><div id="cainRefBody"></div></section>
+            <section data-pkey="chat" class="panel chat-panel">
+        <h2>Chat és kocka</h2>
+        <div id="chatLog" class="chat-log"></div>
+        <label class="field chat-speaker-row">Beszélő <select id="chatSpeaker"><option value="">Én</option></select></label>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" placeholder="Üzenet vagy /roll 1d20+5" autocomplete="off" />
+          <button>Küld</button>
+        </form>
+        <p class="hint">Dobás: <code>/d20</code>, <code>/roll 2d6+3</code>, <code>/adv 1d20+5</code>, <code>/dis 1d20+5</code></p>
+        <p id="storageInfo" class="hint storage-info"></p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="rootWip" class="root-wip" role="dialog" aria-label="ROOT fejlesztés alatt">
+    <div class="root-wip-card">
+      <div class="root-wip-fox">🦊</div>
+      <h2>Root</h2>
+      <p>Ez a rendszer még fejlesztés alatt áll.</p>
+      <button type="button" id="rootWipBack">Másik rendszer választása</button>
+    </div>
+  </div>
+  <script>
+    document.getElementById('rootWipBack').addEventListener('click', () => {
+      const o = document.getElementById('systemPickerOverlay');
+      if (o) { o.classList.remove('hidden'); o.style.transition = ''; o.style.animation = 'none'; o.style.opacity = '1'; }
+    });
+  </script>
+  <div id="systemPickerOverlay" class="system-picker-overlay">
+    <div class="system-picker-dialog">
+      <div class="system-picker-header">
+        <span class="system-picker-logo"><img src="feli-logo.png" alt="" width="100" height="100" draggable="false" /></span>
+        <h1>Feli's Cauldron VTT</h1>
+        <p>Válassz játékrendszert a folytatáshoz</p>
+      </div>
+      <div class="system-picker-grid">
+        <button class="system-card" data-system="dnd5e">
+          <strong>Dungeons &amp; Dragons</strong>
+          <small>5th Edition</small>
+          <span class="system-tag">Klasszikus fantasy: lapok, harc, encounter builder.</span>
+        </button>
+        <button class="system-card" data-system="cain">
+          <strong>Cain TTRPG</strong>
+          <small>by Tom Bloom</small>
+          <span class="system-tag">Exorcista horror: talizmánok, vadászat, Bűn-lap.</span>
+        </button>
+        <button class="system-card" data-system="root">
+          <strong>Root</strong>
+          <small>The Roleplaying Game</small>
+          <span class="system-tag">Erdei vándorok: 2d6 dobás, hírnév, frakciók.</span>
+        </button>
+      </div>
+      <p class="system-picker-hint">Ez csak egy jelölő – bármikor megváltoztatható a menüből.</p>
+    </div>
+  </div>
+
+  <div id="radialMenu"></div>
+
+  <div id="hpPopup">
+    <label id="hpPopupLabel">Sebzés / Gyógyítás</label>
+    <input id="hpPopupInput" type="number" min="0" placeholder="Érték..." />
+    <input id="hpSourceInput" type="text" list="hpSourceList" placeholder="Ki okozta? (opcionális)" autocomplete="off" />
+    <datalist id="hpSourceList"></datalist>
+    <label id="hpTargetsRow" class="check hidden"><input id="hpApplyTargets" type="checkbox" /> Célzottakra is (<span id="hpTargetCount">0</span> token)</label>
+    <div class="hp-popup-btns">
+      <button id="hpDamageBtn" class="danger">⚔️ Sebzés</button>
+      <button id="hpHealBtn" style="background:#16a34a;">💚 Gyógyít</button>
+    </div>
+    <button id="hpPopupCloseBtn" class="ghost" style="font-size:12px;">Mégse</button>
+  </div>
+
+  <div id="statusPopup"></div>
+  <div id="framePopup"></div>
+
+  <div id="sceneTransitionOverlay" class="scene-transition-overlay hidden" aria-hidden="true"></div>
+
+  <div id="largeSheetWindow" class="large-sheet-window hidden" aria-hidden="true">
+    <div id="largeSheetBackdrop" class="large-sheet-backdrop"></div>
+    <div class="large-sheet-dialog" role="dialog" aria-modal="true" aria-label="Nagy karakterlap néző">
+      <div class="large-sheet-top">
+        <strong id="largeSheetTitle">Token karakterlap</strong>
+        <span class="spacer"></span>
+        <button type="button" id="largeSheetZoomOutBtn" class="ghost">−</button>
+        <button type="button" id="largeSheetZoomResetBtn" class="ghost">100%</button>
+        <button type="button" id="largeSheetZoomInBtn" class="ghost">+</button>
+        <button type="button" id="largeSheetFitBtn" class="ghost">Illesztés</button>
+        <button type="button" id="largeSheetCloseBtn" class="danger ghost">Bezárás</button>
+      </div>
+      <div id="largeSheetViewport" class="large-sheet-viewport">
+        <img id="largeSheetImage" alt="Token karakterlap nagy nézetben" draggable="false" />
+      </div>
+    </div>
+  </div>
+
+  <div id="betaSheetModal" class="beta-sheet-modal hidden" aria-hidden="true">
+    <div class="beta-sheet-backdrop" data-beta-close></div>
+    <section class="beta-sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="betaSheetTitle">
+      <header class="beta-sheet-top"><div><small>BÉTA KARAKTERLAP</small><strong id="betaSheetTitle">Karakterlap</strong></div><div class="row gap"><button id="betaSheetPlayerToggle" type="button" class="ghost">🚫 Csak GM</button><button id="betaSheetCloseBtn" type="button" class="danger ghost">✕ Bezárás</button></div></header>
+      <div id="betaSheetContent" class="beta-sheet-content"></div>
+    </section>
+  </div>
+
+  <div id="playerViewOverlay" class="player-view-overlay hidden">
+    <div class="pv-badge">👁 JÁTÉKOS NÉZET – amit a Discord-on látnak</div>
+  </div>
+
+  <script src="media.js"></script>
+  <script src="soundboard.js"></script>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+  <script src="ui-tabs.js"></script>
+  <script src="touch.js"></script>
+  <script src="topbar.js"></script>
+  <script src="discord.js"></script>
+  <script src="stream-view.js"></script>
+  <script src="dice-fx.js"></script>
+  <script src="dice3d.js"></script>
+  <script src="weather-fx.js"></script>
+  <script src="fog-tools.js"></script>
+  <script src="shapes.js"></script>
+  <script src="zones.js"></script>
+  <script src="token-tools.js"></script>
+  <script src="layers.js"></script>
+  <script src="spellfx.js"></script>
+  <script src="library-tools.js"></script>
+  <script src="inbox.js"></script>
+  <script src="dice-stats.js"></script>
+  <script src="cain.js"></script>
+  <script src="dnd5e-tools.js"></script>
+  <script src="kampany.js"></script>
+<script src="charsheet5e.js"></script>
+  <script src="tools.js"></script>
+<script src="music-remote.js"></script>
+  <script src="calendar.js"></script>
+  <script src="shop.js"></script>
+  <script src="automentes.js"></script>
+  <script src="hub.js"></script>
+  <script src="hub-fun.js"></script>
+</body>
+</html>

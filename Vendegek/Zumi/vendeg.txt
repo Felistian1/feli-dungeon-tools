@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Zümi
+Foglalkozás: goblin postás
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Hatvan levél, kétszáz lépcső, két rövid láb. Limonádét! És ha lehet, tőle könnyebb legyen a táska. Vagy én.”
+Kér: Limonádé
+Csavar: Felhőpehely
+Ha jó: „Juhúú! Ma légiposta van!”
+Ha nem jó: „Finom! De a lépcső még ott van. Megnéztem.”
+
+--- 2. látogatás
+Mondja: „Elvesztettem egy levelet. Egyetlen egyet, három éve! Valami citromosat, mentásat, jegeset kérek. Meg egy kis szerencsét.”
+Kér: Mentás limonádé
+Csavar: Szerencsekavics
+Ha jó: „MEGVAN! A kalapomban volt. A levél nekem szólt. »Kedves Zümi, ne veszítsd el ezt a levelet.«”
+Ha nem jó: „Nem baj. Három évet már kibírt.”
+
+--- 3. látogatás
+Mondja: „Írtam egy levelet Borkának. Szerelmeset. Hatszor kézbesítettem, hatszor visszavettem. Málnaszörp, és valami, amitől kimondom!”
+Kér: Málnaszörp
+Csavar: Igazmondó zsálya
+Ha jó: „Kimondtam neki! Azt mondta, hat napja várja a postát.”
+Ha nem jó: „Talán hetedszerre.”

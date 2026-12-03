@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feli&#39;s OCRC</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<script>try{var t=localStorage.getItem("ocrel.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe7dc; --card:#fffaf3; --card2:#f7efe4; --ink:#3a2e28; --muted:#8b7a6f; --line:#e0d3c4;
+  --accent:#b8643f; --accent-soft:#f3dccd; --danger:#b3413b;
+  --shadow:0 14px 36px rgba(70,45,30,.20),0 2px 6px rgba(70,45,30,.08);
+  --field:#fff; --hover:#efe3d4; --btn-hover:#fff; --btn-hover-line:#cdb9a6; --header:rgba(255,250,243,.9); --dot:#d3c4b3;
+  --tt-bg:rgba(239,231,220,.85); --danger-bg:#fbe9e7; --danger-line:#e8b9b4; --toast:#3a2e28; --soft-shadow:rgba(70,45,30,.18); --empty-icon:#c9b6a3; --nm-filter:saturate(1.1) brightness(.85);
+  color-scheme:light;
+  --r:14px;
+}
+/* Sötét (szemkímélő) téma: kézi választás (data-theme="dark"), vagy a rendszer beállítása szerint, ha nincs kézi választás */
+:root[data-theme="dark"]{
+  --paper:#1c1714; --card:#26201c; --card2:#2f2823; --ink:#ece2d6; --muted:#a8988a; --line:#3d342e;
+  --accent:#d9825a; --accent-soft:#4a3226; --danger:#e0726b;
+  --shadow:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+  --field:#1f1a17; --hover:#3a312b; --btn-hover:#332b26; --btn-hover-line:#5a4c42; --header:rgba(38,32,28,.92); --dot:#3a312b;
+  --tt-bg:rgba(28,23,20,.85); --danger-bg:#3d2422; --danger-line:#6b3a36; --toast:#3a312b; --soft-shadow:rgba(0,0,0,.45); --empty-icon:#5a4c42; --nm-filter:saturate(1.05) brightness(1.3);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+  --paper:#1c1714; --card:#26201c; --card2:#2f2823; --ink:#ece2d6; --muted:#a8988a; --line:#3d342e;
+  --accent:#d9825a; --accent-soft:#4a3226; --danger:#e0726b;
+  --shadow:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+  --field:#1f1a17; --hover:#3a312b; --btn-hover:#332b26; --btn-hover-line:#5a4c42; --header:rgba(38,32,28,.92); --dot:#3a312b;
+  --tt-bg:rgba(28,23,20,.85); --danger-bg:#3d2422; --danger-line:#6b3a36; --toast:#3a312b; --soft-shadow:rgba(0,0,0,.45); --empty-icon:#5a4c42; --nm-filter:saturate(1.05) brightness(1.3);
+  color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Nunito,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto 0;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:var(--header);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:30}
+.logo{font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:20px;color:var(--accent);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo-box{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,#fbf5ff 0%,#e9dcff 50%,#b9a2f0 100%);border:1px solid rgba(160,130,220,.45);box-shadow:0 2px 8px rgba(70,45,30,.15)}
+.logo-box img{width:28px;height:28px;display:block;margin-top:2px;user-select:none;-webkit-user-drag:none}
+a.logo-box[href]{transition:transform .12s,box-shadow .15s}
+a.logo-box[href]:hover{transform:scale(1.06);box-shadow:0 3px 12px rgba(150,110,220,.35)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover{border-color:var(--btn-hover-line);background:var(--btn-hover)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#a65634}
+a.btn{color:var(--accent);text-decoration:none}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:var(--danger-bg);border-color:var(--danger-line)}
+.btn.icon{padding:7px 9px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--card2)}
+.chartbtn{max-width:240px}
+.chartbtn span{overflow:hidden;text-overflow:ellipsis}
+.search{position:relative}
+.search input{width:190px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px 7px 32px;font-size:14px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.status{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.status.err{color:var(--danger)}
+
+/* dropdown (chart switcher) */
+.dd{position:fixed;z-index:60;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);min-width:260px;padding:6px;animation:pop .14s ease-out}
+.dd .item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;font-weight:600;font-size:14px}
+.dd .item:hover{background:var(--card2)}
+.dd .item.cur{color:var(--accent);font-weight:800}
+.dd .item .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd .item small{color:var(--muted);font-weight:600}
+.dd hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;top:58px;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab;
+  background-image:radial-gradient(circle,var(--dot) 1.2px,transparent 1.5px)}
+#stage.panning{cursor:grabbing}
+#stage.connecting,#stage.connecting .node{cursor:crosshair}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.eline{fill:none;stroke-width:2.4;stroke-linecap:round}
+.ehit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.edge{transition:opacity .2s}
+.edge.dim{opacity:.18}
+.edge.hl .eline{stroke-width:3.2}
+.edge:hover .eline{stroke-width:3.4}
+#tempLine{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:6 6;fill:none}
+
+.elabel{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:1.6px solid var(--c);color:var(--ink);
+  border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(70,45,30,.1);transition:opacity .2s,transform .12s;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.elabel:hover{transform:translate(-50%,-50%) scale(1.06)}
+.elabel.empty{padding:0;width:12px;height:12px;font-size:0;background:var(--c)}
+/* azonos címkéjű „küllők” (pl. valaki 14 karakterrel „EÁV”): halványabb vonal, egy közös jelvény a karakter alatt */
+.edge.spoke .eline{stroke-width:1.6;opacity:.55}
+.edge.spoke.hl .eline{stroke-width:2.8;opacity:1}
+.elabel.hub{border-style:dashed;background:color-mix(in srgb,var(--c) 16%,var(--card));font-size:12px}
+.elabel.hub b{color:var(--c);margin-left:5px}
+.elabel.dim{opacity:.18}
+
+.node{position:absolute;width:0;height:0;transition:opacity .2s}
+.node .av{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:3px solid var(--c);background:var(--card2);
+  overflow:hidden;display:grid;place-items:center;box-shadow:0 4px 14px var(--soft-shadow);cursor:pointer;transition:box-shadow .2s,transform .15s;
+  font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:28px;color:var(--c);user-select:none}
+.node .av img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.node:hover .av{transform:scale(1.04)}
+.node .lbl{position:absolute;top:46px;left:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.node .nm{background:var(--card);border:1.5px solid var(--c);color:var(--c);border-radius:999px;padding:2px 11px;font-weight:800;font-size:14px;white-space:nowrap;filter:var(--nm-filter)}
+.node .tt{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;background:var(--tt-bg);border-radius:6px;padding:0 4px}
+.node.sel .av{box-shadow:0 0 0 5px var(--card),0 0 0 8.5px var(--c),0 8px 22px rgba(70,45,30,.25)}
+.node.dim{opacity:.3}
+.node.hit .av{animation:pulse 1s ease-in-out 2}
+.node.src .av{box-shadow:0 0 0 5px var(--card),0 0 0 8.5px var(--accent)}
+
+.empty-state{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;color:var(--muted);pointer-events:none;width:min(380px,calc(100% - 32px));padding:20px}
+.empty-state h2{font-family:Fraunces,"Palatino Linotype",Georgia,serif;color:var(--ink);font-size:26px;margin:12px 0 6px}
+.empty-state p{margin:0 0 16px;line-height:1.5}
+.empty-state .btn{pointer-events:auto}
+
+.zoombar{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(70,45,30,.12);z-index:20}
+.zoombar button{border:0;background:none;border-radius:999px;width:34px;height:34px;display:grid;place-items:center;font-weight:800;font-size:17px}
+.zoombar button:hover{background:var(--card2)}
+.zoombar .pct{font-size:12.5px;font-weight:800;min-width:46px;text-align:center;color:var(--muted)}
+
+.banner{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--toast);color:#fff;border-radius:999px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);z-index:25;font-weight:700;font-size:14px;animation:up .2s ease-out;max-width:calc(100vw - 24px)}
+.banner button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:999px;padding:5px 12px;font-weight:700}
+
+/* ---------- character dropdown menu ---------- */
+.menu{position:fixed;z-index:40;width:360px;max-height:min(72vh,600px);display:flex;flex-direction:column;background:var(--card);border-radius:18px;
+  box-shadow:var(--shadow);border:1px solid var(--line);transform-origin:var(--ax,50%) 0;animation:drop .2s cubic-bezier(.2,.9,.3,1.2)}
+.menu.above{transform-origin:var(--ax,50%) 100%}
+.menu::before{content:"";position:absolute;top:-8px;left:var(--ax,50%);width:16px;height:16px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.menu.above::before{top:auto;bottom:-8px;transform:translateX(-50%) rotate(225deg)}
+.menu.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-radius:20px 20px 0 0;max-height:78vh;animation:up .22s ease-out}
+.menu.sheet::before{display:none}
+.m-head{display:flex;gap:12px;padding:14px 14px 10px;align-items:center;border-bottom:1px solid var(--line);position:relative}
+.m-head::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c);border-radius:18px 18px 0 0;opacity:.85}
+.m-av{flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--c);overflow:hidden;background:var(--card2);display:grid;place-items:center;position:relative;cursor:pointer;padding:0;font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:22px;color:var(--c)}
+.m-av img{width:100%;height:100%;object-fit:cover}
+.m-av .cam{position:absolute;inset:0;background:rgba(40,25,20,.45);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s;font-size:12px;font-family:Nunito,"Segoe UI",system-ui,sans-serif;font-weight:800}
+.m-av:hover .cam{opacity:1}
+.m-names{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.m-names input{border:0;background:transparent;outline:none;padding:3px 6px;border-radius:8px;width:100%}
+.m-names input:hover,.m-names input:focus{background:var(--card2)}
+.m-name{font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:21px;font-weight:600}
+.m-title{font-size:13px;color:var(--muted);font-weight:700}
+.m-x{align-self:flex-start}
+.m-tools{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.swatches{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sw{width:20px;height:20px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line);padding:0;background:var(--s)}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.sw.custom{position:relative;overflow:hidden;background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#c6e,#e66)}
+.sw.custom input{position:absolute;inset:-6px;opacity:0;cursor:pointer}
+.tabs{display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:8px 10px;font-weight:800;font-size:13.5px;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--c)}
+.tab .cnt{background:var(--card2);border-radius:999px;padding:0 6px;font-size:11.5px;margin-left:3px}
+.m-body{padding:12px 14px 14px;overflow:auto;flex:1;min-height:120px}
+.m-body textarea{width:100%;min-height:180px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field);outline:none;line-height:1.5;font-size:14.5px}
+.m-body textarea:focus,.field input:focus,.inp:focus{border-color:var(--c,var(--accent))}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.fields{display:flex;flex-direction:column;gap:6px}
+.field{display:grid;grid-template-columns:110px 1fr 30px;gap:6px;align-items:center}
+.field input,.inp{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--field);outline:none;font-size:14px}
+.field input.k{font-weight:800;color:var(--muted)}
+.xbtn{border:0;background:none;color:var(--muted);border-radius:8px;height:30px;font-size:18px;line-height:1}
+.xbtn:hover{background:var(--danger-bg);color:var(--danger)}
+.addrow{margin-top:8px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gallery .g{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2);border:0;padding:0;position:relative}
+.gallery .g img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.gallery .g:hover img{transform:scale(1.05)}
+.gallery .g.add{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;position:relative}
+.gallery .g.add:hover{border-color:var(--c);color:var(--c)}
+.gallery .g.add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.gallery .g.loading{display:grid;place-items:center}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;background:var(--card2);border:0;text-align:left;width:100%}
+.rrow:hover{background:var(--hover)}
+.mini{width:30px;height:30px;border-radius:50%;border:2px solid var(--oc);overflow:hidden;flex:none;background:var(--field);display:grid;place-items:center;font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:13px;color:var(--oc)}
+.mini img{width:100%;height:100%;object-fit:cover}
+.rrow .who{font-weight:800;font-size:14px}
+.rrow .dirg{color:var(--muted);font-weight:800}
+.pill{border:1.5px solid var(--pc);border-radius:999px;padding:1px 9px;font-weight:800;font-size:12.5px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.rrow .grow{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.m-foot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* ---------- modals ---------- */
+.overlay{position:fixed;inset:0;background:rgba(45,30,22,.38);z-index:70;display:grid;place-items:center;padding:16px;animation:fade .15s}
+.modal{background:var(--card);border-radius:20px;box-shadow:var(--shadow);width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;animation:pop .18s ease-out}
+.modal h3{font-family:Fraunces,"Palatino Linotype",Georgia,serif;margin:0 0 14px;font-size:22px}
+.modal label.l{display:block;font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.modal .row{display:flex;gap:8px;align-items:center}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.modal .actions .left{margin-right:auto}
+.modal select.inp{appearance:none;-webkit-appearance:none;padding-right:26px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b7a6f' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
+.kindbar{position:fixed;left:14px;bottom:14px;display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(70,45,30,.12);z-index:20}
+.kindbar[hidden]{display:none}
+.kindbar button{border:0;background:none;border-radius:999px;height:32px;padding:0 11px;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--muted)}
+.kindbar button:hover{background:var(--card2);color:var(--ink)}
+.kindbar button.on{background:color-mix(in srgb,var(--kc,var(--accent)) 22%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--kc,var(--accent))}
+.kindbar button i{font-style:normal;font-size:11px;opacity:.7}
+.kinds{display:flex;gap:6px;flex-wrap:wrap}
+.kinds button{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;background:var(--field);color:var(--ink)}
+.kinds button.on{border-color:var(--kc,var(--accent));background:color-mix(in srgb,var(--kc,var(--accent)) 20%,var(--field))}
+.dirs{display:flex;gap:4px;justify-content:center}
+.dirs button{border:1.5px solid var(--line);border-radius:10px;width:40px;height:36px;font-weight:800;font-size:16px;background:var(--field)}
+.dirs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.relpreview{text-align:center;font-size:13.5px;color:var(--muted);margin-top:10px;font-weight:700;line-height:1.5}
+.relpreview b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:var(--field);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.check{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-top:12px}
+.avpick{display:flex;align-items:center;gap:12px}
+.avpick .m-av{width:64px;height:64px}
+textarea.inp{min-height:80px;resize:vertical;line-height:1.45}
+.exportbox{width:100%;min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:80;background:rgba(25,17,13,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px;animation:fade .15s}
+.lb img{max-width:100%;max-height:calc(100vh - 170px);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.4);object-fit:contain}
+.lb .cap{width:min(520px,100%);background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:9px 12px;outline:none;text-align:center}
+.lb .cap::placeholder{color:rgba(255,255,255,.55)}
+.lb .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lb .bar .btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.lb .bar .btn:hover{background:rgba(255,255,255,.22)}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:0;color:#fff;width:46px;height:46px;border-radius:50%;font-size:22px}
+.lb .nav:hover{background:rgba(255,255,255,.25)}
+.lb .nav.p{left:14px}.lb .nav.n{right:14px}
+.lb .close{position:absolute;top:14px;right:14px}
+
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--toast);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:90;box-shadow:var(--shadow);animation:down .2s ease-out;max-width:calc(100vw - 24px);text-align:center;display:flex;align-items:center;gap:12px}
+.toast button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:4px 12px;font-weight:800}
+.toast button:hover{background:rgba(255,255,255,.3)}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);z-index:100;color:var(--muted);font-weight:800}
+.loading div{display:flex;flex-direction:column;align-items:center;gap:12px}
+
+/* ---------- nézetváltó (Kapcsolatok / Idővonal) ---------- */
+.seg{display:inline-flex;flex:none;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 5px var(--soft-shadow)}
+
+/* ---------- idővonal ---------- */
+#tl{position:fixed;top:58px;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background-image:radial-gradient(circle,var(--dot) 1.2px,transparent 1.5px);background-size:22px 22px}
+#tl.panning{cursor:grabbing}
+#tlBands{position:absolute;inset:0;pointer-events:none}
+.era{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ec) 10%,transparent);border-left:1.5px solid color-mix(in srgb,var(--ec) 42%,transparent);border-right:1.5px solid color-mix(in srgb,var(--ec) 42%,transparent)}
+.era-name{position:absolute;top:12px;max-width:calc(100% - 16px);font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:16px;color:var(--ec);filter:var(--nm-filter);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;padding:1px 8px;border-radius:8px;background:var(--tt-bg)}
+.era-name:hover{text-decoration:underline}
+#tlWorld{position:absolute;left:0;top:0;width:0;height:0}
+#tlAxis{position:absolute;top:-1.5px;height:3px;background:var(--line);border-radius:3px}
+.tick{position:absolute;top:-6px;width:1.5px;height:12px;margin-left:-.75px;background:var(--muted);opacity:.55}
+.tick b{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.tl-dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--card);border:3px solid var(--c);box-shadow:0 1px 4px var(--soft-shadow);transition:opacity .2s}
+.tl-stem{position:absolute;width:2px;margin-left:-1px;background:var(--c);opacity:.5;transition:opacity .2s}
+.tl-span{position:absolute;height:5px;border-radius:5px;background:var(--c);opacity:.8;transition:opacity .2s}
+.tl-card{position:absolute;width:196px;height:100px;padding:9px 12px 8px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--line));border-radius:14px;
+  box-shadow:0 4px 14px var(--soft-shadow);cursor:pointer;overflow:hidden;transition:box-shadow .2s,transform .15s,opacity .2s}
+.tl-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.tl-card:hover{transform:translateY(-2px);box-shadow:0 9px 24px var(--soft-shadow)}
+.tl-card .d{font-size:11.5px;font-weight:800;color:var(--c);filter:var(--nm-filter);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-card .t{font-family:Fraunces,"Palatino Linotype",Georgia,serif;font-size:15.5px;line-height:1.2;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tl-card .who{position:absolute;left:12px;right:12px;bottom:7px;display:flex;align-items:center}
+.tl-card .who .mini{width:22px;height:22px;font-size:9.5px;border-width:1.5px;margin-right:-5px;box-shadow:0 0 0 1.5px var(--card)}
+.tl-card .who .more{margin-left:10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.tl-card.drag{z-index:5;cursor:grabbing;transform:translateY(-3px);box-shadow:0 14px 32px var(--soft-shadow);transition:box-shadow .2s,opacity .2s}
+.tl-card.dim,.tl-dot.dim,.tl-stem.dim,.tl-span.dim{opacity:.16}
+.tl-card.hit{animation:tlpulse 1.1s ease-in-out 2}
+@keyframes tlpulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 45%,transparent),0 8px 22px var(--soft-shadow)}}
+.tl-tools{position:absolute;left:14px;top:14px;display:flex;gap:6px;z-index:5}
+.tl-tools .btn{box-shadow:0 3px 10px rgba(70,45,30,.1)}
+.tl-cast{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 230px);display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 9px;
+  box-shadow:0 4px 14px rgba(70,45,30,.12);z-index:5;overflow-x:auto;scrollbar-width:none}
+.tl-cast .lbl{font-size:12px;font-weight:800;color:var(--muted);padding:0 3px;white-space:nowrap}
+.tl-cast button{border:0;padding:0;background:none;border-radius:50%;flex:none}
+.tl-cast .mini{width:32px;height:32px;font-size:12px;transition:transform .15s,box-shadow .15s}
+.tl-cast button:hover .mini{transform:scale(1.1)}
+.tl-cast button.on .mini{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--oc)}
+.tl-cast .clear{border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;color:var(--muted);background:var(--card2)}
+.castpick{display:flex;flex-wrap:wrap;gap:6px;max-height:156px;overflow:auto;padding:2px}
+.cp{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--field);border-radius:999px;padding:3px 11px 3px 3px;font-weight:700;font-size:13px;max-width:100%}
+.cp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp .mini{width:24px;height:24px;font-size:10px}
+.cp:hover{border-color:var(--oc)}
+.cp.on{border-color:var(--oc);background:color-mix(in srgb,var(--oc) 15%,var(--field))}
+/* ---------- családfa ---------- */
+#ft{position:fixed;top:58px;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background-image:radial-gradient(circle,var(--dot) 1.2px,transparent 1.5px)}
+#ft.panning{cursor:grabbing}
+#ftWorld{position:absolute;left:0;top:0;transform-origin:0 0}
+#ftEdges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.fl{fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;opacity:.7;transition:opacity .2s}
+.fl.sp{stroke:var(--accent);stroke-width:2.6;opacity:.9}
+.fl.sib{stroke-dasharray:5 6}
+.ring{fill:var(--paper);stroke:var(--accent);stroke-width:2;transition:opacity .2s}
+.fl.dim,.ring.dim{opacity:.1}
+#ft .node .nm{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#ft .node .tt{max-width:160px}
+.fam-sec h4{margin:14px 0 6px;font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fam-sec:first-child h4{margin-top:0}
+.fam-row{display:flex;align-items:center;gap:9px;padding:4px 4px 4px 6px;border-radius:12px;background:var(--card2);margin-bottom:5px}
+.fam-row .who{flex:1;min-width:0;font-weight:800;font-size:14px;background:none;border:0;text-align:left;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fam-row .who:hover{color:var(--accent)}
+.fam-row .note{font-size:12px;color:var(--muted);font-weight:700;padding-right:6px;white-space:nowrap}
+.fam-none{font-size:13px;color:var(--muted);margin:0 2px 4px}
+.fam-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fam-add select{flex:1 1 140px;min-width:0}
+.helplist{margin:0;padding-left:18px;line-height:1.6;color:var(--ink)}
+.helplist b{color:var(--accent)}
+.modal .row.two{align-items:flex-start}
+.modal .row.two>div{flex:1;min-width:0}
+
+@keyframes drop{from{opacity:0;transform:translateY(-6px) scaleY(.7)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translate(var(--tx,0),20px)}to{opacity:1}}
+@keyframes down{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.banner{--tx:-50%}
+
+/* Arcképcsarnok-választó */
+.modal.wide{width:min(720px,100%)}
+.gp-top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.gp-top .inp{flex:1}
+.gpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:min(58vh,520px);overflow:auto;padding:4px 2px}
+.gpick .pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px 9px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);font-weight:700;font-size:12.5px;line-height:1.2;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.gpick .pc:hover{border-color:var(--btn-hover-line)}
+.gpick .pc:active{transform:scale(.97)}
+.gpick .pc .ph{width:66px;height:66px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c);color:#fff;font-size:24px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
+.gpick .pc .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.gpick .pc .nm{text-align:center;overflow-wrap:anywhere}
+.gpick .pc .sub{font-weight:500;font-size:11px;color:var(--muted);text-align:center}
+.gpick .pc.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.gpick .pc.on::after{content:"✓";position:absolute;top:6px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-size:12px;display:grid;place-items:center}
+.gpick .pc.busy{opacity:.55;pointer-events:none}
+.gpick .pc .bm{position:absolute;top:5px;left:8px;color:var(--danger);font-size:13px}
+.gpick .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:24px 8px}
+.empty-state .btn+.btn{margin-left:6px}
+.cropbox{position:relative;width:fit-content;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;user-select:none;touch-action:none;cursor:crosshair}
+.cropbox img{display:block;max-width:100%;max-height:56vh}
+.cropbox .ring{position:absolute;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+
+@media (max-width:760px){
+  .galbtn span{display:none}
+  .logo-txt,.status .long{display:none}
+  .search input{width:120px}
+  .chartbtn{max-width:130px}
+  .addchar span{display:none}
+  .seg button span{display:none}
+  .seg button{padding:5px 10px}
+  .tl-cast{bottom:64px;max-width:calc(100% - 28px)}
+}
+@media (max-width:480px){
+  .search{display:none}
+  header{gap:6px;padding:0 10px}
+  .status{display:none}
+  .chartbtn{max-width:96px;padding:7px 9px}
+  .seg button{padding:5px 7px}
+  .logo-box{width:30px;height:30px}
+}
+</style>
+<link rel="stylesheet" href="feli-sotet.css">
+</head>
+<body>
+<header>
+  <button class="btn ghost" id="closeEmbed" type="button" title="Vissza (Esc)" hidden>✕ <span>Vissza</span></button>
+  <div class="logo">
+    <a class="logo-box" id="backVtt" href="index.html" title="Vissza a Feli's Dungeon Tools főmenübe"><img src="feli-logo.png" alt="Feli's Dungeon Tools" width="100" height="100" draggable="false"></a>
+    <span class="logo-txt">Feli&#39;s OCRC</span>
+  </div>
+  <button class="btn chartbtn" id="chartBtn" title="Térképek"><span id="chartName">…</span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>
+  <div class="seg" id="modeSeg" role="tablist" aria-label="Nézet">
+    <button type="button" data-mode="map" class="on" title="Kapcsolati térkép">🕸 <span>Kapcsolatok</span></button>
+    <button type="button" data-mode="tl" title="Idővonal: események időrendben, a karakterekkel">⏳ <span>Idővonal</span></button>
+    <button type="button" data-mode="fam" title="Családfa a szülője / gyermeke / házastársa / testvére kapcsolatokból">🌳 <span>Családfa</span></button>
+  </div>
+  <div class="search">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5L13 13"/></svg>
+    <input id="search" placeholder="Karakter keresése…" autocomplete="off">
+  </div>
+  <div class="spacer"></div>
+  <div class="status" id="status"></div>
+  <button class="btn icon ghost" id="themeBtn" type="button" title="Sötét mód"></button>
+  <button class="btn galbtn" id="galleryAddBtn" type="button" title="Karakterek felvétele az Arcképcsarnokból: kattintásra azonnal a térképre kerülnek (képpel, leírással)">🎴 <span>Arcképcsarnokból</span></button>
+  <button class="btn primary addchar" id="addCharBtn"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.2"><path d="M7 1v12M1 7h12"/></svg><span>Karakter</span></button>
+</header>
+
+<div id="stage">
+  <div id="world">
+    <svg id="edges"><g id="edgesG"></g><path id="tempLine" d="" hidden/></svg>
+    <div id="labels"></div>
+    <div id="nodes"></div>
+  </div>
+  <div class="empty-state" id="empty" hidden>
+    <svg width="70" height="70" viewBox="0 0 26 26" fill="none" style="stroke:var(--empty-icon)" stroke-width="1.4"><circle cx="6" cy="7" r="3.5"/><circle cx="20" cy="7" r="3.5"/><circle cx="13" cy="20" r="3.5"/><path d="M9.3 7.8h7.4M7.6 10.2l3.6 6.6M18.4 10.2l-3.6 6.6" stroke-dasharray="2 2"/></svg>
+    <h2>Üres a térkép</h2>
+    <p>Adj hozzá karaktereket, aztán kösd össze őket a saját kapcsolat-neveiddel.</p>
+    <button class="btn primary" id="emptyAdd">+ Első karakter</button>
+    <button class="btn" id="emptyGallery" type="button">🎴 Az Arcképcsarnokból</button>
+  </div>
+</div>
+
+<!-- Idővonal: ugyanaz a pöttyös vászon, vízszintes időtengellyel (térképenként külön) -->
+<div id="tl" hidden>
+  <div id="tlBands"></div>
+  <div id="tlWorld"><div id="tlAxis"></div><div id="tlTicks"></div><div id="tlItems"></div></div>
+  <div class="tl-tools">
+    <button class="btn" id="tlEraBtn" type="button" title="Korszak hozzáadása (színes sáv a háttérben)">🏛 Korszak</button>
+    <button class="btn icon" id="tlSetBtn" type="button" title="Évszám utótag (pl. „DR”, „a Korona után”)">⚙</button>
+  </div>
+  <div class="tl-cast" id="tlCast" hidden></div>
+  <div class="empty-state" id="tlEmpty" hidden>
+    <svg width="70" height="70" viewBox="0 0 26 26" fill="none" style="stroke:var(--empty-icon)" stroke-width="1.4"><path d="M1 13h24"/><circle cx="6" cy="13" r="2"/><circle cx="14" cy="13" r="2"/><circle cx="21" cy="13" r="2"/><path d="M6 11V5M14 15v6M21 11V7" stroke-dasharray="2 2"/><rect x="3" y="2" width="7" height="3" rx="1"/><rect x="11" y="21" width="7" height="3" rx="1"/></svg>
+    <h2>Üres az idővonal</h2>
+    <p>Vegyél fel eseményeket (születés, csata, árulás, koronázás), és kösd hozzájuk a térkép karaktereit. Dupla kattintás az idővonalon: új esemény ott.</p>
+    <button class="btn primary" id="tlEmptyAdd">+ Első esemény</button>
+  </div>
+</div>
+
+<!-- Családfa: a térkép családi kapcsolataiból, generációnként elrendezve (térképenként külön) -->
+<div id="ft" hidden>
+  <div id="ftWorld"><svg id="ftEdges"><g id="ftEdgesG"></g></svg><div id="ftNodes"></div></div>
+  <div class="tl-tools">
+    <button class="btn icon" id="ftHelpBtn" type="button" title="Hogyan készül a családfa?">?</button>
+  </div>
+  <div class="empty-state" id="ftEmpty" hidden>
+    <svg width="70" height="70" viewBox="0 0 26 26" fill="none" style="stroke:var(--empty-icon)" stroke-width="1.4"><circle cx="8" cy="5" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M10.6 5h4.8M13 5v8M6 13h14M6 13v4M20 13v4M13 13v4"/><circle cx="6" cy="20" r="2.6"/><circle cx="13" cy="20" r="2.6"/><circle cx="20" cy="20" r="2.6"/></svg>
+    <h2>Még nincs családfa</h2>
+    <p>A családfa a térkép családi kapcsolataiból rajzolódik ki magától (szülője, gyermeke, házastársa, testvére, apja, lánya…). Válassz egy karaktert, és add meg a rokonait.</p>
+    <button class="btn primary" id="ftEmptyAdd">+ Családtag megadása</button>
+  </div>
+</div>
+
+<div class="kindbar" id="kindbar" title="Kapcsolatok szűrése típus szerint"></div>
+
+<div class="zoombar">
+  <button id="zOut" title="Kicsinyítés">−</button>
+  <div class="pct" id="zPct">100%</div>
+  <button id="zIn" title="Nagyítás">+</button>
+  <button id="zLayout" title="✨ Rendezés: a legtöbb kapcsolattal rendelkező karakter középre, a többiek körbe, az összetartozók egymás mellé (visszavonható)">✨</button>
+  <button id="zFit" title="Mindent mutass"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
+</div>
+
+<div class="menu" id="menu" hidden></div>
+<div class="banner" id="banner" hidden></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<div class="loading" id="loading"><div><div class="spin"></div>Betöltés…</div></div>
+
+<!-- A VTT közös képtárolója: a nagy képek IndexedDB-be kerülnek, a mentésben csak hivatkozás marad (egy kép csak egyszer tárolódik). -->
+<script src="media.js"></script>
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const PALETTE = ["#c0704c","#b5485d","#d08a2e","#7f9a3a","#3a8f8a","#4f6fb8","#8e5bb5","#c25a9c","#7a6a5f","#3a3a48"];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const newId = (p = "") => p + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const okColor = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c : PALETTE[0];
+const initials = n => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
+const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k === "value") e.value = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+function sv(tag, attrs = {}) { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); return e; }
+function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), ms))]); }
+function safeUrl(u) { return typeof u === "string" && (/^data:image\//.test(u) || /^https:\/\//.test(u)) ? u : ""; }
+
+let toastT;
+// action: { label, fn } — pl. egy „Visszavonás” gomb a toastban
+function toast(msg, ms = 2600, action = null) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = el("div", { class: "toast" }, el("span", {}, msg));
+  if (action) t.append(el("button", { type: "button", onclick: () => { t.remove(); clearTimeout(toastT); action.fn(); } }, action.label));
+  document.body.append(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), ms);
+}
+function undoToast(msg, fn) { toast(msg, 7000, { label: "↶ Visszavonás", fn }); }
+
+/* ================= storage ================= */
+// Térképenként külön localStorage-kulcs: két nyitott lap nem írja felül egymás többi térképét,
+// és a „storage” eseményből a másik lap azonnal értesül a változásról.
+// A nagy képek a VTT közös képtárolójába (media.js, IndexedDB) kerülnek, a mentésben csak "idb:" hivatkozás marad,
+// így ugyanaz a kép (pl. galériakép profilképként) csak egyszer foglal helyet, és a VTT takarítása sem törli.
+const media = window.FeliMedia;
+const IDX_KEY = "ocrel.index.v2";
+const CH_PREFIX = "ocrel.chart.v2.";
+const chKey = id => CH_PREFIX + id;
+const needsCompact = new Set();   // térképek, amelyek mentésében még beágyazott nagy kép maradt
+const deletedIds = new Set();     // ebben a lapban törölt térképek (az index egyesítéséhez)
+
+function hasInlineImage(json) {
+  let i = 0;
+  while ((i = json.indexOf('"data:', i)) !== -1) {
+    const end = json.indexOf('"', i + 1);
+    if (end - i >= 20000) return true;
+    i = end + 1;
+  }
+  return false;
+}
+
+const Store = {
+  readIndex() {
+    try { const v = JSON.parse(localStorage.getItem(IDX_KEY) || "[]"); return Array.isArray(v) ? v.map(String) : []; } catch (e) { return []; }
+  },
+  readChart(id) {
+    try { const raw = localStorage.getItem(chKey(id)); const c = raw ? JSON.parse(raw) : null; return c && Array.isArray(c.chars) ? c : null; } catch (e) { return null; }
+  },
+  loadAll() { return this.readIndex().map(id => this.readChart(id)).filter(Boolean); },
+  // Index = a tárolt index ∪ a mi térképeink − a nálunk töröltek (így egy másik lapban létrehozott térkép sem vész el)
+  saveIndex() {
+    const ids = new Set(this.readIndex().filter(id => !deletedIds.has(id)));
+    charts.forEach(c => ids.add(c.id));
+    localStorage.setItem(IDX_KEY, JSON.stringify([...ids]));
+  },
+  // Szinkron mentés; kivételt dob, ha betelt a tároló.
+  save(c) {
+    const json = JSON.stringify(c, media.replacer);
+    const inline = hasInlineImage(json);
+    try {
+      localStorage.setItem(chKey(c.id), json);
+    } catch (e) {
+      // Ha egy friss kép még beágyazva van, a képtárolóba kerülése után újra próbáljuk (media.setOnCompacted).
+      if (inline) { needsCompact.add(c.id); return "pending"; }
+      throw { code: "quota_exceeded" };
+    }
+    if (inline) needsCompact.add(c.id); else needsCompact.delete(c.id);
+    this.saveIndex();
+    return inline ? "pending" : "saved";
+  },
+  remove(id) {
+    deletedIds.add(id);
+    needsCompact.delete(id);
+    try { localStorage.removeItem(chKey(id)); } catch (e) {}
+    this.saveIndex();
+  },
+  restore(id) { deletedIds.delete(id); }
+};
+// A képek IndexedDB-be kerülése után a még beágyazott képes térképeket újramentjük (immár hivatkozással).
+media.setOnCompacted(() => {
+  [...needsCompact].forEach(id => { const c = charts.find(x => x.id === id); if (c) flush(id); else needsCompact.delete(id); });
+});
+
+/* ================= state ================= */
+let charts = [];
+let chart = null;
+let sel = null;            // character id whose menu is open
+let menuTab = "desc";
+let connectFrom = null;
+let view = { x: 0, y: 0, k: 1 };
+
+const stage = $("#stage"), world = $("#world"), nodesL = $("#nodes"), labelsL = $("#labels"), edgesG = $("#edgesG"), tempLine = $("#tempLine"), menu = $("#menu");
+const getChar = id => chart && chart.chars.find(c => c.id === id);
+const getCharIn = (ch, id) => ch.chars.find(c => c.id === id);
+
+function newChart(name) {
+  return { id: newId("chart-"), name: name || "Új térkép", chars: [], rels: [], view: null, timeline: { events: [], eras: [], suffix: "" }, tlView: null, ftView: null, created: Date.now(), updated: Date.now() };
+}
+// A normalizálás közben eldobott (itt nem betölthető, pl. régi felhős /_blob/) képek száma — az import jelzi.
+let droppedImages = 0;
+// Mentett "idb:" hivatkozás betöltés előtt is érvényes kép-forrás (a hydrate cseréli data URL-re).
+const okStoredUrl = u => typeof u === "string" && (safeUrl(u) || /^idb:[0-9a-z]+$/.test(u)) ? u : "";
+function normalizeChart(c) {
+  c.id = String(c.id || newId("chart-"));
+  c.chars = Array.isArray(c.chars) ? c.chars.filter(ch => ch && typeof ch === "object") : [];
+  c.rels = Array.isArray(c.rels) ? c.rels.filter(r => r && typeof r === "object") : [];
+  const seen = new Set();
+  for (const ch of c.chars) {
+    ch.id = String(ch.id || newId("c"));
+    if (seen.has(ch.id)) ch.id = newId("c");   // ismétlődő azonosító: az új példány saját id-t kap
+    seen.add(ch.id);
+    ch.name = String(ch.name ?? ""); ch.title = String(ch.title ?? "");
+    ch.x = +ch.x || 0; ch.y = +ch.y || 0; ch.color = okColor(ch.color); ch.desc = String(ch.desc ?? "");
+    ch.fields = Array.isArray(ch.fields) ? ch.fields.filter(f => f && typeof f === "object").map(f => ({ k: String(f.k ?? ""), v: String(f.v ?? "") })) : [];
+    const gal = Array.isArray(ch.gallery) ? ch.gallery.filter(g => g && typeof g === "object") : [];
+    ch.gallery = gal.filter(g => okStoredUrl(g.url)).map(g => ({ id: String(g.id || newId("g")), url: g.url, caption: String(g.caption ?? "") }));
+    droppedImages += gal.length - ch.gallery.length;
+    if (ch.avatar && !okStoredUrl(ch.avatar.url)) droppedImages++;
+    ch.avatar = ch.avatar && okStoredUrl(ch.avatar.url) ? { url: ch.avatar.url } : null;
+  }
+  const ids = new Set(c.chars.map(x => x.id));
+  c.rels = c.rels.filter(r => ids.has(r.from) && ids.has(r.to) && r.from !== r.to).map(r => ({
+    id: String(r.id || newId("r")), from: r.from, to: r.to, label: String(r.label ?? ""),
+    dir: ["to", "both", "none"].includes(r.dir) ? r.dir : "to", color: okColor(r.color), note: String(r.note ?? ""), dashed: !!r.dashed,
+    kind: Object.prototype.hasOwnProperty.call(REL_KINDS, r.kind) ? r.kind : ""
+  }));
+  c.name = String(c.name || "Térkép");
+  normalizeTimeline(c, ids);
+  return c;
+}
+// Idővonal: események (év, opcionális záró év, szöveges dátum, szereplők) és korszakok (színes sávok).
+const toNum = v => typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" ? Number(v.replace(",", ".")) : NaN);
+function normalizeTimeline(c, ids) {
+  const t = c.timeline && typeof c.timeline === "object" ? c.timeline : {};
+  const seen = new Set();
+  const events = (Array.isArray(t.events) ? t.events : []).filter(e => e && typeof e === "object" && Number.isFinite(toNum(e.year))).map(e => {
+    const year = toNum(e.year), end = toNum(e.end);
+    let id = String(e.id || newId("e")); if (seen.has(id)) id = newId("e"); seen.add(id);
+    return {
+      id, year, end: Number.isFinite(end) && end > year ? end : null,
+      title: String(e.title ?? "").slice(0, 120), date: String(e.date ?? "").slice(0, 60), desc: String(e.desc ?? ""),
+      color: okColor(e.color), chars: [...new Set((Array.isArray(e.chars) ? e.chars : []).map(String))].filter(id => ids.has(id))
+    };
+  });
+  const eras = (Array.isArray(t.eras) ? t.eras : []).filter(r => r && typeof r === "object" && Number.isFinite(toNum(r.from)) && Number.isFinite(toNum(r.to))).map(r => {
+    let from = toNum(r.from), to = toNum(r.to); if (to < from) [from, to] = [to, from];
+    return { id: String(r.id || newId("era")), name: String(r.name ?? "").slice(0, 80), from, to: to === from ? from + 1 : to, color: okColor(r.color) };
+  });
+  c.timeline = { events, eras, suffix: String(t.suffix ?? "").slice(0, 24) };
+  const v = c.tlView;
+  c.tlView = v && [v.x, v.y, v.ppy].every(Number.isFinite) && v.ppy > 0 ? { x: v.x, y: v.y, ppy: v.ppy } : null;
+  const f = c.ftView;
+  c.ftView = f && [f.x, f.y, f.k].every(Number.isFinite) && f.k > 0 ? { x: f.x, y: f.y, k: f.k } : null;
+}
+
+/* ---------- saving (debounced, per chart) ---------- */
+const saver = { t: {} };
+function touch(c = chart) {
+  if (!c) return;
+  c.updated = Date.now();
+  clearTimeout(saver.t[c.id]);
+  setStatus("saving");
+  saver.t[c.id] = setTimeout(() => flush(c.id), 700);
+}
+function flush(id) {
+  clearTimeout(saver.t[id]); delete saver.t[id];
+  const c = charts.find(x => x.id === id); if (!c) return;
+  try {
+    const r = Store.save(c);
+    setStatus(r === "pending" || Object.keys(saver.t).length ? "saving" : "saved");
+  } catch (e) {
+    setStatus("error");
+    toast("Nem sikerült menteni: betelt a böngésző tárolója. Exportáld a térképeket, és törölj régi kampányt vagy képet.", 5500);
+  }
+}
+function flushAll() { Object.keys(saver.t).forEach(flush); }
+const isPending = id => id in saver.t;
+function setStatus(s) {
+  const st = $("#status");
+  st.classList.toggle("err", s === "error");
+  if (s === "saving") st.textContent = "💾 Mentés…";
+  else if (s === "error") st.textContent = "⚠️ Mentési hiba";
+  else { st.textContent = "💾 Mentve"; st.append(el("span", { class: "long" }, " (ebben a böngészőben)")); }
+}
+
+/* ================= view / camera ================= */
+function applyView() {
+  world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
+  const g = 22 * view.k;
+  stage.style.backgroundSize = `${g}px ${g}px`;
+  stage.style.backgroundPosition = `${view.x}px ${view.y}px`;
+  $("#zPct").textContent = Math.round(view.k * 100) + "%";
+  positionMenu();
+}
+function zoomAt(cx, cy, f) {
+  const r = stage.getBoundingClientRect();
+  const px = cx - r.left, py = cy - r.top;
+  const k2 = clamp(view.k * f, 0.15, 3);
+  view.x = px - (px - view.x) * (k2 / view.k);
+  view.y = py - (py - view.y) * (k2 / view.k);
+  view.k = k2;
+  applyView(); saveViewSoon();
+}
+function animateView() { world.classList.add("anim"); setTimeout(() => world.classList.remove("anim"), 420); }
+function fitView(anim = true) {
+  const r = stage.getBoundingClientRect();
+  if (!chart || !chart.chars.length) { view = { x: r.width / 2, y: r.height / 2, k: 1 }; applyView(); return; }
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const c of chart.chars) { x1 = Math.min(x1, c.x - 60); y1 = Math.min(y1, c.y - 60); x2 = Math.max(x2, c.x + 60); y2 = Math.max(y2, c.y + 90); }
+  const k = clamp(Math.min((r.width - 60) / (x2 - x1), (r.height - 60) / (y2 - y1)), 0.2, 1.4);
+  view = { k, x: r.width / 2 - ((x1 + x2) / 2) * k, y: r.height / 2 - ((y1 + y2) / 2) * k };
+  if (anim) animateView();
+  applyView(); saveViewSoon();
+}
+function centerOn(c) {
+  const r = stage.getBoundingClientRect();
+  const k = Math.max(view.k, 0.8);
+  const offsetY = innerWidth < 640 ? r.height * 0.22 : Math.min(200, r.height * 0.28);
+  view = { k, x: r.width / 2 - c.x * k, y: r.height / 2 - offsetY - c.y * k };
+  animateView(); applyView(); saveViewSoon();
+}
+let viewT;
+function saveViewSoon() {
+  if (!chart) return;
+  clearTimeout(viewT);
+  viewT = setTimeout(() => {
+    const v = { x: Math.round(view.x), y: Math.round(view.y), k: +view.k.toFixed(3) };
+    const o = chart.view;
+    if (!o || o.x !== v.x || o.y !== v.y || o.k !== v.k) { chart.view = v; touch(); }
+  }, 1500);
+}
+function toWorld(cx, cy) { const r = stage.getBoundingClientRect(); return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k }; }
+
+/* ================= rendering ================= */
+function relatedSet() {
+  if (!sel) return null;
+  const s = new Set([sel]);
+  for (const r of chart.rels) { if (r.from === sel) s.add(r.to); if (r.to === sel) s.add(r.from); }
+  return s;
+}
+function renderAll() { renderNodes(); renderEdges(); $("#empty").hidden = !!(chart && chart.chars.length); }
+
+function avatarInner(c, cls) {
+  const u = c.avatar && safeUrl(c.avatar.url);
+  return u ? el("img", { src: u, alt: "", draggable: "false" }) : document.createTextNode(initials(c.name));
+}
+function renderNodes() {
+  nodesL.replaceChildren();
+  if (!chart) return;
+  const rel = relatedSet();
+  const q = $("#search").value.trim().toLowerCase();
+  for (const c of chart.chars) {
+    const cls = ["node"];
+    if (sel === c.id) cls.push("sel");
+    if (rel && !rel.has(c.id)) cls.push("dim");
+    if (connectFrom === c.id) cls.push("src");
+    if (q && c.name.toLowerCase().includes(q)) cls.push("hit");
+    const n = el("div", { class: cls.join(" "), "data-id": c.id, style: `left:${c.x}px;top:${c.y}px;--c:${c.color}` },
+      el("div", { class: "av" }, avatarInner(c)),
+      el("div", { class: "lbl" }, el("div", { class: "nm" }, c.name || "Névtelen"), c.title ? el("div", { class: "tt" }, c.title) : null)
+    );
+    nodesL.append(n);
+  }
+}
+function moveNodeEl(c) {
+  const n = nodesL.querySelector(`.node[data-id="${CSS.escape(c.id)}"]`);
+  if (n) { n.style.left = c.x + "px"; n.style.top = c.y + "px"; }
+}
+function arrowHead(tip, u, color) {
+  const b = { x: tip.x - u.x * 13, y: tip.y - u.y * 13 }, n = { x: -u.y, y: u.x };
+  return sv("path", { d: `M${tip.x} ${tip.y}L${b.x + n.x * 6.5} ${b.y + n.y * 6.5}L${b.x - n.x * 6.5} ${b.y - n.y * 6.5}Z`, fill: color });
+}
+// Kapcsolattípusok (barát / ellenség / család / rejtély): színt adnak, és alul szűrni lehet rájuk.
+// Ha egy kapcsolatnak nincs megadott típusa, a címkéjéből próbálja kitalálni (csak a szűréshez, a színe marad).
+const REL_KINDS = {
+  friend: ["💚", "Barát", "#4f9a6b"],
+  enemy: ["⚔", "Ellenség", "#c0453f"],
+  family: ["🏠", "Család", "#b8862f"],
+  mystery: ["❓", "Rejtély", "#8a5fc7"]
+};
+const KIND_GUESS = [
+  ["family", /(^|[^a-záéíóöőúüű])(anya|apa|szül[őo]|testvér|nővér|báty|öcs|húg|fi[aú]|lány[a ]|gyerek|férj|feleség|házastárs|nagy(anya|apa|néni|bácsi)|unoka|nagyn[eé]ni|nagyb[aá]csi|nagybáty|unokatestvér|család|rokon|örökbefogad|mostoha|ikr|iker)/i],
+  ["enemy", /(ellen|rivális|riválisa|gyűlöl|utál|üldöz|bosszú|gyilk|megöl|áruló|elárul|ellenfél|vetélytárs|fenyeget|harc)/i],
+  ["mystery", /(titk|rejt|gyanú|gyanús|ismeretlen|\?|homály|talán|nem tudja|kém)/i],
+  ["friend", /(barát|társ|tisztel|szövets[eé]g|bajtárs|szeret|kedvel|véd|segít|mentor|tanítvány|hű|szerelm|partner|bizalm|csapat)/i]
+];
+function relType(r) { if (r.kind) return r.kind; if (relKind(r)) return "family"; for (const [k, re] of KIND_GUESS) if (re.test(r.label || "")) return k; return ""; }
+let kindFilter = new Set();
+function visibleRels() { return kindFilter.size ? chart.rels.filter(r => kindFilter.has(relType(r))) : chart.rels; }
+function renderKindbar() {
+  const bar = $("#kindbar"); if (!bar) return;
+  const count = k => chart.rels.filter(r => relType(r) === k).length;
+  bar.hidden = !chart || chart.rels.length < 2 || stage.hidden;
+  if (bar.hidden) return;
+  const setF = k => {
+    if (k === "") kindFilter.clear(); else if (kindFilter.has(k)) kindFilter.delete(k); else kindFilter.add(k);
+    renderEdges();
+  };
+  bar.replaceChildren(
+    el("button", { type: "button", class: kindFilter.size ? "" : "on", title: "Minden kapcsolat", onclick: () => setF("") }, "Mind"),
+    ...Object.entries(REL_KINDS).map(([k, [ic, name, col]]) => el("button", {
+      type: "button", class: kindFilter.has(k) ? "on" : "", style: `--kc:${col}`, onclick: () => setF(k),
+      title: `${name}: csak ezek látszanak (több is választható). A típus nélküli kapcsolatoknál a címkéből találja ki.`
+    }, ic + " " + name, el("i", {}, String(count(k))))));
+}
+
+// Küllők: ha egy karakternek legalább SPOKE_MIN azonos címkéjű kapcsolata van, azok címkéje nem a vonalakon,
+// hanem egyszer, a karakter alatti jelvényen látszik. Egy kapcsolat a nagyobb csoporthoz tartozik.
+const SPOKE_MIN = 3;
+function spokeGroups() {
+  const by = new Map();
+  for (const r of visibleRels()) {
+    const l = r.label.trim(); if (!l) continue;
+    for (const end of [r.from, r.to]) {
+      const k = end + "\u0001" + l.toLowerCase();
+      if (!by.has(k)) by.set(k, { hub: end, label: l, color: r.color, rels: [] });
+      by.get(k).rels.push(r);
+    }
+  }
+  const owner = new Map(), groups = [];
+  for (const g of [...by.values()].sort((a, b) => b.rels.length - a.rels.length)) {
+    g.rels = g.rels.filter(r => !owner.has(r.id));
+    if (g.rels.length < SPOKE_MIN) continue;
+    g.rels.forEach(r => owner.set(r.id, g)); groups.push(g);
+  }
+  return { owner, groups };
+}
+function renderEdges() {
+  edgesG.replaceChildren(); labelsL.replaceChildren();
+  if (!chart) return;
+  const spokes = spokeGroups();
+  const groups = new Map();
+  for (const r of visibleRels()) { const k = [r.from, r.to].sort().join("|"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  renderKindbar();
+  for (const list of groups.values()) {
+    const n = list.length;
+    list.forEach((r, i) => {
+      const a = getChar(r.from), b = getChar(r.to); if (!a || !b) return;
+      const [p, q] = a.id < b.id ? [a, b] : [b, a];
+      const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+      const nx = -(q.y - p.y) / len, ny = (q.x - p.x) / len;
+      const off = (i - (n - 1) / 2) * 58;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const cx = mx + nx * off * 2, cy = my + ny * off * 2;
+      const lx = mx + nx * off, ly = my + ny * off;
+      const R = 47;
+      const ua = unit(cx - a.x, cy - a.y), ub = unit(cx - b.x, cy - b.y);
+      const s = { x: a.x + ua.x * R, y: a.y + ua.y * R }, t = { x: b.x + ub.x * R, y: b.y + ub.y * R };
+      const focus = sel ? (r.from === sel || r.to === sel) : null;
+      const sp = spokes.owner.get(r.id);
+      const g = sv("g", { class: "edge" + (focus === false ? " dim" : "") + (focus ? " hl" : "") + (sp ? " spoke" : "") });
+      const d = `M${s.x} ${s.y}Q${cx} ${cy} ${t.x} ${t.y}`;
+      const hit = sv("path", { d, class: "ehit", "data-rel": r.id });
+      if (sp) { const tt = sv("title"); tt.textContent = `${a.name || "Névtelen"} – ${b.name || "Névtelen"}: ${r.label}`; hit.append(tt); }
+      g.append(hit);
+      g.append(sv("path", { d, class: "eline", stroke: r.color, "stroke-dasharray": r.dashed ? "7 7" : null }));
+      if (r.dir === "to" || r.dir === "both") g.append(arrowHead(t, { x: -ub.x, y: -ub.y }, r.color));
+      if (r.dir === "both") g.append(arrowHead(s, { x: -ua.x, y: -ua.y }, r.color));
+      edgesG.append(g);
+      if (sp && !(focus && sel !== sp.hub)) return;   // küllő: a címke csak akkor, ha a túloldali karakter van kiválasztva
+      labelsL.append(el("div", {
+        class: "elabel" + (focus === false ? " dim" : "") + (r.label ? "" : " empty"), "data-rel": r.id,
+        style: `left:${lx}px;top:${ly}px;--c:${r.color}`, title: r.note || r.label || "Kapcsolat"
+      }, r.label || "·"));
+    });
+  }
+  // a küllők közös jelvénye a karakter neve alatt (kattintás: a karakter kapcsolatai)
+  const perHub = new Map();
+  for (const sp of spokes.groups) {
+    const h = getChar(sp.hub); if (!h) continue;
+    const i = perHub.get(h.id) || 0; perHub.set(h.id, i + 1);
+    const dim = sel && sel !== h.id && !sp.rels.some(r => r.from === sel || r.to === sel);
+    labelsL.append(el("div", {
+      class: "elabel hub" + (dim ? " dim" : ""), "data-hub": h.id,
+      style: `left:${h.x}px;top:${h.y + (h.title ? 96 : 82) + i * 26}px;--c:${sp.color}`,
+      title: `${h.name || "Névtelen"}: ${sp.rels.length} kapcsolat „${sp.label}” címkével. A vonalakról elrejtve, kattints egy karakterre a részletekért.`
+    }, sp.label, el("b", {}, "· " + sp.rels.length)));
+  }
+}
+
+/* ================= pointer interaction ================= */
+const pointers = new Map();
+let gesture = null;
+stage.addEventListener("pointerdown", e => {
+  if (e.button && e.button !== 0) return;
+  if (e.target.closest(".empty-state .btn")) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pointers.size === 2) {
+    const [p1, p2] = [...pointers.values()];
+    gesture = { type: "pinch", d: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, k: view.k, cx: (p1.x + p2.x) / 2, cy: (p1.y + p2.y) / 2, vx: view.x, vy: view.y };
+    return;
+  }
+  if (pointers.size > 2) return;
+  const nodeEl = e.target.closest(".node");
+  const relEl = e.target.closest("[data-rel]");
+  const hubEl = e.target.closest("[data-hub]");
+  if (hubEl && getChar(hubEl.dataset.hub)) {
+    menuTab = "rels";
+    const c = getChar(hubEl.dataset.hub);
+    gesture = { type: "node", id: c.id, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false };
+  } else if (nodeEl) {
+    const c = getChar(nodeEl.dataset.id);
+    gesture = { type: "node", id: c.id, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false };
+  } else if (relEl) {
+    gesture = { type: "rel", id: relEl.dataset.rel, sx: e.clientX, sy: e.clientY, moved: false };
+  } else {
+    gesture = { type: "pan", sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, moved: false };
+  }
+});
+stage.addEventListener("pointermove", e => {
+  if (connectFrom && !gesture) updateTempLine(e.clientX, e.clientY);
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const g = gesture; if (!g) return;
+  if (g.type === "pinch" && pointers.size >= 2) {
+    const [p1, p2] = [...pointers.values()];
+    const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    const r = stage.getBoundingClientRect();
+    const k2 = clamp(g.k * d / g.d, 0.15, 3);
+    const wx = (g.cx - r.left - g.vx) / g.k, wy = (g.cy - r.top - g.vy) / g.k;
+    const mx = (p1.x + p2.x) / 2 - r.left, my = (p1.y + p2.y) / 2 - r.top;
+    view = { k: k2, x: mx - wx * k2, y: my - wy * k2 };
+    applyView();
+    return;
+  }
+  const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+  if (!g.moved && Math.hypot(dx, dy) > 5) {
+    g.moved = true;
+    if (g.type === "pan") stage.classList.add("panning");
+  }
+  if (!g.moved) return;
+  if (g.type === "node") {
+    const c = getChar(g.id); if (!c) return;
+    c.x = Math.round(g.ox + dx / view.k); c.y = Math.round(g.oy + dy / view.k);
+    moveNodeEl(c); renderEdges(); positionMenu();
+    if (connectFrom) updateTempLine(e.clientX, e.clientY);
+  } else if (g.type === "pan") {
+    view.x = g.ox + dx; view.y = g.oy + dy; applyView();
+  }
+});
+function endPointer(e, cancelled) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  const g = gesture;
+  if (g && g.type === "pinch") { if (pointers.size < 2) { gesture = null; saveViewSoon(); } return; }
+  gesture = null;
+  stage.classList.remove("panning");
+  if (!g || cancelled) return;
+  if (g.type === "node") {
+    if (g.moved) touch();
+    else nodeClicked(g.id);
+  } else if (g.type === "rel") {
+    if (!g.moved) { const r = chart.rels.find(x => x.id === g.id); if (r) openRelEditor(r); }
+  } else if (g.type === "pan") {
+    if (g.moved) saveViewSoon();
+    else { if (connectFrom) cancelConnect(); else if (sel) closeMenu(); }
+  }
+}
+stage.addEventListener("pointerup", e => endPointer(e, false));
+stage.addEventListener("pointercancel", e => endPointer(e, true));
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const mouseWheel = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+  if (e.ctrlKey || e.metaKey || mouseWheel) {
+    zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)));
+  } else {
+    view.x -= e.deltaX; view.y -= e.deltaY; applyView(); saveViewSoon();
+  }
+}, { passive: false });
+
+function nodeClicked(id) {
+  if (connectFrom) {
+    if (id === connectFrom) return;
+    const from = connectFrom; cancelConnect();
+    openRelEditor(null, { from, to: id });
+    return;
+  }
+  if (sel === id) closeMenu(); else openMenu(id);
+}
+
+/* ---------- connect mode ---------- */
+function startConnect(id) {
+  const c = getChar(id); if (!c) return;
+  if (chart.chars.length < 2) { toast("Ehhez legalább két karakter kell."); return; }
+  connectFrom = id; closeMenu(true);
+  stage.classList.add("connecting");
+  const b = $("#banner");
+  b.replaceChildren(el("span", {}, "Kattints arra, akivel ", el("b", {}, c.name || "Névtelen"), " kapcsolatban áll"), el("button", { onclick: cancelConnect }, "Mégse"));
+  b.hidden = false;
+  renderNodes();
+}
+function cancelConnect() {
+  connectFrom = null; $("#banner").hidden = true; tempLine.setAttribute("hidden", ""); stage.classList.remove("connecting"); renderNodes();
+}
+function updateTempLine(cx, cy) {
+  const c = getChar(connectFrom); if (!c) return;
+  const p = toWorld(cx, cy);
+  tempLine.setAttribute("d", `M${c.x} ${c.y}L${p.x} ${p.y}`);
+  tempLine.removeAttribute("hidden");
+}
+
+/* ================= character menu ================= */
+function openMenu(id, tab) {
+  sel = id; if (tab) menuTab = tab;
+  buildMenu(); renderAll();
+  if (innerWidth < 640) { const c = getChar(id); if (c) centerOn(c); }
+  requestAnimationFrame(positionMenu);
+}
+function closeMenu(silent) {
+  sel = null; menu.hidden = true; menu.replaceChildren();
+  if (!silent) renderAll();
+}
+function swatchRow(current, onPick) {
+  const wrap = el("div", { class: "swatches" });
+  for (const col of PALETTE) wrap.append(el("button", { class: "sw" + (col === current ? " on" : ""), style: `--s:${col}`, title: col, type: "button", onclick: () => onPick(col) }));
+  const custom = el("label", { class: "sw custom" + (PALETTE.includes(current) ? "" : " on"), title: "Saját szín" },
+    el("input", { type: "color", value: current, oninput: e => onPick(e.target.value, true), onchange: e => onPick(e.target.value) }));
+  wrap.append(custom);
+  return wrap;
+}
+function buildMenu() {
+  const c = getChar(sel); if (!c) return closeMenu();
+  menu.style.setProperty("--c", c.color);
+  menu.replaceChildren();
+  // header
+  const avBtn = el("button", { class: "m-av", title: "Profilkép cseréje", type: "button" }, avatarInner(c), el("div", { class: "cam" }, "📷 Csere"));
+  avBtn.addEventListener("click", () => pickFiles(false, async files => {
+    const img = await processImage(files[0], 512); if (!img) return;
+    c.avatar = img; touch(); renderNodes(); buildMenu();
+  }));
+  const nameIn = el("input", { class: "m-name", value: c.name, placeholder: "Név", maxlength: "80" });
+  nameIn.addEventListener("input", () => { c.name = nameIn.value; touch(); renderNodes(); });
+  const titleIn = el("input", { class: "m-title", value: c.title, placeholder: "Titulus / rövid megjegyzés", maxlength: "120" });
+  titleIn.addEventListener("input", () => { c.title = titleIn.value; touch(); renderNodes(); });
+  menu.append(el("div", { class: "m-head" }, avBtn, el("div", { class: "m-names" }, nameIn, titleIn),
+    el("button", { class: "btn icon ghost m-x", title: "Bezárás", onclick: () => closeMenu() }, "✕")));
+  // tools
+  menu.append(el("div", { class: "m-tools" },
+    swatchRow(c.color, (col, live) => { c.color = col; menu.style.setProperty("--c", col); touch(); renderNodes(); if (!live) buildMenu(); }),
+    el("div", { class: "spacer" }),
+    el("button", { class: "btn", title: "A karakter oldala a Világ-wikiben (ha még nincs, létrehozza a leírással)", onclick: () => openInWiki(c) }, "📖 Wiki"),
+    el("button", { class: "btn", title: "Kösd össze valakivel", onclick: () => startConnect(c.id) }, "🔗 Kapcsolat")
+  ));
+  // tabs
+  const relCount = chart.rels.filter(r => r.from === c.id || r.to === c.id).length;
+  const evCount = chart.timeline.events.filter(e => e.chars.includes(c.id)).length;
+  const tabs = [["desc", "Leírás"], ["fields", "Adatok", c.fields.length], ["gallery", "Képek", c.gallery.length], ["rels", "Kapcsolatok", relCount], ["tl", "Idővonal", evCount], ["more", "⋯"]];
+  menu.append(el("div", { class: "tabs" }, tabs.map(([k, t, n]) =>
+    el("button", { class: "tab" + (menuTab === k ? " on" : ""), onclick: () => { menuTab = k; buildMenu(); positionMenu(); } }, t, n ? el("span", { class: "cnt" }, n) : null))));
+  const body = el("div", { class: "m-body" });
+  menu.append(body);
+  ({ desc: tabDesc, fields: tabFields, gallery: tabGallery, rels: tabRels, tl: tabTimeline, more: tabMore }[menuTab] || tabDesc)(c, body);
+  menu.hidden = false;
+}
+function tabDesc(c, body) {
+  const ta = el("textarea", { placeholder: "Írj ide bármit a karakterről: háttértörténet, személyiség, kinézet…", value: c.desc });
+  ta.addEventListener("input", () => { c.desc = ta.value; touch(); });
+  body.append(ta, el("div", { class: "hint" }, "Automatikusan mentődik."));
+}
+function tabFields(c, body) {
+  const list = el("div", { class: "fields" });
+  const draw = () => {
+    list.replaceChildren();
+    if (!c.fields.length) list.append(el("div", { class: "hint", style: "margin:0 2px 4px" }, "Saját mezők — te döntöd el, mi legyen (pl. kor, faj, születésnap…)."));
+    c.fields.forEach((f, i) => {
+      const k = el("input", { class: "k", value: f.k, placeholder: "Mező" });
+      const v = el("input", { value: f.v, placeholder: "Érték" });
+      k.addEventListener("input", () => { f.k = k.value; touch(); });
+      v.addEventListener("input", () => { f.v = v.value; touch(); });
+      list.append(el("div", { class: "field" }, k, v, el("button", { class: "xbtn", title: "Mező törlése", onclick: () => { c.fields.splice(i, 1); touch(); draw(); updateTabCounts(); } }, "×")));
+    });
+  };
+  draw();
+  body.append(list, el("button", { class: "btn addrow", onclick: () => {
+    c.fields.push({ k: "", v: "" }); touch(); draw(); updateTabCounts();
+    const ins = list.querySelectorAll("input.k"); ins[ins.length - 1]?.focus();
+  } }, "+ Új mező"));
+}
+function updateTabCounts() { const s = menu.querySelector(".m-body")?.scrollTop; buildMenu(); const b = menu.querySelector(".m-body"); if (b && s) b.scrollTop = s; }
+function tabGallery(c, body) {
+  const grid = el("div", { class: "gallery" });
+  const add = el("label", { class: "g add", title: "Képek hozzáadása" }, "+ Kép",
+    el("input", { type: "file", accept: "image/*", multiple: true, onchange: async e => {
+      const files = [...e.target.files]; e.target.value = "";
+      if (!files.length) return;
+      const ph = files.map(() => el("div", { class: "g loading" }, el("div", { class: "spin" })));
+      ph.forEach(p => grid.append(p));
+      for (const f of files) {
+        const img = await processImage(f, 1400);
+        if (img) { c.gallery.push({ id: newId("g"), url: img.url, assetId: img.assetId || null, caption: "" }); touch(); }
+      }
+      if (sel === c.id && menuTab === "gallery") buildMenu();
+    } }));
+  grid.append(add);
+  c.gallery.forEach((g, i) => grid.append(el("button", { class: "g", title: g.caption || "", onclick: () => openLightbox(c, i) }, el("img", { src: safeUrl(g.url), alt: g.caption || "", loading: "lazy" }))));
+  body.append(grid);
+  if (!c.gallery.length) body.append(el("div", { class: "hint" }, "Rajzok, referenciák, moodboard — bármi mehet ide. Kattints egy képre a nagyításhoz."));
+}
+function dirGlyph(r, meIsFrom) {
+  if (r.dir === "both") return "↔"; if (r.dir === "none") return "—";
+  return meIsFrom ? "→" : "←";
+}
+function miniAv(o) { return el("div", { class: "mini", style: `--oc:${o.color}` }, avatarInner(o)); }
+function tabRels(c, body) {
+  const mine = chart.rels.filter(r => r.from === c.id || r.to === c.id);
+  const list = el("div", { class: "rlist" });
+  if (!mine.length) list.append(el("div", { class: "hint", style: "margin:0 2px" }, "Még nincs kapcsolata. Adj hozzá egyet lent, vagy a 🔗 gombbal kattints rá valakire a térképen."));
+  for (const r of mine) {
+    const other = getChar(r.from === c.id ? r.to : r.from);
+    list.append(el("button", { class: "rrow", onclick: () => openRelEditor(r) },
+      miniAv(other),
+      el("div", { class: "grow" },
+        el("span", { class: "dirg" }, dirGlyph(r, r.from === c.id)),
+        el("span", { class: "who" }, other.name || "Névtelen"),
+        r.label ? el("span", { class: "pill", style: `--pc:${r.color}` }, r.label) : null),
+      el("span", { class: "dirg", title: "Ugrás", onclick: e => { e.stopPropagation(); openMenu(other.id); centerOn(other); } }, "↗")
+    ));
+  }
+  body.append(list, el("div", { class: "m-foot" },
+    el("button", { class: "btn", onclick: () => openRelEditor(null, { from: c.id }) }, "+ Új kapcsolat"),
+    el("button", { class: "btn ghost", onclick: () => startConnect(c.id) }, "🔗 Kattintással")
+  ));
+}
+// A karakter eseményei időrendben; kattintásra átvált az idővonalra, rá kiemelve
+function tabTimeline(c, body) {
+  const evs = chart.timeline.events.filter(e => e.chars.includes(c.id)).sort((a, b) => a.year - b.year);
+  const list = el("div", { class: "rlist" });
+  if (!evs.length) list.append(el("div", { class: "hint", style: "margin:0 2px" }, "Még nem szerepel egy eseményben sem. Vegyél fel egyet lent, vagy az Idővonal nézetben."));
+  for (const e of evs) list.append(el("button", { class: "rrow", title: "Megnyitás az idővonalon", onclick: () => { tlFocus = c.id; setMode("tl"); tlReveal(e); } },
+    el("span", { class: "pill", style: `--pc:${e.color}` }, evDate(e)),
+    el("div", { class: "grow" }, el("span", { class: "who" }, e.title || "Névtelen esemény")),
+    el("span", { class: "dirg" }, "↗")));
+  body.append(list, el("div", { class: "m-foot" },
+    el("button", { class: "btn", onclick: () => openEventEditor(null, { chars: [c.id] }) }, "+ Új esemény vele"),
+    evs.length ? el("button", { class: "btn ghost", onclick: () => { tlFocus = c.id; setMode("tl"); tlReveal(evs[0]); } }, "⏳ Idővonalon") : null
+  ));
+}
+function tabMore(c, body) {
+  body.append(
+    el("div", { class: "rlist" },
+      el("button", { class: "rrow", onclick: () => duplicateChar(c) }, "📄 ", el("span", { class: "who" }, "Karakter másolása")),
+      el("button", { class: "rrow", onclick: () => { centerOn(c); } }, "🎯 ", el("span", { class: "who" }, "Középre a térképen")),
+      el("button", { class: "rrow", onclick: () => { closeMenu(true); openFamilyCard(c.id); } }, "👪 ", el("span", { class: "who" }, "Családja (rokonok megadása)")),
+      el("button", { class: "rrow", onclick: () => { ftFocus = c.id; setMode("fam"); ftCenterOn(c.id); } }, "🌳 ", el("span", { class: "who" }, "Megnézem a családfán")),
+      c.gallery.length ? el("button", { class: "rrow", onclick: () => openAvatarCrop(c) }, "🎯 ", el("span", { class: "who" }, "Profilkép igazítása (kivágás a Képek első képéből)")) : null,
+      c.avatar ? el("button", { class: "rrow", onclick: () => { c.avatar = null; touch(); renderNodes(); buildMenu(); } }, "🖼️ ", el("span", { class: "who" }, "Profilkép eltávolítása")) : null,
+      el("button", { class: "rrow", style: "color:var(--danger)", onclick: () => deleteChar(c) }, "🗑️ ", el("span", { class: "who" }, "Karakter törlése"))
+    )
+  );
+}
+function positionMenu() {
+  if (menu.hidden || !sel) return;
+  const c = getChar(sel); if (!c) return;
+  if (innerWidth < 640) { menu.classList.add("sheet"); menu.classList.remove("above"); menu.style.left = menu.style.top = ""; return; }
+  menu.classList.remove("sheet");
+  const r = stage.getBoundingClientRect();
+  const sx = r.left + view.x + c.x * view.k;
+  const below = r.top + view.y + (c.y + (c.title ? 82 : 68)) * view.k;
+  const above = r.top + view.y + (c.y - 44) * view.k;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  const left = clamp(sx - w / 2, 8, innerWidth - w - 8);
+  let top = below + 12, isAbove = false;
+  if (top + h > innerHeight - 8) {
+    if (above - 12 - h > r.top + 6) { top = above - 12 - h; isAbove = true; }
+    else top = Math.max(r.top + 8, innerHeight - 8 - h);
+  }
+  menu.style.left = left + "px"; menu.style.top = top + "px";
+  menu.classList.toggle("above", isAbove);
+  menu.style.setProperty("--ax", clamp(sx - left, 26, w - 26) + "px");
+}
+addEventListener("resize", () => { positionMenu(); });
+
+/* ================= character ops ================= */
+// Szabad hely a nézet közepe körül (spirálban kifelé, hogy ne fedjék egymást)
+function freeSpot() {
+  const r = stage.getBoundingClientRect();
+  let p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  for (let i = 0; i < 60 && chart.chars.some(o => Math.hypot(o.x - p.x, (o.y - p.y) * 1.3) < 170); i++) {
+    const a = i * 2.4, d = 140 + i * 14; p = { x: p.x + Math.cos(a) * d * .5, y: p.y + Math.sin(a) * d * .5 };
+  }
+  return { x: Math.round(p.x), y: Math.round(p.y) };
+}
+function addCharModal() {
+  const state = { name: "", color: PALETTE[chart.chars.length % PALETTE.length], avatar: null };
+  const nameIn = el("input", { class: "inp", placeholder: "A karakter neve", maxlength: "80" });
+  const avBox = el("button", { class: "m-av", type: "button", style: `--c:${state.color}` });
+  const drawAv = () => { avBox.style.setProperty("--c", state.color); avBox.replaceChildren(state.avatar ? el("img", { src: safeUrl(state.avatar.url) }) : document.createTextNode("📷")); };
+  drawAv();
+  avBox.addEventListener("click", () => pickFiles(false, async f => { const img = await processImage(f[0], 512); if (img) { state.avatar = img; drawAv(); } }));
+  const swHolder = el("div");
+  const drawSw = () => swHolder.replaceChildren(swatchRow(state.color, (col, live) => { state.color = col; drawAv(); if (!live) drawSw(); }));
+  drawSw();
+  const m = modal("Új karakter", [
+    el("label", { class: "l" }, "Név"), nameIn,
+    el("label", { class: "l" }, "Profilkép (opcionális)"),
+    el("div", { class: "avpick" }, avBox, el("div", { class: "hint", style: "margin:0" }, "Kattints a körre, és válassz képet.")),
+    el("label", { class: "l" }, "Szín"), swHolder
+  ], [
+    el("button", { class: "btn", onclick: () => m.close() }, "Mégse"),
+    el("button", { class: "btn primary", onclick: create }, "Hozzáadás")
+  ]);
+  nameIn.addEventListener("keydown", e => { if (e.key === "Enter") create(); });
+  setTimeout(() => nameIn.focus(), 50);
+  function create() {
+    const name = nameIn.value.trim();
+    if (!name) { nameIn.focus(); nameIn.style.borderColor = "var(--danger)"; return; }
+    const p = freeSpot();
+    const c = { id: newId("c"), name, title: "", x: p.x, y: p.y, color: state.color, avatar: state.avatar, desc: "", fields: [], gallery: [] };
+    chart.chars.push(c); touch(); m.close();
+    menuTab = "desc"; openMenu(c.id);
+  }
+}
+function duplicateChar(c) {
+  const d = JSON.parse(JSON.stringify(c));
+  d.id = newId("c"); d.name = (c.name || "Névtelen") + " (másolat)"; d.x += 150; d.y += 30; delete d.gid;
+  d.gallery.forEach(g => g.id = newId("g"));
+  chart.chars.push(d); touch(); openMenu(d.id); toast("Karakter lemásolva (kapcsolatok nélkül).");
+}
+async function deleteChar(c) {
+  const n = chart.rels.filter(r => r.from === c.id || r.to === c.id).length;
+  const ok = await confirmDialog(`Biztosan törlöd: ${c.name || "Névtelen"}?`, n ? `A ${n} kapcsolata is törlődik. Ez nem vonható vissza.` : "Ez nem vonható vissza.", "Törlés");
+  if (!ok) return;
+  const ch = chart, idx = ch.chars.indexOf(c);
+  const rels = ch.rels.filter(r => r.from === c.id || r.to === c.id);
+  ch.chars = ch.chars.filter(x => x.id !== c.id);
+  ch.rels = ch.rels.filter(r => r.from !== c.id && r.to !== c.id);
+  touch(ch); closeMenu();
+  undoToast(`Törölve: ${c.name || "Névtelen"}`, () => {
+    if (ch.chars.some(x => x.id === c.id)) return;
+    ch.chars.splice(Math.min(idx, ch.chars.length), 0, c);
+    const ids = new Set(ch.chars.map(x => x.id));
+    ch.rels.push(...rels.filter(r => ids.has(r.from) && ids.has(r.to)));
+    touch(ch); if (chart === ch) renderAll();
+  });
+}
+
+// Levétel kérdés nélkül (ha még nincs kapcsolata / eseménye), visszavonhatóan
+function removeQuiet(c) {
+  const ch = chart, idx = ch.chars.indexOf(c);
+  if (idx < 0) return;
+  ch.chars.splice(idx, 1); touch(ch);
+  if (sel === c.id) closeMenu(true);
+  renderAll();
+  undoToast(`Levéve a térképről: ${c.name || "Névtelen"}`, () => {
+    if (ch.chars.includes(c)) return;
+    ch.chars.splice(Math.min(idx, ch.chars.length), 0, c); touch(ch); if (chart === ch) renderAll();
+  });
+}
+
+/* ================= Arcképcsarnokból ================= */
+// Ugyanaz a böngésző-tároló, mint az Arcképcsarnoké ("karakterkartyak" IndexedDB), csak olvassuk.
+// A felvett karakter a csarnok-azonosítóját (gid) megjegyzi: így látszik, ki van már a térképen.
+const GALLERY_ACCENTS = { brass: "#c6a15b", blood: "#c9524d", ember: "#d9803f", moss: "#5fa883", frost: "#6b9fd1", arcane: "#a57ad6", ash: "#a3a7ab" };
+function openGalleryDb() {
+  return new Promise(res => {
+    let created = false, r;
+    try { r = indexedDB.open("karakterkartyak"); } catch (e) { return res(null); }
+    r.onupgradeneeded = () => { created = true; r.transaction.abort(); };   // ha még nincs ilyen adatbázis, ne hozzunk létre üreset
+    r.onsuccess = () => { if (created) { r.result.close(); res(null); } else res(r.result); };
+    r.onerror = () => res(null);
+  });
+}
+const idbReq = (db, store, fn) => new Promise(res => {
+  try { const q = fn(db.transaction(store).objectStore(store)); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); }
+});
+const onMapByGid = gid => chart && chart.chars.find(c => c.gid === gid);
+const galleryColor = g => okColor(GALLERY_ACCENTS[g.accent]);
+const gallerySub = g => g.epithet || [g.race, g.role].filter(Boolean).join(" · ");
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+// Kerek profilkép kivágása: { x, y } a négyzet bal felső sarka a kép arányában, s = oldalhossz a rövidebb oldal arányában.
+// Alapból a bal felső rész (a karakterlapokon ott áll a fő alak, felül a feje); a 🎯 igazítással bármikor átállítható.
+function cropGuess(w, h) {
+  const wide = w / h > 1.3, m = Math.min(w, h), s = Math.round(m * (wide ? .36 : .3));
+  const cx = w * (wide ? .2 : .16), cy = h * .01 + s / 2;
+  return { x: clamp(cx - s / 2, 0, w - s) / w, y: clamp(cy - s / 2, 0, h - s) / h, s: s / m };
+}
+function fixCrop(crop, w, h) {
+  const m = Math.min(w, h), ok = crop && [crop.x, crop.y, crop.s].every(Number.isFinite);
+  const c = ok ? { ...crop } : cropGuess(w, h);
+  c.s = clamp(c.s, .08, 1);
+  c.x = clamp(c.x, 0, 1 - c.s * m / w); c.y = clamp(c.y, 0, 1 - c.s * m / h);
+  return c;
+}
+function cropToAvatar(img, crop) {
+  const w = img.naturalWidth, h = img.naturalHeight, c = fixCrop(crop, w, h), side = c.s * Math.min(w, h), out = Math.max(1, Math.min(384, Math.round(side)));
+  const cv = document.createElement("canvas"); cv.width = cv.height = out;
+  cv.getContext("2d").drawImage(img, c.x * w, c.y * h, side, side, 0, 0, out, out);
+  const u = cv.toDataURL("image/webp", 0.86);
+  return u.startsWith("data:image/webp") ? u : cv.toDataURL("image/jpeg", 0.88);
+}
+// A profilkép kivágásának igazítása a Képek fül első képéből (a csarnokból felvett karakternél ez a teljes kép)
+async function openAvatarCrop(c) {
+  const src = c.gallery[0] && safeUrl(c.gallery[0].url);
+  if (!src) { toast("Ehhez előbb tölts fel egy képet a Képek fülre."); return; }
+  let img; try { img = await loadImg(src); } catch (e) { toast("Nem sikerült betölteni a képet."); return; }
+  const w = img.naturalWidth, h = img.naturalHeight, m0 = Math.min(w, h);
+  let crop = fixCrop(c.avatarCrop, w, h);
+  const ring = el("div", { class: "ring" });
+  const box = el("div", { class: "cropbox" }, el("img", { src, alt: "", draggable: "false" }), ring);
+  const size = el("input", { type: "range", min: "0.08", max: "1", step: "0.005", value: crop.s, style: "width:100%" });
+  const draw = () => { crop = fixCrop(crop, w, h); ring.style.cssText = `left:${crop.x * 100}%;top:${crop.y * 100}%;width:${crop.s * m0 / w * 100}%;height:${crop.s * m0 / h * 100}%`; };
+  const resize = s => { const cx = crop.x + crop.s * m0 / w / 2, cy = crop.y + crop.s * m0 / h / 2; crop.s = clamp(s, .08, 1); crop.x = cx - crop.s * m0 / w / 2; crop.y = cy - crop.s * m0 / h / 2; size.value = crop.s; draw(); };
+  size.addEventListener("input", () => resize(+size.value));
+  let drag = null;
+  box.addEventListener("pointerdown", e => {
+    e.preventDefault(); box.setPointerCapture(e.pointerId);
+    const r = box.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    const sw = crop.s * m0 / w, sh = crop.s * m0 / h;
+    if (!(fx >= crop.x && fx <= crop.x + sw && fy >= crop.y && fy <= crop.y + sh)) { crop.x = fx - sw / 2; crop.y = fy - sh / 2; draw(); }   // mellé kattintva odaugrik
+    drag = { sx: e.clientX, sy: e.clientY, ox: crop.x, oy: crop.y, r };
+  });
+  box.addEventListener("pointermove", e => { if (!drag) return; crop.x = drag.ox + (e.clientX - drag.sx) / drag.r.width; crop.y = drag.oy + (e.clientY - drag.sy) / drag.r.height; draw(); });
+  const stop = () => { drag = null; };
+  box.addEventListener("pointerup", stop); box.addEventListener("pointercancel", stop);
+  box.addEventListener("wheel", e => { e.preventDefault(); resize(crop.s * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  const m = modal("Profilkép igazítása", [
+    box,
+    el("label", { class: "l" }, "Méret"), size,
+    el("div", { class: "hint" }, "Húzd a kört az arcra (vagy kattints oda), a méretet a csúszkával vagy görgővel állítsd.")
+  ], [
+    el("button", { class: "btn left", type: "button", onclick: () => { crop = cropGuess(w, h); size.value = crop.s; draw(); } }, "Alaphelyzet"),
+    el("button", { class: "btn", type: "button", onclick: () => m.close() }, "Mégse"),
+    el("button", { class: "btn primary", type: "button", onclick: () => {
+      c.avatar = { url: cropToAvatar(img, crop) }; c.avatarCrop = { ...crop };
+      touch(); renderNodes(); if (sel === c.id) buildMenu(); m.close(); toast("Profilkép frissítve ✨");
+    } }, "Mentés")
+  ]);
+  m.el.classList.add("wide");
+  draw();
+}
+// Ami a csarnokból jön. A karakter megjegyzi (gsnap), így frissítéskor látszik, mit írtál át azóta az OCRC-ben.
+const GALLERY_FIELDS = ["Faj", "Szerep / kaszt", "Kor", "Lakhely"];
+function galleryParts(g) {
+  const vals = [g.race, g.role, g.age, g.home];
+  const f = {}; GALLERY_FIELDS.forEach((k, i) => { const v = String(vals[i] || "").trim(); if (v) f[k] = String(vals[i]); });
+  return {
+    name: String(g.name || "Névtelen").slice(0, 80), title: String(gallerySub(g)).slice(0, 120), color: galleryColor(g),
+    desc: [g.desc, g.ability ? "Könyvtári képesség:\n" + g.ability : ""].filter(Boolean).join("\n\n"), f
+  };
+}
+function charFromGallery(g, avatar, full, crop) {
+  const parts = galleryParts(g), p = freeSpot(), gimg = newId("g");
+  return {
+    id: newId("c"), gid: g.id, name: parts.name, title: parts.title,
+    x: p.x, y: p.y, color: parts.color, avatar: avatar ? { url: avatar } : null, avatarCrop: crop || null, desc: parts.desc,
+    fields: Object.entries(parts.f).map(([k, v]) => ({ k, v })),
+    gallery: full ? [{ id: gimg, url: full, caption: parts.name }] : [], gimg: full ? gimg : null, gsnap: parts
+  };
+}
+// Frissítés a csarnokból: csak azt cseréli, amit a felvétel óta nem írtál át (a régebbi, gsnap nélküli karaktereknél mindent).
+// Visszaadja: { changed, kept } — kept: a mezők, amelyeket meghagyott, mert átírtad.
+async function refreshFromGallery(c, g, full) {
+  const parts = galleryParts(g), snap = c.gsnap && typeof c.gsnap === "object" ? c.gsnap : null;
+  let changed = 0; const kept = [];
+  for (const [key, label] of [["name", "név"], ["title", "alcím"], ["desc", "leírás"], ["color", "szín"]]) {
+    if (c[key] === parts[key]) continue;
+    if (!snap || c[key] === snap[key]) { c[key] = parts[key]; changed++; }
+    else if (snap[key] !== parts[key]) kept.push(label);
+  }
+  for (const k of GALLERY_FIELDS) {
+    const cur = c.fields.find(f => f.k === k), now = parts.f[k] || "", was = snap && snap.f ? (snap.f[k] || "") : null;
+    if ((cur ? cur.v : "") === now) continue;
+    if (was === null || (cur ? cur.v : "") === was) {
+      if (!now) c.fields = c.fields.filter(f => f !== cur);
+      else if (cur) cur.v = now; else c.fields.push({ k, v: now });
+      changed++;
+    } else if (was !== now) kept.push(k);
+  }
+  if (full) {
+    const item = c.gallery.find(x => x.id === c.gimg);
+    if (!item || item.url !== full || !c.avatar) {
+      if (item) item.url = full; else { const gimg = newId("g"); c.gallery.unshift({ id: gimg, url: full, caption: parts.name }); c.gimg = gimg; }
+      try { const img = await loadImg(full); const crop = fixCrop(c.avatarCrop, img.naturalWidth, img.naturalHeight); c.avatar = { url: cropToAvatar(img, crop) }; c.avatarCrop = crop; } catch (e) { console.warn(e); }
+      changed++;
+    }
+  }
+  c.gsnap = parts;
+  return { changed, kept };
+}
+async function openGalleryPicker() {
+  if (!chart) return;
+  if (mode !== "map") setMode("map");
+  if (connectFrom) cancelConnect();
+  const db = await openGalleryDb();
+  let list = db && db.objectStoreNames.contains("chars") ? (await idbReq(db, "chars", s => s.getAll())) || [] : [];
+  list = list.filter(g => g && g.id && g.name)
+    .sort((a, b) => (b.marked === true) - (a.marked === true) || String(a.name).localeCompare(String(b.name), "hu"));
+  const ch = chart;
+  let added = 0;
+  const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const grid = el("div", { class: "gpick" });
+  const q = el("input", { class: "inp", type: "search", placeholder: "Keresés név alapján…", autocomplete: "off" });
+  const count = el("span", { class: "hint", style: "margin:0;white-space:nowrap" });
+  const allBtn = el("button", { class: "btn left", type: "button", title: "Mindenki felkerül, aki még nincs a térképen" });
+  const refBtn = el("button", { class: "btn", type: "button", title: "A térképen lévő csarnokbeli karakterek frissítése (kép, név, adatok, leírás). Amit itt átírtál, azt nem bántja." }, "🔄 Frissítés");
+  refBtn.addEventListener("click", async () => {
+    if (chart !== ch) return;
+    refBtn.disabled = true;
+    let n = 0, fields = 0; const kept = [];
+    for (const g of list) {
+      const c = onMapByGid(g.id); if (!c) continue;
+      const rec = db ? await idbReq(db, "images", s => s.get(g.id)) : null;
+      const r = await refreshFromGallery(c, g, rec && safeUrl(rec.data) ? rec.data : null);
+      if (r.changed) { n++; fields += r.changed; }
+      if (r.kept.length) kept.push(`${c.name}: ${r.kept.join(", ")}`);
+    }
+    refBtn.disabled = false;
+    if (n || kept.length) touch(ch);
+    renderAll(); if (sel) buildMenu(); draw();
+    toast(n ? `🔄 ${n} karakter frissítve` + (kept.length ? ` · meghagyva, mert átírtad: ${kept.join("; ")}` : "") : kept.length ? `Nincs új adat · meghagyva, mert átírtad: ${kept.join("; ")}` : "Minden naprakész, nincs mit frissíteni.", kept.length ? 7000 : 3500);
+  });
+  const draw = () => {
+    grid.replaceChildren();
+    const words = fold(q.value).split(/\s+/).filter(Boolean);
+    const shown = list.filter(g => words.every(w => fold(g.name).includes(w)));
+    if (!list.length) grid.append(el("div", { class: "empty" }, "Az Arcképcsarnokban még nincs karakter. Előbb vegyél fel egyet ott (főmenü 5)."));
+    else if (!shown.length) grid.append(el("div", { class: "empty" }, "Nincs ilyen nevű karakter."));
+    for (const g of shown) grid.append(card(g));
+    const missing = list.filter(g => !onMapByGid(g.id)).length;
+    count.textContent = list.length ? `${list.length - missing} / ${list.length} a térképen` : "";
+    allBtn.textContent = `+ Mindenki (${missing})`; allBtn.hidden = !missing;
+    refBtn.hidden = missing === list.length;
+  };
+  const card = g => {
+    const on = !!onMapByGid(g.id), thumb = safeUrl(g.thumb);
+    const b = el("button", { type: "button", class: "pc" + (on ? " on" : ""), style: `--c:${galleryColor(g)}`, "data-gid": g.id,
+      title: on ? "A térképen van. Kattints a levételhez." : "Kattints, és felkerül a térképre" },
+      g.marked === true ? el("span", { class: "bm", title: "Fontos karakter" }, "🔖") : null,
+      el("div", { class: "ph" }, thumb ? el("img", { src: thumb, alt: "", draggable: "false" }) : initials(g.name)),
+      el("div", { class: "nm" }, g.name),
+      gallerySub(g) ? el("div", { class: "sub" }, gallerySub(g)) : null);
+    b.addEventListener("click", () => toggle(g, b));
+    return b;
+  };
+  const add = async (g, b) => {
+    if (b) b.classList.add("busy");
+    let avatar = null, full = null, crop = null;
+    try {
+      const rec = db ? await idbReq(db, "images", s => s.get(g.id)) : null;
+      full = rec && safeUrl(rec.data) ? rec.data : null;
+      const src = full || safeUrl(g.thumb);
+      if (src) { const img = await loadImg(src); crop = cropGuess(img.naturalWidth, img.naturalHeight); avatar = cropToAvatar(img, crop); }
+    } catch (e) { console.warn(e); }
+    if (chart !== ch || onMapByGid(g.id)) return false;
+    ch.chars.push(charFromGallery(g, avatar, full, full ? crop : null));
+    added++; touch(ch);
+    return true;
+  };
+  const toggle = async (g, b) => {
+    if (chart !== ch) return;
+    const existing = onMapByGid(g.id);
+    if (existing) {
+      const linked = ch.rels.some(r => r.from === existing.id || r.to === existing.id) || ch.timeline.events.some(e => e.chars.includes(existing.id));
+      if (linked) await deleteChar(existing);   // vannak kapcsolatai: rákérdez
+      else removeQuiet(existing);
+    } else await add(g, b);
+    renderAll(); draw();
+  };
+  allBtn.addEventListener("click", async () => {
+    allBtn.disabled = true;
+    for (const g of list) if (!onMapByGid(g.id)) await add(g, grid.querySelector(`.pc[data-gid="${CSS.escape(g.id)}"]`));
+    allBtn.disabled = false; renderAll(); draw();
+  });
+  q.addEventListener("input", draw);
+  const m = modal("Felvétel az Arcképcsarnokból", [
+    el("div", { class: "gp-top" }, q, count),
+    grid,
+    el("div", { class: "hint", style: "margin-top:10px" }, "Kattints egy karakterre: azonnal felkerül a térképre a képével, leírásával és adataival. Még egy kattintás leveszi. Utána kattints rá a térképen, és a 🔗 Kapcsolat gombbal kösd össze bárkivel. Ha a kerek kép nem az arcot mutatja: a karakter ⋯ fülén 🎯 Profilkép igazítása.")
+  ], [allBtn, refBtn, el("button", { class: "btn primary", type: "button", onclick: () => m.close() }, "Kész")]);
+  m.el.classList.add("wide");
+  draw();
+  setTimeout(() => q.focus(), 50);
+  const obs = new MutationObserver(() => {
+    if (m.el.isConnected) return;
+    obs.disconnect();
+    if (db) db.close();
+    if (added && chart === ch) { renderAll(); fitView(); toast("Kösd össze őket: kattints egy karakterre, majd 🔗 Kapcsolat.", 4200); }
+  });
+  obs.observe(document.body, { childList: true });
+}
+
+/* ================= automatikus elrendezés ================= */
+// A legtöbb kapcsolattal rendelkező karakter (ha legalább 3 kapcsolata van) középre kerül, a többiek egy körre.
+// Akik egymással kapcsolatban állnak (a központ nélkül egy csoport), egymás mellé, láncban kerülnek a körön,
+// a csoportok között kis hézaggal. A sorrend a karakterek mostani irányát követi a középhez képest.
+function layoutPositions() {
+  const ids = chart.chars.map(c => c.id), pos = new Map(chart.chars.map(c => [c.id, c]));
+  const adj = new Map(ids.map(id => [id, new Set()]));
+  for (const r of chart.rels) if (adj.has(r.from) && adj.has(r.to)) { adj.get(r.from).add(r.to); adj.get(r.to).add(r.from); }
+  const best = ids.reduce((a, b) => adj.get(b).size > adj.get(a).size ? b : a);
+  const hub = adj.get(best).size >= 3 ? best : null;
+  const cx0 = chart.chars.reduce((s, c) => s + c.x, 0) / ids.length, cy0 = chart.chars.reduce((s, c) => s + c.y, 0) / ids.length;
+  const center = hub ? pos.get(hub) : { x: cx0, y: cy0 };
+  const angOf = id => { const c = pos.get(id); return Math.atan2(c.y - center.y, c.x - center.x); };
+  const inner = (id, set) => [...adj.get(id)].filter(w => set.has(w) && w !== hub).length;
+  const bfs = (start, allowed) => {
+    const out = [], seen = new Set([start]), q = [start];
+    while (q.length) {
+      const v = q.shift(); out.push(v);
+      [...adj.get(v)].filter(w => w !== hub && allowed(w) && !seen.has(w)).sort((a, b) => adj.get(a).size - adj.get(b).size).forEach(w => { seen.add(w); q.push(w); });
+    }
+    return out;
+  };
+  const done = new Set(hub ? [hub] : []), clusters = [];
+  for (const s of ids.filter(id => id !== hub).sort((a, b) => angOf(a) - angOf(b))) {
+    if (done.has(s)) continue;
+    const comp = new Set(bfs(s, w => !done.has(w)));
+    const start = [...comp].sort((a, b) => inner(a, comp) - inner(b, comp) || angOf(a) - angOf(b))[0];   // lánc végéről indul
+    const order = bfs(start, w => comp.has(w));
+    order.forEach(id => done.add(id)); clusters.push(order);
+  }
+  const GAP = clusters.length > 1 ? 0.6 : 0, SPACING = 250;
+  const slots = clusters.reduce((s, c) => s + c.length, 0) + clusters.length * GAP;
+  const R = Math.max(hub ? 320 : 240, slots * SPACING / (2 * Math.PI));
+  const out = new Map();
+  if (hub) out.set(hub, { x: center.x, y: center.y });
+  let a = clusters.length ? angOf(clusters[0][0]) : 0;
+  const step = 2 * Math.PI / Math.max(slots, 1);
+  for (const cl of clusters) {
+    // 3+ fős csoportban minden második tag kicsit beljebb: így a nem szomszédos tagok vonala nem fut át a középsőn
+    cl.forEach((id, j) => {
+      const rr = cl.length >= 3 && j % 2 === 1 ? R - Math.min(170, R * .3) : R;
+      out.set(id, { x: Math.round(center.x + Math.cos(a) * rr), y: Math.round(center.y + Math.sin(a) * rr) }); a += step;
+    });
+    a += GAP * step;
+  }
+  return out;
+}
+let layoutAnim = 0;
+function autoLayout() {
+  if (!chart || chart.chars.length < 2) { toast("Ehhez legalább két karakter kell."); return; }
+  if (connectFrom) cancelConnect();
+  const ch = chart, old = new Map(ch.chars.map(c => [c.id, { x: c.x, y: c.y }])), target = layoutPositions();
+  const animateTo = (to, after) => {
+    cancelAnimationFrame(layoutAnim);
+    const from = new Map(ch.chars.map(c => [c.id, { x: c.x, y: c.y }])), t0 = performance.now(), dur = 550;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      for (const c of ch.chars) { const f = from.get(c.id), t = to.get(c.id); if (!f || !t) continue; c.x = Math.round(f.x + (t.x - f.x) * e); c.y = Math.round(f.y + (t.y - f.y) * e); if (chart === ch) moveNodeEl(c); }
+      if (chart === ch) { renderEdges(); positionMenu(); }
+      if (k < 1) layoutAnim = requestAnimationFrame(tick); else { touch(ch); if (after) after(); }
+    };
+    layoutAnim = requestAnimationFrame(tick);
+  };
+  animateTo(target, () => { if (chart === ch) fitView(); });
+  undoToast("Elrendezve", () => animateTo(old, () => { if (chart === ch) fitView(); }));
+}
+
+/* ================= relation editor ================= */
+function usedLabels() {
+  const freq = new Map();
+  for (const ch of charts) for (const r of ch.rels) { const l = r.label.trim(); if (l) freq.set(l, (freq.get(l) || 0) + 1); }
+  return [...freq.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 24);
+}
+function openRelEditor(rel, preset = {}) {
+  if (chart.chars.length < 2) { toast("Ehhez legalább két karakter kell."); return; }
+  const isNew = !rel;
+  const st = rel ? { ...rel } : { id: newId("r"), from: preset.from || "", to: preset.to || "", label: "", dir: "to", color: (getChar(preset.from) || {}).color || PALETTE[0], note: "", dashed: false };
+  const chars = [...chart.chars].sort((a, b) => (a.name || "").localeCompare(b.name || "", "hu"));
+  const mkSel = (val, ph) => { const s = el("select", { class: "inp" }, el("option", { value: "" }, ph), chars.map(c => el("option", { value: c.id }, c.name || "Névtelen"))); s.value = val; return s; };
+  const fromSel = mkSel(st.from, "Válassz…"), toSel = mkSel(st.to, "Válassz…");
+  const labelIn = el("input", { class: "inp", value: st.label, placeholder: "Írd be a kapcsolat nevét", maxlength: "60" });
+  const preview = el("div", { class: "relpreview" });
+  const dirsBox = el("div", { class: "dirs" });
+  const DIRS = [["to", "→", "A-tól B felé"], ["back", "←", "B-től A felé"], ["both", "↔", "Kölcsönös"], ["none", "—", "Irány nélkül"]];
+  const drawDirs = () => dirsBox.replaceChildren(...DIRS.map(([k, g, t]) => el("button", { type: "button", title: t, class: st.dir === k ? "on" : "", onclick: () => { st.dir = k; drawDirs(); drawPreview(); } }, g)));
+  const drawPreview = () => {
+    const a = getChar(fromSel.value), b = getChar(toSel.value);
+    const an = a ? a.name || "Névtelen" : "A", bn = b ? b.name || "Névtelen" : "B";
+    const lab = labelIn.value.trim() || "…";
+    preview.replaceChildren();
+    if (st.dir === "to") preview.append(el("b", {}, an), " → ", el("b", {}, bn), ` : „${lab}”`);
+    else if (st.dir === "back") preview.append(el("b", {}, bn), " → ", el("b", {}, an), ` : „${lab}”`);
+    else if (st.dir === "both") preview.append(el("b", {}, an), " ↔ ", el("b", {}, bn), ` : „${lab}”`);
+    else preview.append(el("b", {}, an), " — ", el("b", {}, bn), ` : „${lab}”`);
+  };
+  fromSel.addEventListener("change", drawPreview); toSel.addEventListener("change", drawPreview); labelIn.addEventListener("input", drawPreview);
+  drawDirs(); drawPreview();
+  const sug = usedLabels();
+  const chips = sug.length ? el("div", { class: "chips" }, sug.map(l => el("button", { class: "chip", type: "button", onclick: () => { labelIn.value = l; drawPreview(); labelIn.focus(); } }, l))) : null;
+  const swHolder = el("div");
+  const drawSw = () => swHolder.replaceChildren(swatchRow(st.color, (col, live) => { st.color = col; if (!live) drawSw(); }));
+  drawSw();
+  const noteIn = el("textarea", { class: "inp", value: st.note, placeholder: "Részletek a kapcsolatról (opcionális)" });
+  const dashed = el("input", { type: "checkbox" }); dashed.checked = st.dashed;
+  // típus: a gomb a színt is beállítja (a rejtély szaggatott vonalat is); új kapcsolatnál a címkéből javasol
+  if (st.kind == null) st.kind = "";
+  let kindTouched = !isNew || !!st.kind;
+  const kindsBox = el("div", { class: "kinds" });
+  const drawKinds = () => kindsBox.replaceChildren(
+    el("button", { type: "button", class: st.kind ? "" : "on", onclick: () => { st.kind = ""; kindTouched = true; drawKinds(); } }, "Nincs"),
+    ...Object.entries(REL_KINDS).map(([k, [ic, name, col]]) => el("button", {
+      type: "button", class: st.kind === k ? "on" : "", style: `--kc:${col}`,
+      onclick: () => { st.kind = k; kindTouched = true; st.color = col; if (k === "mystery") dashed.checked = true; drawSw(); drawKinds(); }
+    }, ic + " " + name)));
+  drawKinds();
+  labelIn.addEventListener("input", () => {
+    if (kindTouched) return;
+    const g = relType({ label: labelIn.value });
+    if (g !== st.kind) { st.kind = g; if (g) { st.color = REL_KINDS[g][2]; dashed.checked = g === "mystery"; drawSw(); } drawKinds(); }
+  });
+
+  const m = modal(isNew ? "Új kapcsolat" : "Kapcsolat szerkesztése", [
+    el("label", { class: "l" }, "Kik között?"),
+    el("div", { class: "row" }, fromSel, toSel),
+    el("div", { style: "margin-top:10px" }, dirsBox),
+    preview,
+    el("label", { class: "l" }, "Kapcsolat neve"), labelIn,
+    chips ? el("div", { class: "hint" }, "Korábban használtad:") : null, chips,
+    el("label", { class: "l" }, "Típus"), kindsBox,
+    el("label", { class: "l" }, "Vonal színe"), swHolder,
+    el("label", { class: "check" }, dashed, "Szaggatott vonal"),
+    el("label", { class: "l" }, "Megjegyzés"), noteIn
+  ], [
+    !isNew ? el("button", { class: "btn danger left", onclick: async () => {
+      if (await confirmDialog("Törlöd ezt a kapcsolatot?", "", "Törlés")) {
+        const ch = chart, idx = ch.rels.findIndex(r => r.id === rel.id), old = ch.rels[idx];
+        ch.rels = ch.rels.filter(r => r.id !== rel.id); touch(ch); m.close(); afterRelChange();
+        if (old) undoToast("Kapcsolat törölve", () => {
+          if (ch.rels.some(r => r.id === old.id) || !getCharIn(ch, old.from) || !getCharIn(ch, old.to)) return;
+          ch.rels.splice(Math.min(idx, ch.rels.length), 0, old); touch(ch); if (chart === ch) afterRelChange();
+        });
+      }
+    } }, "Törlés") : null,
+    el("button", { class: "btn", onclick: () => m.close() }, "Mégse"),
+    el("button", { class: "btn primary", onclick: save }, isNew ? "Hozzáadás" : "Mentés")
+  ]);
+  labelIn.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+  setTimeout(() => (fromSel.value && toSel.value ? labelIn : (fromSel.value ? toSel : fromSel)).focus(), 50);
+  function save() {
+    let from = fromSel.value, to = toSel.value;
+    if (!from || !to) { toast("Válaszd ki mindkét karaktert."); return; }
+    if (from === to) { toast("Egy karakter nem lehet saját magával kapcsolatban — válassz két különbözőt."); return; }
+    let dir = st.dir;
+    if (dir === "back") { [from, to] = [to, from]; dir = "to"; }
+    const out = { id: st.id, from, to, label: labelIn.value.trim(), dir, color: okColor(st.color), note: noteIn.value, dashed: dashed.checked, kind: st.kind || "" };
+    if (isNew) chart.rels.push(out);
+    else { const i = chart.rels.findIndex(r => r.id === rel.id); if (i >= 0) chart.rels[i] = out; }
+    touch(); m.close(); afterRelChange();
+  }
+}
+function afterRelChange() { renderAll(); if (sel) buildMenu(); positionMenu(); }
+
+/* ================= images ================= */
+function pickFiles(multiple, cb) {
+  const inp = el("input", { type: "file", accept: "image/*", multiple: multiple || null });
+  inp.addEventListener("change", () => { const f = [...inp.files]; if (f.length) cb(f); });
+  inp.click();
+}
+async function processImage(file, max) {
+  if (!file || !/^image\//.test(file.type)) { toast("Ez nem kép."); return null; }
+  try {
+    // A GIF változatlanul marad (különben elveszne az animáció); a képtárolóba (IndexedDB) kerül.
+    if (file.type === "image/gif" && file.size < 4e6) {
+      const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+      return { url };
+    }
+    const src = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(img.naturalWidth * s)); cv.height = Math.max(1, Math.round(img.naturalHeight * s));
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(src);
+    const png = file.type === "image/png" || file.type === "image/webp" || file.type === "image/gif";
+    let url = cv.toDataURL(png ? "image/webp" : "image/jpeg", 0.85);
+    if (png && !url.startsWith("data:image/webp")) url = cv.toDataURL("image/png");   // böngésző WebP-kódoló nélkül
+    return { url };
+  } catch (e) {
+    console.warn(e); toast("Nem sikerült betölteni a képet."); return null;
+  }
+}
+function openLightbox(c, idx) {
+  let i = idx;
+  const lb = el("div", { class: "lb" });
+  const close = () => { lb.remove(); removeEventListener("keydown", onKey, true); if (sel === c.id) buildMenu(); };
+  const draw = () => {
+    const g = c.gallery[i]; if (!g) return close();
+    const cap = el("input", { class: "cap", value: g.caption, placeholder: "Képaláírás…" });
+    cap.addEventListener("input", () => { g.caption = cap.value; touch(); });
+    lb.replaceChildren(
+      el("button", { class: "btn close", style: "background:rgba(255,255,255,.12);border:0;color:#fff", onclick: close }, "✕"),
+      c.gallery.length > 1 ? el("button", { class: "nav p", onclick: () => { i = (i - 1 + c.gallery.length) % c.gallery.length; draw(); } }, "‹") : null,
+      c.gallery.length > 1 ? el("button", { class: "nav n", onclick: () => { i = (i + 1) % c.gallery.length; draw(); } }, "›") : null,
+      el("img", { src: safeUrl(g.url), alt: g.caption }),
+      cap,
+      el("div", { class: "bar" },
+        el("button", { class: "btn", onclick: () => { c.avatar = { url: g.url }; touch(); renderNodes(); toast("Beállítva profilképnek ✨"); } }, "👤 Legyen profilkép"),
+        i > 0 ? el("button", { class: "btn", onclick: () => { [c.gallery[i - 1], c.gallery[i]] = [c.gallery[i], c.gallery[i - 1]]; i--; touch(); draw(); } }, "◀ Előrébb") : null,
+        el("button", { class: "btn", onclick: async () => {
+          if (await confirmDialog("Törlöd ezt a képet?", "", "Törlés")) {
+            const at = i, [old] = c.gallery.splice(i, 1), ch = chart; touch(ch);
+            undoToast("Kép törölve", () => { if (c.gallery.includes(old)) return; c.gallery.splice(Math.min(at, c.gallery.length), 0, old); touch(ch); if (sel === c.id && !document.querySelector(".lb")) buildMenu(); });
+            if (!c.gallery.length) close(); else { i = Math.min(i, c.gallery.length - 1); draw(); }
+          }
+        } }, "🗑️ Törlés")
+      )
+    );
+  };
+  const onKey = e => {
+    if (document.querySelector(".overlay")) return;
+    if (e.target.tagName === "INPUT") { if (e.key === "Escape") { e.stopPropagation(); close(); } return; }
+    if (e.key === "Escape") { e.stopPropagation(); close(); }
+    else if (e.key === "ArrowLeft" && c.gallery.length > 1) { i = (i - 1 + c.gallery.length) % c.gallery.length; draw(); }
+    else if (e.key === "ArrowRight" && c.gallery.length > 1) { i = (i + 1) % c.gallery.length; draw(); }
+  };
+  addEventListener("keydown", onKey, true);
+  lb.addEventListener("click", e => { if (e.target === lb) close(); });
+  draw(); document.body.append(lb);
+}
+
+/* ================= modals ================= */
+function modal(title, content, actions) {
+  const ov = el("div", { class: "overlay" });
+  const box = el("div", { class: "modal", role: "dialog" }, el("h3", {}, title), content, el("div", { class: "actions" }, actions));
+  ov.append(box);
+  const close = () => { ov.remove(); removeEventListener("keydown", onKey, true); };
+  const onKey = e => { if (e.key === "Escape" && ov === [...document.querySelectorAll(".overlay")].pop()) { e.stopPropagation(); close(); } };
+  addEventListener("keydown", onKey, true);
+  ov.addEventListener("pointerdown", e => { if (e.target === ov) ov._down = true; });
+  ov.addEventListener("click", e => { if (e.target === ov && ov._down) close(); ov._down = false; });
+  document.body.append(ov);
+  return { close, el: box };
+}
+function confirmDialog(title, text, okLabel = "OK") {
+  return new Promise(res => {
+    let done = false;
+    const m = modal(title, text ? el("p", { style: "margin:0;color:var(--muted);line-height:1.5" }, text) : null, [
+      el("button", { class: "btn", onclick: () => { done = true; m.close(); res(false); } }, "Mégse"),
+      el("button", { class: "btn primary", style: "background:var(--danger);border-color:var(--danger)", onclick: () => { done = true; m.close(); res(true); } }, okLabel)
+    ]);
+    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); if (!done) res(false); } });
+    obs.observe(document.body, { childList: true });
+  });
+}
+function promptDialog(title, value, okLabel = "Mentés") {
+  return new Promise(res => {
+    let done = false;
+    const inp = el("input", { class: "inp", value: value || "", maxlength: "80" });
+    const finish = v => { done = true; m.close(); res(v); };
+    const m = modal(title, inp, [
+      el("button", { class: "btn", onclick: () => finish(null) }, "Mégse"),
+      el("button", { class: "btn primary", onclick: () => finish(inp.value.trim()) }, okLabel)
+    ]);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") finish(inp.value.trim()); });
+    setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    const obs = new MutationObserver(() => { if (!m.el.isConnected) { obs.disconnect(); if (!done) res(null); } });
+    obs.observe(document.body, { childList: true });
+  });
+}
+
+/* ================= charts (multiple maps) ================= */
+function switchChart(id) {
+  const c = charts.find(x => x.id === id); if (!c) return;
+  if (connectFrom) cancelConnect();
+  closeMenu(true);
+  chart = c;
+  try { localStorage.setItem("ocrel.last", c.id); } catch (e) {}
+  $("#chartName").textContent = c.name;
+  if (c.view) { view = { ...c.view }; applyView(); } else fitView(false);
+  renderAll();
+  tlFocus = null; ftFocus = null;
+  if (mode === "tl") { if (c.tlView) tl = { ...c.tlView }; else tlFit(); renderTimeline(); }
+  else if (mode === "fam") { if (c.ftView) { ft = { ...c.ftView }; renderFamily(); } else ftFit(); }
+}
+let ddEl = null;
+function closeDD() { if (ddEl) { ddEl.remove(); ddEl = null; } }
+$("#chartBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  if (ddEl) return closeDD();
+  const r = e.currentTarget.getBoundingClientRect();
+  ddEl = el("div", { class: "dd", style: `left:${Math.min(r.left, innerWidth - 280)}px;top:${r.bottom + 6}px` },
+    [...charts].sort((a, b) => b.updated - a.updated).map(c => el("button", { class: "item" + (c === chart ? " cur" : ""), onclick: () => { closeDD(); switchChart(c.id); } },
+      el("span", { class: "n" }, c.name), el("small", {}, c.chars.length + " karakter"))),
+    el("hr"),
+    el("button", { class: "item", onclick: async () => { closeDD(); const n = await promptDialog("Új térkép neve", "", "Létrehozás"); if (n == null) return; const c = newChart(n || "Új térkép"); charts.push(c); touch(c); switchChart(c.id); } }, "＋ Új térkép"),
+    el("button", { class: "item", onclick: async () => { closeDD(); const n = await promptDialog("Térkép átnevezése", chart.name); if (n) { chart.name = n; $("#chartName").textContent = n; touch(); } } }, "✏️ Átnevezés"),
+    el("button", { class: "item", onclick: () => { closeDD(); exportChart(false); } }, "⬇️ Ez a térkép (JSON)"),
+    el("button", { class: "item", onclick: () => { closeDD(); exportChart(true); } }, "⬇️ Összes térkép — biztonsági mentés"),
+    el("button", { class: "item", onclick: () => { closeDD(); $("#importFile").click(); } }, "⬆️ Importálás (JSON)"),
+    el("hr"),
+    el("button", { class: "item", style: "color:var(--danger)", onclick: async () => {
+      closeDD();
+      if (!await confirmDialog(`Törlöd a(z) „${chart.name}” térképet?`, `${chart.chars.length} karakter és ${chart.rels.length} kapcsolat törlődik. Néhány másodpercig még visszavonható.`, "Törlés")) return;
+      const old = chart, id = old.id;
+      clearTimeout(saver.t[id]); delete saver.t[id];
+      charts = charts.filter(c => c.id !== id);
+      Store.remove(id);
+      if (!charts.length) { const c = newChart("Első térképem"); charts.push(c); flush(c.id); }
+      switchChart(charts[0].id);
+      undoToast(`„${old.name}” törölve`, () => {
+        if (charts.some(c => c.id === id)) return;
+        Store.restore(id); charts.push(old); flush(id); switchChart(id);
+      });
+    } }, "🗑️ Térkép törlése")
+  );
+  document.body.append(ddEl);
+});
+document.addEventListener("pointerdown", e => { if (ddEl && !ddEl.contains(e.target) && !e.target.closest("#chartBtn")) closeDD(); });
+
+// A fájl a képekkel együtt teljes (a memóriában a képek data URL-ként vannak).
+function exportChart(all) {
+  flushAll();
+  const date = new Date().toISOString().slice(0, 10);
+  const payload = all
+    ? { app: "oc-relationship-map", version: 2, exported: new Date().toISOString(), charts }
+    : { app: "oc-relationship-map", version: 1, exported: new Date().toISOString(), chart };
+  const base = all ? `oc-terkepek-${date}` : (chart.name || "terkep").replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  const a = el("a", { href: url, download: base + ".json" });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  toast(all ? `${charts.length} térkép exportálva` : "Térkép exportálva");
+}
+$("#importFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  let list;
+  try {
+    const obj = JSON.parse(await f.text());
+    // Elfogadja az egy térképes (chart), a teljes mentést (charts) és a nyers térkép-objektumot is.
+    list = Array.isArray(obj.charts) ? obj.charts : [obj.chart || obj];
+    list = list.filter(src => src && Array.isArray(src.chars));
+    if (!list.length) throw 0;
+  } catch (err) { toast("Ez nem tűnik érvényes térkép-fájlnak."); return; }
+  droppedImages = 0;
+  let nChars = 0, nRels = 0, last = null;
+  for (const src of list) {
+    const c = normalizeChart(JSON.parse(JSON.stringify(src)));
+    c.id = newId("chart-"); c.name = (c.name || "Importált") + " (import)"; c.updated = Date.now(); c.view = null;
+    charts.push(c); flush(c.id);
+    nChars += c.chars.length; nRels += c.rels.length; last = c;
+  }
+  switchChart(last.id); fitView();
+  toast(`Importálva: ${list.length > 1 ? list.length + " térkép, " : ""}${nChars} karakter, ${nRels} kapcsolat` +
+    (droppedImages ? ` — ${droppedImages} kép itt nem tölthető be, kimaradt` : ""), droppedImages ? 6000 : 2600);
+});
+
+/* ================= idővonal ================= */
+// Ugyanaz a felület, mint a kapcsolati térképé (pöttyös vászon, húzás, görgős nagyítás), csak itt vízszintesen az idő fut.
+// A nagyítás az időléptéket állítja (px / év), a kártyák mérete marad. Az események a tengely fölött és alatt
+// sávokba rendeződnek, hogy ne takarják egymást; az időtartamos események sávja a tengely fölött fut.
+let mode = "map";
+try { const m = localStorage.getItem("ocrel.mode"); if (m === "tl" || m === "fam") mode = m; } catch (e) {}
+const tlEl = $("#tl"), tlWorld = $("#tlWorld"), tlBands = $("#tlBands"), tlTicks = $("#tlTicks"), tlItems = $("#tlItems"), tlAxis = $("#tlAxis");
+const TL_W = 196, TL_H = 100, TL_GAP = 14, TL_STEM = 40, TL_SPAN = 8, PPY_MIN = 0.0005, PPY_MAX = 600;
+let tl = { x: 0, y: 0, ppy: 20 };
+let tlFocus = null;          // karakter id: csak az ő eseményei világítanak
+let tlHitId = null;          // a legutóbb megmutatott esemény (egyszer felvillan)
+
+const tlEvents = () => (chart && chart.timeline ? chart.timeline.events : []);
+const tlEras = () => (chart && chart.timeline ? chart.timeline.eras : []);
+const numTxt = y => Number.isInteger(y) ? String(y) : String(+y.toFixed(2)).replace(".", ",");
+const fmtYear = (y, withSuffix = true) => { const s = chart && chart.timeline.suffix; return withSuffix && s ? `${numTxt(y)} ${s}` : numTxt(y); };
+const evDate = e => e.date || (e.end != null ? `${numTxt(e.year)} – ${fmtYear(e.end)}` : fmtYear(e.year));
+const tlMatch = (e, q) => (e.title + " " + e.desc + " " + e.date + " " + e.chars.map(id => (getChar(id) || {}).name || "").join(" ")).toLowerCase().includes(q);
+const tlSize = () => { const r = tlEl.getBoundingClientRect(); return { w: r.width || innerWidth, h: r.height || innerHeight - 58, left: r.left, top: r.top }; };
+function tlStep() { // tengely-beosztás: kb. 110 px-enként egy kerek évszám
+  const raw = 110 / tl.ppy, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 5, 10]) if (m * p >= raw) return Math.max(1, m * p);
+  return Math.max(1, 10 * p);
+}
+// húzásnál és dupla kattintásnál ilyen kerekre igazodik az évszám (közelről 1 év, messziről 10 / 100 …)
+const tlSnap = () => Math.max(1, Math.pow(10, Math.floor(Math.log10(Math.max(1, 6 / tl.ppy)))));
+const tlYearAt = clientX => (clientX - tlSize().left - tl.x) / tl.ppy;
+
+// Három nézet: "map" (kapcsolati térkép), "tl" (idővonal), "fam" (családfa)
+function setMode(m) {
+  mode = m === "tl" || m === "fam" ? m : "map";
+  try { localStorage.setItem("ocrel.mode", mode); } catch (e) {}
+  document.querySelectorAll("#modeSeg button").forEach(b => { b.classList.toggle("on", b.dataset.mode === mode); b.setAttribute("aria-selected", b.dataset.mode === mode); });
+  if (mode !== "map") { if (connectFrom) cancelConnect(); closeMenu(true); }
+  stage.hidden = mode !== "map"; tlEl.hidden = mode !== "tl"; ftEl.hidden = mode !== "fam"; renderKindbar();
+  const txt = { map: ["Karakter", "Új karakter", "Karakter keresése…"], tl: ["Esemény", "Új esemény az idővonalra", "Esemény keresése…"], fam: ["Családtag", "Családtag megadása egy karakterhez", "Családtag keresése…"] }[mode];
+  $("#addCharBtn span").textContent = txt[0]; $("#addCharBtn").title = txt[1]; search.placeholder = txt[2];
+  $("#galleryAddBtn").hidden = mode !== "map"; $("#zLayout").hidden = mode !== "map";
+  if (mode === "tl") { if (chart && chart.tlView) tl = { ...chart.tlView }; else tlFit(); renderTimeline(); }
+  else if (mode === "fam") { if (chart && chart.ftView) { ft = { ...chart.ftView }; renderFamily(); } else ftFit(); }
+  else { applyView(); renderAll(); }
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode); }));
+
+function tlRange() {
+  let a = Infinity, b = -Infinity;
+  for (const e of tlEvents()) { a = Math.min(a, e.year); b = Math.max(b, e.end ?? e.year); }
+  for (const r of tlEras()) { a = Math.min(a, r.from); b = Math.max(b, r.to); }
+  return a === Infinity ? null : [a, b];
+}
+function tlFit() {
+  const { w, h } = tlSize(), rg = tlRange();
+  if (!rg) tl = { ppy: 20, x: w / 2, y: h / 2 };
+  else {
+    const span = Math.max(rg[1] - rg[0], 1);
+    const ppy = clamp((w - TL_W - 80) / span, PPY_MIN, PPY_MAX);
+    tl = { ppy, x: (w - span * ppy) / 2 - rg[0] * ppy, y: h / 2 };
+    // függőlegesen is középre: a kártyák teljes magassága kerüljön az ablak közepére (ha nem fér ki, a teteje látsszon)
+    const items = tlLayout();
+    if (items.length) {
+      const top = Math.min(-30, ...items.map(i => i.top)), bot = Math.max(34, ...items.map(i => i.top + TL_H));
+      tl.y = bot - top <= h - 90 ? h / 2 - (top + bot) / 2 : 64 - top;
+    }
+  }
+  if (mode === "tl") renderTimeline();
+  saveTlViewSoon();
+}
+let tlViewT;
+function saveTlViewSoon() {
+  if (!chart) return;
+  clearTimeout(tlViewT);
+  tlViewT = setTimeout(() => {
+    const v = { x: Math.round(tl.x), y: Math.round(tl.y), ppy: +tl.ppy.toPrecision(5) };
+    const o = chart.tlView;
+    if (!o || o.x !== v.x || o.y !== v.y || o.ppy !== v.ppy) { chart.tlView = v; touch(); }
+  }, 1500);
+}
+
+// Elrendezés: időrend szerint, minden esemény a legközelebbi szabad sávba (fent 1, lent 1, fent 2, lent 2 …)
+function tlLayout() {
+  const evs = [...tlEvents()].sort((a, b) => a.year - b.year || (a.end ?? a.year) - (b.end ?? b.year));
+  const spanEnds = [], spanLane = new Map();
+  for (const e of evs) if (e.end != null) {
+    const x1 = e.year * tl.ppy, x2 = e.end * tl.ppy;
+    let L = spanEnds.findIndex(r => r + 4 <= x1); if (L < 0) L = spanEnds.length;
+    spanEnds[L] = x2; spanLane.set(e.id, L);
+  }
+  const upBase = TL_STEM + spanEnds.length * TL_SPAN;
+  const last = { up: [], down: [] }, items = [];
+  for (const e of evs) {
+    const x = e.year * tl.ppy, left = x - TL_W / 2;
+    let side = "up", lane = 40;
+    for (let i = 0; i < 80; i++) {
+      const s = i % 2 ? "down" : "up", L = i >> 1;
+      if ((last[s][L] ?? -Infinity) + TL_GAP <= left) { side = s; lane = L; break; }
+    }
+    last[side][lane] = left + TL_W;
+    const top = side === "up" ? -(upBase + lane * (TL_H + TL_GAP) + TL_H) : TL_STEM + lane * (TL_H + TL_GAP);
+    items.push({ e, x, left, top, side, span: spanLane.has(e.id) ? spanLane.get(e.id) : null });
+  }
+  return items;
+}
+
+function renderTimeline() {
+  if (!chart || mode !== "tl") return;
+  if (tlFocus && !getChar(tlFocus)) tlFocus = null;
+  const q = search.value.trim().toLowerCase();
+  // rétegek: sávok és szárak alul, rajtuk a pöttyök, legfelül a kártyák (így egy hátsó szár sem fut át egy kártyán)
+  const lines = [], dots = [], cards = [];
+  for (const it of tlLayout()) {
+    const e = it.e, sty = `--c:${e.color}`;
+    const dim = (tlFocus && !e.chars.includes(tlFocus)) || (q && !tlMatch(e, q)) ? " dim" : "";
+    if (it.span != null) lines.push(el("div", { class: "tl-span" + dim, style: `${sty};left:${it.x}px;width:${Math.max(5, (e.end - e.year) * tl.ppy)}px;top:${-(14 + it.span * TL_SPAN)}px`, title: `${e.title} (${evDate(e)})` }));
+    const stemTop = it.side === "up" ? it.top + TL_H : 0, stemH = it.side === "up" ? -(it.top + TL_H) : it.top;
+    lines.push(el("div", { class: "tl-stem" + dim, style: `${sty};left:${it.x}px;top:${stemTop}px;height:${stemH}px` }));
+    const who = e.chars.map(getChar).filter(Boolean);
+    cards.push(el("div", {
+      class: "tl-card" + dim + (tlHitId === e.id ? " hit" : ""), "data-ev": e.id, style: `${sty};left:${it.left}px;top:${it.top}px`,
+      title: e.desc ? e.desc.slice(0, 300) : (e.title || "Esemény")
+    },
+      el("div", { class: "d" }, evDate(e)),
+      el("div", { class: "t" }, e.title || "Névtelen esemény"),
+      who.length ? el("div", { class: "who" }, who.slice(0, 6).map(miniAv), who.length > 6 ? el("span", { class: "more" }, "+" + (who.length - 6)) : null) : null
+    ));
+    dots.push(el("div", { class: "tl-dot" + dim, style: `${sty};left:${it.x}px;top:0` }));
+  }
+  tlItems.replaceChildren(...lines, ...dots, ...cards);
+  tlHitId = null;
+  tlBands.replaceChildren(...tlEras().map(r => el("div", { class: "era", "data-era": r.id, style: `--ec:${r.color}` },
+    el("div", { class: "era-name", "data-era": r.id, title: `${r.name || "Korszak"} (${numTxt(r.from)} – ${fmtYear(r.to)}) — kattints a szerkesztéshez` }, r.name || "Korszak"))));
+  $("#tlEmpty").hidden = !!(tlEvents().length || tlEras().length);
+  renderCast();
+  tlApply();
+}
+// Húzásnál csak eltolás: a sávok és a beosztás frissül, a kártyák nem rendeződnek újra.
+function tlApply() {
+  tlWorld.style.transform = `translate(${tl.x}px,${tl.y}px)`;
+  tlEl.style.backgroundPosition = `${tl.x}px ${tl.y}px`;
+  const { w } = tlSize(), step = tlStep();
+  tlAxis.style.left = (-tl.x - 20) + "px"; tlAxis.style.width = (w + 40) + "px";
+  const y0 = -tl.x / tl.ppy, y1 = (w - tl.x) / tl.ppy, ticks = [];
+  for (let y = Math.ceil(y0 / step) * step, n = 0; y <= y1 && n < 300; y += step, n++) ticks.push(el("div", { class: "tick", style: `left:${y * tl.ppy}px` }, el("b", {}, fmtYear(y))));
+  tlTicks.replaceChildren(...ticks);
+  for (const n of tlBands.children) {
+    const r = tlEras().find(x => x.id === n.dataset.era); if (!r) continue;
+    const left = tl.x + r.from * tl.ppy, width = Math.max(3, (r.to - r.from) * tl.ppy);
+    n.style.left = left + "px"; n.style.width = width + "px";
+    n.firstChild.style.left = clamp(-left + 10, 8, Math.max(8, width - 90)) + "px";
+  }
+  if (mode === "tl") $("#zPct").textContent = `${numTxt(step)} év`;
+}
+let tlRaf = 0;
+function scheduleTl() { if (!tlRaf) tlRaf = requestAnimationFrame(() => { tlRaf = 0; renderTimeline(); }); }
+function tlZoomAt(cx, f) {
+  const { left } = tlSize(), px = cx - left, yr = (px - tl.x) / tl.ppy;
+  tl.ppy = clamp(tl.ppy * f, PPY_MIN, PPY_MAX); tl.x = px - yr * tl.ppy;
+  scheduleTl(); saveTlViewSoon();
+}
+function tlReveal(ev) {
+  const { w, h } = tlSize();
+  tl.x = w / 2 - ev.year * tl.ppy; tl.y = h / 2;
+  tlHitId = ev.id; renderTimeline(); saveTlViewSoon();
+}
+
+// Szereplő-sáv: kattintásra csak az adott karakter eseményei világítanak
+function renderCast() {
+  const box = $("#tlCast");
+  const used = new Set(tlEvents().flatMap(e => e.chars));
+  const chars = chart.chars.filter(c => used.has(c.id));
+  box.hidden = !chars.length;
+  if (!chars.length) return;
+  box.replaceChildren(...[
+    el("span", { class: "lbl" }, tlFocus ? "Kiemelve:" : "Szereplők:"),
+    ...chars.map(c => el("button", {
+      type: "button", class: tlFocus === c.id ? "on" : "", title: tlFocus === c.id ? `${c.name || "Névtelen"} — kattints a kiemelés megszüntetéséhez` : `${c.name || "Névtelen"} — csak az ő eseményei`,
+      onclick: () => { tlFocus = tlFocus === c.id ? null : c.id; renderTimeline(); }
+    }, miniAv(c))),
+    tlFocus ? el("button", { type: "button", class: "clear", onclick: () => { tlFocus = null; renderTimeline(); } }, "✕ Mind") : null
+  ].filter(Boolean));
+}
+
+/* ---------- idővonal: egér / érintés ---------- */
+const tlPtr = new Map();
+let tlG = null;
+tlEl.addEventListener("pointerdown", e => {
+  if (e.button && e.button !== 0) return;
+  if (e.target.closest(".tl-tools, .tl-cast, .empty-state")) return;
+  tlPtr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { tlEl.setPointerCapture(e.pointerId); } catch (_) {}
+  if (tlPtr.size === 2) {
+    const [a, b] = [...tlPtr.values()];
+    tlG = { type: "pinch", d: Math.abs(a.x - b.x) || 1, ppy: tl.ppy, cx: (a.x + b.x) / 2, x0: tl.x };
+    return;
+  }
+  if (tlPtr.size > 2) return;
+  const card = e.target.closest(".tl-card"), era = e.target.closest(".era-name");
+  if (card) {
+    const ev = tlEvents().find(x => x.id === card.dataset.ev);
+    tlG = ev ? { type: "card", ev, card, sx: e.clientX, sy: e.clientY, y0: ev.year, e0: ev.end, l0: parseFloat(card.style.left), moved: false } : null;
+  } else if (era) tlG = { type: "era", id: era.dataset.era, sx: e.clientX, sy: e.clientY, moved: false };
+  else tlG = { type: "pan", sx: e.clientX, sy: e.clientY, ox: tl.x, oy: tl.y, moved: false };
+});
+tlEl.addEventListener("pointermove", e => {
+  if (!tlPtr.has(e.pointerId)) return;
+  tlPtr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const g = tlG; if (!g) return;
+  if (g.type === "pinch" && tlPtr.size >= 2) {
+    const [a, b] = [...tlPtr.values()], { left } = tlSize();
+    const yr = (g.cx - left - g.x0) / g.ppy;
+    tl.ppy = clamp(g.ppy * (Math.abs(a.x - b.x) || 1) / g.d, PPY_MIN, PPY_MAX);
+    tl.x = (a.x + b.x) / 2 - left - yr * tl.ppy;
+    scheduleTl();
+    return;
+  }
+  const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+  if (!g.moved && Math.hypot(dx, dy) > 5) {
+    g.moved = true;
+    if (g.type === "pan") tlEl.classList.add("panning");
+    if (g.type === "card") g.card.classList.add("drag");
+  }
+  if (!g.moved) return;
+  if (g.type === "card") {
+    const snap = tlSnap(), ny = Math.round((g.y0 + dx / tl.ppy) / snap) * snap;
+    g.ev.year = ny; if (g.e0 != null) g.ev.end = g.e0 + (ny - g.y0);
+    g.card.style.left = (g.l0 + (ny - g.y0) * tl.ppy) + "px";
+    g.card.querySelector(".d").textContent = evDate(g.ev);
+  } else if (g.type === "pan") {
+    tl.x = g.ox + dx; tl.y = g.oy + dy; tlApply();
+  }
+});
+function tlEnd(e, cancelled) {
+  if (!tlPtr.has(e.pointerId)) return;
+  tlPtr.delete(e.pointerId);
+  const g = tlG;
+  if (g && g.type === "pinch") { if (tlPtr.size < 2) { tlG = null; saveTlViewSoon(); } return; }
+  tlG = null; tlEl.classList.remove("panning");
+  if (!g) return;
+  if (g.type === "card") {
+    if (cancelled && g.moved) { g.ev.year = g.y0; g.ev.end = g.e0; renderTimeline(); return; }
+    if (g.moved) { if (g.ev.year !== g.y0) touch(); renderTimeline(); }
+    else if (!cancelled) openEventEditor(g.ev);
+  } else if (g.type === "era") { if (!g.moved && !cancelled) { const r = tlEras().find(x => x.id === g.id); if (r) openEraEditor(r); } }
+  else if (g.type === "pan" && g.moved) saveTlViewSoon();
+}
+tlEl.addEventListener("pointerup", e => tlEnd(e, false));
+tlEl.addEventListener("pointercancel", e => tlEnd(e, true));
+tlEl.addEventListener("dblclick", e => {
+  if (e.target.closest(".tl-card, .era-name, .tl-tools, .tl-cast, .empty-state")) return;
+  const snap = tlSnap();
+  openEventEditor(null, { year: Math.round(tlYearAt(e.clientX) / snap) * snap });
+});
+tlEl.addEventListener("wheel", e => {
+  e.preventDefault();
+  const mouseWheel = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+  if (e.ctrlKey || e.metaKey || mouseWheel) tlZoomAt(e.clientX, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)));
+  else { tl.x -= e.deltaX; tl.y -= e.deltaY; tlApply(); saveTlViewSoon(); }
+}, { passive: false });
+addEventListener("resize", () => { if (mode === "tl") tlApply(); });
+
+/* ---------- esemény szerkesztő ---------- */
+function tlCenterYear() { const snap = tlSnap(), { w } = tlSize(); return Math.round(((w / 2 - tl.x) / tl.ppy) / snap) * snap; }
+function castPicker(selected) {
+  const box = el("div", { class: "castpick" });
+  const chars = [...chart.chars].sort((a, b) => (a.name || "").localeCompare(b.name || "", "hu"));
+  const draw = () => box.replaceChildren(...(chars.length ? chars.map(c => el("button", {
+    type: "button", class: "cp" + (selected.includes(c.id) ? " on" : ""), style: `--oc:${c.color}`, "aria-pressed": selected.includes(c.id),
+    onclick: () => { const i = selected.indexOf(c.id); if (i >= 0) selected.splice(i, 1); else selected.push(c.id); draw(); }
+  }, miniAv(c), el("span", {}, c.name || "Névtelen"))) : [el("div", { class: "hint", style: "margin:0" }, "Ezen a térképen még nincs karakter. A Kapcsolatok nézetben vehetsz fel.")]));
+  draw();
+  return box;
+}
+function openEventEditor(ev, preset = {}) {
+  const isNew = !ev;
+  const st = ev ? { ...ev, chars: [...ev.chars] } : {
+    id: newId("e"), title: "", year: preset.year ?? tlCenterYear(), end: null, date: "", desc: "",
+    color: preset.color || (preset.chars && getChar(preset.chars[0]) ? getChar(preset.chars[0]).color : PALETTE[(tlEvents().length * 3) % PALETTE.length]),
+    chars: preset.chars ? [...preset.chars] : []
+  };
+  const titleIn = el("input", { class: "inp", value: st.title, placeholder: "Mi történt? (pl. A Vörös Torony ostroma)", maxlength: "120" });
+  const yearIn = el("input", { class: "inp", type: "number", step: "any", value: numTxt(st.year).replace(",", ".") });
+  const endIn = el("input", { class: "inp", type: "number", step: "any", value: st.end != null ? String(st.end) : "", placeholder: "csak ha tartott valameddig" });
+  const dateIn = el("input", { class: "inp", value: st.date, placeholder: "pl. Fagyhó 3., hajnalban", maxlength: "60" });
+  const descIn = el("textarea", { class: "inp", value: st.desc, placeholder: "Mi történt pontosan, kik vettek részt, mi lett a következménye…" });
+  const swHolder = el("div");
+  const drawSw = () => swHolder.replaceChildren(swatchRow(st.color, (col, live) => { st.color = col; if (!live) drawSw(); }));
+  drawSw();
+  const sfx = chart.timeline.suffix;
+  const m = modal(isNew ? "Új esemény" : "Esemény szerkesztése", [
+    el("label", { class: "l" }, "Cím"), titleIn,
+    el("div", { class: "row two" },
+      el("div", {}, el("label", { class: "l" }, "Év" + (sfx ? ` (${sfx})` : "")), yearIn),
+      el("div", {}, el("label", { class: "l" }, "Meddig (év)"), endIn)),
+    el("label", { class: "l" }, "Dátum szövegesen (nem kötelező)"), dateIn,
+    el("div", { class: "hint" }, "Ha kitöltöd, a kártyán ez látszik az évszám helyett. Időszámítás előtti évhez írj negatív számot."),
+    el("label", { class: "l" }, "Szereplők"), castPicker(st.chars),
+    el("label", { class: "l" }, "Szín"), swHolder,
+    el("label", { class: "l" }, "Leírás"), descIn
+  ], [
+    !isNew ? el("button", { class: "btn danger left", onclick: async () => {
+      if (!await confirmDialog(`Törlöd: „${ev.title || "Névtelen esemény"}”?`, "", "Törlés")) return;
+      const ch = chart, idx = ch.timeline.events.findIndex(x => x.id === ev.id), old = ch.timeline.events[idx];
+      ch.timeline.events = ch.timeline.events.filter(x => x.id !== ev.id); touch(ch); m.close(); afterTlChange();
+      if (old) undoToast("Esemény törölve", () => {
+        if (ch.timeline.events.some(x => x.id === old.id)) return;
+        ch.timeline.events.splice(Math.min(idx, ch.timeline.events.length), 0, old); touch(ch); if (chart === ch) afterTlChange();
+      });
+    } }, "Törlés") : null,
+    el("button", { class: "btn", title: "Az esemény oldala a Világ-wikiben (ha még nincs, létrehozza)", onclick: () => { const out = save(true); if (out) openEventInWiki(out); } }, "📖 Wiki"),
+    el("button", { class: "btn", onclick: () => m.close() }, "Mégse"),
+    el("button", { class: "btn primary", onclick: () => save() }, isNew ? "Hozzáadás" : "Mentés")
+  ]);
+  titleIn.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+  setTimeout(() => titleIn.focus(), 50);
+  function save(keepOpen) {
+    const title = titleIn.value.trim();
+    if (!title) { titleIn.focus(); titleIn.style.borderColor = "var(--danger)"; toast("Adj címet az eseménynek."); return null; }
+    const year = toNum(yearIn.value);
+    if (!Number.isFinite(year)) { yearIn.focus(); yearIn.style.borderColor = "var(--danger)"; toast("Add meg, melyik évben történt."); return null; }
+    let end = toNum(endIn.value);
+    if (Number.isFinite(end) && end <= year) { endIn.focus(); endIn.style.borderColor = "var(--danger)"; toast("A „Meddig” évnek későbbinek kell lennie a kezdetnél."); return null; }
+    if (!Number.isFinite(end)) end = null;
+    const out = { id: st.id, title, year, end, date: dateIn.value.trim().slice(0, 60), desc: descIn.value, color: okColor(st.color), chars: st.chars.filter(id => getChar(id)) };
+    const list = chart.timeline.events, i = list.findIndex(x => x.id === out.id);
+    if (i >= 0) list[i] = out; else list.push(out);
+    touch();
+    if (!keepOpen) m.close();
+    if (mode === "tl") { if (isNew) tlReveal(out); else renderTimeline(); }
+    afterTlChange();
+    return out;
+  }
+}
+function afterTlChange() { if (mode === "tl") renderTimeline(); else if (sel) { buildMenu(); positionMenu(); } }
+function openEventInWiki(ev) {
+  flushAll();
+  const who = ev.chars.map(getChar).filter(Boolean).map(c => `[[${c.name || "Névtelen"}]]`);
+  const body = [`*${evDate(ev)}*`, who.length ? `**Szereplők:** ${who.join(", ")}` : "", ev.desc.trim()].filter(Boolean).join("\n\n");
+  const name = ev.title || "Névtelen esemény";
+  if (EMBED) { try { window.parent.postMessage({ type: "feli-open-tool", tool: "wiki", page: name, cat: "event", body }, "*"); } catch (e) {} }
+  else window.open(`lore-codex.html?page=${encodeURIComponent(name)}&cat=event`, "_blank");
+}
+
+/* ---------- korszakok és beállítás ---------- */
+function openEraEditor(era) {
+  const isNew = !era;
+  const { w } = tlSize();
+  const snap = tlSnap(), y0 = Math.round(((w * 0.3 - tl.x) / tl.ppy) / snap) * snap, y1 = Math.round(((w * 0.7 - tl.x) / tl.ppy) / snap) * snap;
+  const st = era ? { ...era } : { id: newId("era"), name: "", from: y0, to: Math.max(y1, y0 + snap), color: PALETTE[(tlEras().length * 2 + 5) % PALETTE.length] };
+  const nameIn = el("input", { class: "inp", value: st.name, placeholder: "pl. A Sárkányháborúk kora", maxlength: "80" });
+  const fromIn = el("input", { class: "inp", type: "number", step: "any", value: String(st.from) });
+  const toIn = el("input", { class: "inp", type: "number", step: "any", value: String(st.to) });
+  const swHolder = el("div");
+  const drawSw = () => swHolder.replaceChildren(swatchRow(st.color, (col, live) => { st.color = col; if (!live) drawSw(); }));
+  drawSw();
+  const m = modal(isNew ? "Új korszak" : "Korszak szerkesztése", [
+    el("label", { class: "l" }, "Név"), nameIn,
+    el("div", { class: "row two" },
+      el("div", {}, el("label", { class: "l" }, "Kezdete (év)"), fromIn),
+      el("div", {}, el("label", { class: "l" }, "Vége (év)"), toIn)),
+    el("label", { class: "l" }, "Szín"), swHolder,
+    el("div", { class: "hint" }, "A korszak színes sávként látszik az idővonal hátterében.")
+  ], [
+    !isNew ? el("button", { class: "btn danger left", onclick: async () => {
+      if (!await confirmDialog(`Törlöd a(z) „${era.name || "Korszak"}” korszakot?`, "Az eseményei megmaradnak.", "Törlés")) return;
+      chart.timeline.eras = chart.timeline.eras.filter(x => x.id !== era.id); touch(); m.close(); renderTimeline();
+    } }, "Törlés") : null,
+    el("button", { class: "btn", onclick: () => m.close() }, "Mégse"),
+    el("button", { class: "btn primary", onclick: save }, isNew ? "Hozzáadás" : "Mentés")
+  ]);
+  nameIn.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+  setTimeout(() => nameIn.focus(), 50);
+  function save() {
+    const from = toNum(fromIn.value), to = toNum(toIn.value);
+    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) { toast("A vége legyen későbbi, mint a kezdete."); return; }
+    const out = { id: st.id, name: nameIn.value.trim() || "Korszak", from, to, color: okColor(st.color) };
+    const list = chart.timeline.eras, i = list.findIndex(x => x.id === out.id);
+    if (i >= 0) list[i] = out; else list.push(out);
+    touch(); m.close(); renderTimeline();
+  }
+}
+$("#tlEraBtn").addEventListener("click", () => openEraEditor(null));
+$("#tlSetBtn").addEventListener("click", async () => {
+  const v = await promptDialog("Évszám utótag (pl. „DR”, „a Korona után”). Üresen hagyva nincs.", chart.timeline.suffix, "Mentés");
+  if (v == null) return;
+  chart.timeline.suffix = v.slice(0, 24); touch(); renderTimeline();
+});
+$("#tlEmptyAdd").addEventListener("click", () => openEventEditor(null));
+
+/* ================= családfa ================= */
+// Nincs külön adat: a térkép kapcsolataiból rajzolódik. A kapcsolat nevéből ismeri fel a családi viszonyt
+// (A → B : „szülője / apja / anyja” = A a B szülője; „gyermeke / fia / lánya” = A a B gyermeke;
+// „házastársa / férje / felesége” és „testvére / bátyja / húga …” irány nélkül is). Az itt felvett rokon
+// rendes kapcsolatként kerül a térképre is. Elrendezés: generációnként sorok, házastársak egymás mellett,
+// a gyerekek a szüleik alatt; a születés / halál éve az Adatok mezőkből vagy az idővonal eseményeiből jön.
+const ftEl = $("#ft"), ftWorld = $("#ftWorld"), ftEdges = $("#ftEdgesG"), ftNodes = $("#ftNodes");
+const FT_SX = 190, FT_GY = 240, FT_UGAP = 50;
+let ft = { x: 0, y: 0, k: 1 };
+let ftFocus = null;          // karakter id: az ő ősei és utódai világítanak
+
+const fold = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const words = s => new Set(s.split(" "));
+const W_PARENT = words("szulo szuloje szulei apa apja apu apuka anya anyja anyu anyuka edesapa edesapja edesanya edesanyja neveloapa neveloapja neveloanya neveloanyja mostohaapa mostohaapja mostohaanya mostohaanyja father mother parent dad mom");
+// (a „fiú” / „lány” szándékosan nincs benne: barát / barátnő értelemben is használják; a „fia” / „lánya” egyértelmű)
+const W_CHILD = words("gyermek gyermeke gyerek gyereke fia lanya sarja mostohafia mostohalanya nevelt neveltje orokbefogadott child son daughter");
+const W_SPOUSE = words("hazastars hazastarsa ferj ferje feleseg felesege hitves hitvese neje parja spouse husband wife");
+const W_SIB = words("testver testvere testverek baty batyja ocs ocse ocscse nover novere hug huga iker ikertestver ikertestvere fiver fivere sibling brother sister twin");
+function relKind(r) {
+  const toks = fold(r.label).split(/[^a-z0-9]+/).filter(Boolean);
+  const has = set => toks.some(t => set.has(t));
+  if (has(W_SPOUSE)) return { type: "spouse" };
+  if (has(W_SIB)) return { type: "sibling" };
+  if (has(W_PARENT)) return { type: "parent", parent: r.from, child: r.to };
+  if (has(W_CHILD)) return { type: "parent", parent: r.to, child: r.from };
+  return null;
+}
+const pairKey = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+const setOf = (m, id) => m.get(id) || new Set();
+function famGraph() {
+  const g = { ids: new Set(), parents: new Map(), kids: new Map(), spouses: new Map(), sibs: new Map(), rels: new Map() };
+  const add = (m, a, b) => { if (!m.has(a)) m.set(a, new Set()); m.get(a).add(b); };
+  if (!chart) return g;
+  for (const r of chart.rels) {
+    const k = relKind(r);
+    if (!k || !getChar(r.from) || !getChar(r.to)) continue;
+    g.ids.add(r.from); g.ids.add(r.to);
+    const pk = pairKey(r.from, r.to);
+    if (!g.rels.has(pk)) g.rels.set(pk, []);
+    g.rels.get(pk).push({ rel: r, kind: k });
+    if (k.type === "parent") { add(g.parents, k.child, k.parent); add(g.kids, k.parent, k.child); }
+    else if (k.type === "spouse") { add(g.spouses, r.from, r.to); add(g.spouses, r.to, r.from); }
+    else { add(g.sibs, r.from, r.to); add(g.sibs, r.to, r.from); }
+  }
+  return g;
+}
+// testvérek közös szülő alapján (a kifejezetten felvett testvéreken felül)
+function famSiblings(g, id) {
+  const s = new Set();
+  for (const p of setOf(g.parents, id)) for (const k of setOf(g.kids, p)) if (k !== id) s.add(k);
+  return s;
+}
+function famYears(c) {
+  let b = null, d = null;
+  for (const f of c.fields) {
+    const k = fold(f.k), v = f.v.trim(); if (!v) continue;
+    if (!b && /szulet|born|birth/.test(k)) b = v;
+    if (!d && /halal|elhuny|meghal|death|died/.test(k)) d = v;
+  }
+  for (const e of chart.timeline.events) if (e.chars.includes(c.id)) {
+    const t = fold(e.title);
+    if (!b && /szulet|born|birth/.test(t)) b = numTxt(e.year);
+    if (!d && /halal|meghal|elhuny|died|death|temetes/.test(t)) d = numTxt(e.year);
+  }
+  return { b, d };
+}
+const famBirthNum = c => { const n = parseFloat(String(famYears(c).b || "").replace(",", ".")); return Number.isFinite(n) ? n : Infinity; };
+const byName = (a, b) => ((getChar(a) || {}).name || "").localeCompare((getChar(b) || {}).name || "", "hu");
+
+function famGenerations(g) {
+  const gen = new Map([...g.ids].map(id => [id, 0]));
+  for (let it = 0; it < 150; it++) {
+    let ch = false;
+    const set = (id, v) => { if (gen.get(id) !== v) { gen.set(id, v); ch = true; } };
+    for (const [c, ps] of g.parents) for (const p of ps) if (gen.get(c) < gen.get(p) + 1 && gen.get(p) < 60) set(c, gen.get(p) + 1);
+    for (const m of [g.spouses, g.sibs]) for (const [a, bs] of m) for (const b of bs) { const v = Math.max(gen.get(a), gen.get(b)); set(a, v); set(b, v); }
+    // akinek nincs szülője a fán, az közvetlenül a legfelső gyereke fölé kerül (ne lógjon fent egyedül)
+    for (const [p, ks] of g.kids) if (!g.parents.has(p)) { const t = Math.min(...[...ks].map(k => gen.get(k))) - 1; if (t > gen.get(p)) set(p, t); }
+    if (!ch) break;
+  }
+  return gen;
+}
+function famLayout(g) {
+  const gen = famGenerations(g), rows = new Map();
+  for (const id of g.ids) { const v = gen.get(id); if (!rows.has(v)) rows.set(v, []); rows.get(v).push(id); }
+  const gens = [...rows.keys()].sort((a, b) => a - b);
+  // összefüggő családok (külön családfák egymás mellett maradnak)
+  const comp = new Map(); let ci = 0;
+  const nb = id => [...setOf(g.parents, id), ...setOf(g.kids, id), ...setOf(g.spouses, id), ...setOf(g.sibs, id)];
+  for (const id of [...g.ids].sort(byName)) if (!comp.has(id)) {
+    const st = [id]; comp.set(id, ci);
+    while (st.length) { const x = st.pop(); for (const y of nb(x)) if (!comp.has(y)) { comp.set(y, ci); st.push(y); } }
+    ci++;
+  }
+  // egységek: egy sorban a házastársak lánca (pl. kétszer házasodott: első társ – ő – második társ)
+  const unitsBy = new Map();
+  for (const gi of gens) {
+    const seen = new Set(), units = [];
+    for (const id of rows.get(gi).sort(byName)) if (!seen.has(id)) {
+      const grp = [], st = [id]; seen.add(id);
+      while (st.length) { const x = st.pop(); grp.push(x); for (const y of setOf(g.spouses, x)) if (!seen.has(y) && gen.get(y) === gi) { seen.add(y); st.push(y); } }
+      const deg = x => [...setOf(g.spouses, x)].filter(y => grp.includes(y)).length;
+      let cur = grp.reduce((a, b) => deg(b) < deg(a) ? b : a);
+      const order = [], vis = new Set();
+      while (cur && !vis.has(cur)) { order.push(cur); vis.add(cur); cur = [...setOf(g.spouses, cur)].find(y => grp.includes(y) && !vis.has(y)); }
+      grp.forEach(x => { if (!vis.has(x)) order.push(x); });
+      units.push({ m: order, x: 0 });
+    }
+    unitsBy.set(gi, units);
+  }
+  // akinek nincs szülője a fán, de van testvére, az elrendezésben a testvére szüleihez igazodik (így mellé kerül)
+  const par = id => {
+    const own = setOf(g.parents, id); if (own.size) return own;
+    for (const s of setOf(g.sibs, id)) { const q = setOf(g.parents, s); if (q.size) return q; }
+    return own;
+  };
+  const pos = new Map();
+  const uw = u => (u.m.length - 1) * FT_SX;
+  const uc = u => u.x + uw(u) / 2;
+  const place = gi => unitsBy.get(gi).forEach(u => u.m.forEach((id, i) => pos.set(id, { x: u.x + i * FT_SX, y: gi * FT_GY })));
+  const famKey = u => [...new Set(u.m.flatMap(id => [...par(id)]))].sort().join("|");
+  const resolve = gi => {
+    const us = unitsBy.get(gi);
+    for (let i = 1; i < us.length; i++) {
+      const gap = famKey(us[i]) && famKey(us[i]) === famKey(us[i - 1]) ? 0 : FT_UGAP;
+      const min = us[i - 1].x + uw(us[i - 1]) + FT_SX + gap;
+      if (us[i].x < min) us[i].x = min;
+    }
+    place(gi);
+  };
+  const avg = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+  const parentCenter = u => avg(u.m.flatMap(id => [...par(id)]).map(p => pos.get(p)).filter(Boolean).map(p => p.x));
+  const kidCenter = u => avg(u.m.flatMap(id => [...setOf(g.kids, id)]).map(k => pos.get(k)).filter(Boolean).map(p => p.x));
+  // 1) felülről lefelé: a gyerekek a szüleik alá
+  gens.forEach((gi, n) => {
+    const us = unitsBy.get(gi);
+    const key = u => n === 0 ? null : parentCenter(u);
+    us.sort((a, b) => {
+      if (n === 0) return (comp.get(a.m[0]) - comp.get(b.m[0])) || (Math.min(...a.m.map(id => famBirthNum(getChar(id)))) - Math.min(...b.m.map(id => famBirthNum(getChar(id))))) || byName(a.m[0], b.m[0]);
+      const ka = key(a) ?? Infinity, kb = key(b) ?? Infinity;
+      return (ka - kb) || (comp.get(a.m[0]) - comp.get(b.m[0])) || (Math.min(...a.m.map(id => famBirthNum(getChar(id)))) - Math.min(...b.m.map(id => famBirthNum(getChar(id))))) || byName(a.m[0], b.m[0]);
+    });
+    let cursor = 0;
+    for (const u of us) {
+      // párnál a vér szerinti rokon kerüljön a saját családja felé
+      if (u.m.length === 2) {
+        const pc = parentCenter(u), has0 = par(u.m[0]).size > 0, has1 = par(u.m[1]).size > 0;
+        if (pc != null && has1 && !has0) u.m.reverse();
+      }
+      const k = key(u);
+      u.x = Math.max(cursor, k != null && k !== Infinity ? k - uw(u) / 2 : cursor);
+      cursor = u.x + uw(u) + FT_SX + FT_UGAP;
+    }
+    resolve(gi);
+  });
+  // 2) néhány simító kör: a szülők a gyerekeik fölé, a gyerekek a szüleik alá (sorrendtartó ütközésfeloldással)
+  for (let round = 0; round < 3; round++) {
+    for (let n = gens.length - 2; n >= 0; n--) {
+      const gi = gens[n];
+      for (const u of unitsBy.get(gi)) { const kc = kidCenter(u); if (kc != null) u.x = kc - uw(u) / 2; }
+      unitsBy.get(gi).sort((a, b) => a.x - b.x); resolve(gi);
+    }
+    for (let n = 1; n < gens.length; n++) {
+      const gi = gens[n];
+      for (const u of unitsBy.get(gi)) { const pc = parentCenter(u); if (pc != null) u.x = pc - uw(u) / 2; }
+      unitsBy.get(gi).sort((a, b) => a.x - b.x); resolve(gi);
+    }
+  }
+  let minX = Infinity; for (const p of pos.values()) minX = Math.min(minX, p.x);
+  if (minX !== Infinity) for (const p of pos.values()) p.x -= minX;
+  return { pos, gen };
+}
+function famLineage(g, id) {
+  const s = new Set([id]);
+  const up = [id]; while (up.length) for (const p of setOf(g.parents, up.pop())) if (!s.has(p)) { s.add(p); up.push(p); }
+  const seenDown = new Set([id]), down = [id];
+  while (down.length) for (const k of setOf(g.kids, down.pop())) if (!seenDown.has(k)) { seenDown.add(k); s.add(k); down.push(k); }
+  setOf(g.spouses, id).forEach(x => s.add(x));
+  return s;
+}
+
+function renderFamily() {
+  if (!chart || mode !== "fam") return;
+  const g = famGraph(), L = famLayout(g);
+  if (ftFocus && !g.ids.has(ftFocus)) ftFocus = null;
+  const lit = ftFocus ? famLineage(g, ftFocus) : null;
+  const q = search.value.trim().toLowerCase();
+  ftNodes.replaceChildren(...[...g.ids].map(id => {
+    const c = getChar(id), p = L.pos.get(id), y = famYears(c);
+    const sub = y.b || y.d ? [y.b ? "sz. " + y.b : "", y.d ? "† " + y.d : ""].filter(Boolean).join(" – ") : c.title;
+    const cls = "node" + (lit && !lit.has(id) ? " dim" : "") + (ftFocus === id ? " sel" : "") + (q && c.name.toLowerCase().includes(q) ? " hit" : "");
+    return el("div", { class: cls, "data-id": id, style: `left:${p.x}px;top:${p.y}px;--c:${c.color}` },
+      el("div", { class: "av" }, avatarInner(c)),
+      el("div", { class: "lbl" }, el("div", { class: "nm" }, c.name || "Névtelen"), sub ? el("div", { class: "tt" }, sub) : null));
+  }));
+  const out = [];
+  const dim = ok => lit && !ok ? " dim" : "";
+  // házastársak: vonal a két kör között, közepén két összefonódó gyűrű
+  const done = new Set();
+  for (const [a, bs] of g.spouses) for (const b of bs) {
+    const k = pairKey(a, b); if (done.has(k)) continue; done.add(k);
+    const pa = L.pos.get(a), pb = L.pos.get(b); if (!pa || !pb) continue;
+    const [l, r] = pa.x <= pb.x ? [pa, pb] : [pb, pa];
+    const d = dim(lit && lit.has(a) && lit.has(b));
+    if (l.y === r.y) {
+      const mx = (l.x + r.x) / 2;
+      out.push(sv("path", { d: `M${l.x + 44} ${l.y}H${r.x - 44}`, class: "fl sp" + d }),
+        sv("circle", { cx: mx - 4, cy: l.y, r: 5.5, class: "ring" + d }), sv("circle", { cx: mx + 4, cy: l.y, r: 5.5, class: "ring" + d }));
+    } else out.push(sv("path", { d: `M${l.x} ${l.y}L${r.x} ${r.y}`, class: "fl sp sib" + d }));
+  }
+  // szülők → gyerekek: a szülő(pár)tól le egy gyűjtővonalig, onnan minden gyerekhez
+  const groups = new Map();
+  for (const [c, ps] of g.parents) { const key = [...ps].sort().join("|"); if (!groups.has(key)) groups.set(key, { ps: [...ps], kids: [] }); groups.get(key).kids.push(c); }
+  const busN = new Map();
+  for (const grp of groups.values()) {
+    const kp = grp.kids.map(id => L.pos.get(id)).filter(Boolean), pp = grp.ps.map(id => L.pos.get(id)).filter(Boolean);
+    if (!kp.length || !pp.length) continue;
+    const childY = Math.min(...kp.map(p => p.y)), n = busN.get(childY) || 0; busN.set(childY, n + 1);
+    const busY = childY - 72 - (n % 4) * 9;
+    const couple = pp.length === 2 && pp[0].y === pp[1].y && Math.abs(pp[0].x - pp[1].x) === FT_SX && setOf(g.spouses, grp.ps[0]).has(grp.ps[1]);
+    const src = couple ? [{ x: (pp[0].x + pp[1].x) / 2, y: pp[0].y }] : pp.map(p => ({ x: p.x, y: p.y + 96 }));
+    const xs = [...src.map(s => s.x), ...kp.map(p => p.x)];
+    let d = `M${Math.min(...xs)} ${busY}H${Math.max(...xs)}`;
+    for (const s of src) d += `M${s.x} ${s.y}V${busY}`;
+    for (const p of kp) d += `M${p.x} ${busY}V${p.y - 44}`;
+    out.push(sv("path", { d, class: "fl" + dim(lit && grp.kids.some(k => lit.has(k)) && grp.ps.some(p => lit.has(p))) }));
+  }
+  // kifejezetten felvett testvérek, akiknek nincs közös szülője a fán: szaggatott „híd” fölöttük
+  for (const [a, bs] of g.sibs) for (const b of bs) {
+    if (a > b) continue;
+    if ([...setOf(g.parents, a)].some(p => setOf(g.parents, b).has(p))) continue;
+    const pa = L.pos.get(a), pb = L.pos.get(b); if (!pa || !pb || pa.y !== pb.y) continue;
+    const y = pa.y - 60;
+    out.push(sv("path", { d: `M${pa.x} ${pa.y - 44}V${y}H${pb.x}V${pb.y - 44}`, class: "fl sib" + dim(lit && lit.has(a) && lit.has(b)) }));
+  }
+  ftEdges.replaceChildren(...out);
+  $("#ftEmpty").hidden = g.ids.size > 0;
+  ftApply();
+}
+function ftApply() {
+  ftWorld.style.transform = `translate(${ft.x}px,${ft.y}px) scale(${ft.k})`;
+  const s = 22 * ft.k;
+  ftEl.style.backgroundSize = `${s}px ${s}px`;
+  ftEl.style.backgroundPosition = `${ft.x}px ${ft.y}px`;
+  if (mode === "fam") $("#zPct").textContent = Math.round(ft.k * 100) + "%";
+}
+function ftFit() {
+  const r = ftEl.getBoundingClientRect(), w = r.width || innerWidth, h = r.height || innerHeight - 58;
+  const L = famLayout(famGraph());
+  if (!L.pos.size) ft = { x: w / 2, y: h / 2, k: 1 };
+  else {
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const p of L.pos.values()) { x1 = Math.min(x1, p.x - 100); x2 = Math.max(x2, p.x + 100); y1 = Math.min(y1, p.y - 70); y2 = Math.max(y2, p.y + 110); }
+    const k = clamp(Math.min((w - 60) / (x2 - x1), (h - 90) / (y2 - y1)), 0.2, 1.2);
+    ft = { k, x: w / 2 - ((x1 + x2) / 2) * k, y: h / 2 - ((y1 + y2) / 2) * k + 10 };
+  }
+  renderFamily(); saveFtViewSoon();
+}
+let ftViewT;
+function saveFtViewSoon() {
+  if (!chart) return;
+  clearTimeout(ftViewT);
+  ftViewT = setTimeout(() => {
+    const v = { x: Math.round(ft.x), y: Math.round(ft.y), k: +ft.k.toFixed(3) }, o = chart.ftView;
+    if (!o || o.x !== v.x || o.y !== v.y || o.k !== v.k) { chart.ftView = v; touch(); }
+  }, 1500);
+}
+function ftZoomAt(cx, cy, f) {
+  const r = ftEl.getBoundingClientRect(), px = cx - r.left, py = cy - r.top, k2 = clamp(ft.k * f, 0.15, 3);
+  ft.x = px - (px - ft.x) * (k2 / ft.k); ft.y = py - (py - ft.y) * (k2 / ft.k); ft.k = k2;
+  ftApply(); saveFtViewSoon();
+}
+function ftCenterOn(id) {
+  const p = famLayout(famGraph()).pos.get(id); if (!p) return false;
+  const r = ftEl.getBoundingClientRect(), k = Math.max(ft.k, 0.7);
+  ft = { k, x: (r.width || innerWidth) / 2 - p.x * k, y: (r.height || innerHeight - 58) / 2 - (p.y + 30) * k };
+  renderFamily(); saveFtViewSoon();
+  return true;
+}
+
+/* ---------- családfa: egér / érintés (a csomópontok helyét az elrendezés adja, csak a nézet mozog) ---------- */
+const ftPtr = new Map();
+let ftG = null;
+ftEl.addEventListener("pointerdown", e => {
+  if (e.button && e.button !== 0) return;
+  if (e.target.closest(".tl-tools, .empty-state")) return;
+  ftPtr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { ftEl.setPointerCapture(e.pointerId); } catch (_) {}
+  if (ftPtr.size === 2) {
+    const [a, b] = [...ftPtr.values()];
+    ftG = { type: "pinch", d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: ft.k, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, vx: ft.x, vy: ft.y };
+    return;
+  }
+  if (ftPtr.size > 2) return;
+  const node = e.target.closest(".node");
+  ftG = { type: "pan", node: node ? node.dataset.id : null, sx: e.clientX, sy: e.clientY, ox: ft.x, oy: ft.y, moved: false };
+});
+ftEl.addEventListener("pointermove", e => {
+  if (!ftPtr.has(e.pointerId)) return;
+  ftPtr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const g = ftG; if (!g) return;
+  if (g.type === "pinch" && ftPtr.size >= 2) {
+    const [a, b] = [...ftPtr.values()], r = ftEl.getBoundingClientRect();
+    const k2 = clamp(g.k * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / g.d, 0.15, 3);
+    const wx = (g.cx - r.left - g.vx) / g.k, wy = (g.cy - r.top - g.vy) / g.k;
+    ft = { k: k2, x: (a.x + b.x) / 2 - r.left - wx * k2, y: (a.y + b.y) / 2 - r.top - wy * k2 };
+    ftApply(); return;
+  }
+  const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+  if (!g.moved && Math.hypot(dx, dy) > 5) { g.moved = true; ftEl.classList.add("panning"); }
+  if (g.moved) { ft.x = g.ox + dx; ft.y = g.oy + dy; ftApply(); }
+});
+function ftEnd(e, cancelled) {
+  if (!ftPtr.has(e.pointerId)) return;
+  ftPtr.delete(e.pointerId);
+  const g = ftG;
+  if (g && g.type === "pinch") { if (ftPtr.size < 2) { ftG = null; saveFtViewSoon(); } return; }
+  ftG = null; ftEl.classList.remove("panning");
+  if (!g || cancelled) return;
+  if (g.moved) saveFtViewSoon();
+  else if (g.node) openFamilyCard(g.node);
+  else if (ftFocus) { ftFocus = null; renderFamily(); }
+}
+ftEl.addEventListener("pointerup", e => ftEnd(e, false));
+ftEl.addEventListener("pointercancel", e => ftEnd(e, true));
+ftEl.addEventListener("wheel", e => {
+  e.preventDefault();
+  const mouseWheel = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+  if (e.ctrlKey || e.metaKey || mouseWheel) ftZoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)));
+  else { ft.x -= e.deltaX; ft.y -= e.deltaY; ftApply(); saveFtViewSoon(); }
+}, { passive: false });
+
+/* ---------- családfa: rokonok kezelése ---------- */
+const FAM_TYPES = [["parent", "Szülője"], ["child", "Gyermeke"], ["spouse", "Házastársa"], ["sibling", "Testvére"]];
+function famDescendants(g, id) { const s = new Set(), st = [id]; while (st.length) for (const k of setOf(g.kids, st.pop())) if (!s.has(k)) { s.add(k); st.push(k); } return s; }
+// type a „who”-hoz képest: "parent" = other a who szülője, "child" = other a who gyermeke …
+function addFamLink(who, other, type) {
+  const g = famGraph();
+  if (who === other) { toast("Valaki nem lehet a saját rokona."); return false; }
+  const exists = (g.rels.get(pairKey(who, other)) || []).some(x => x.kind.type === (type === "child" ? "parent" : type) &&
+    (type === "parent" ? x.kind.parent === other : type === "child" ? x.kind.parent === who : true));
+  if (exists) { toast("Ez a rokonság már szerepel."); return false; }
+  if (type === "parent" && (famDescendants(g, who).has(other))) { toast("Ez kört okozna: ő már a leszármazottja."); return false; }
+  if (type === "child" && (famDescendants(g, other).has(who))) { toast("Ez kört okozna: ő már az őse."); return false; }
+  const [from, to, label, dir] = type === "parent" ? [other, who, "szülője", "to"] : type === "child" ? [who, other, "szülője", "to"]
+    : type === "spouse" ? [who, other, "házastársa", "both"] : [who, other, "testvére", "both"];
+  chart.rels.push({ id: newId("r"), from, to, label, dir, color: getChar(from).color, note: "", dashed: false });
+  touch();
+  return true;
+}
+function removeFamLinks(who, other, type) {
+  const g = famGraph(), list = (g.rels.get(pairKey(who, other)) || []).filter(x =>
+    type === "spouse" ? x.kind.type === "spouse" : type === "sibling" ? x.kind.type === "sibling"
+      : x.kind.type === "parent" && x.kind.parent === (type === "parent" ? other : who)).map(x => x.rel);
+  if (!list.length) return;
+  const ch = chart, ids = new Set(list.map(r => r.id));
+  ch.rels = ch.rels.filter(r => !ids.has(r.id)); touch(ch);
+  undoToast("Rokonság törölve", () => {
+    const have = new Set(ch.chars.map(c => c.id));
+    list.forEach(r => { if (!ch.rels.some(x => x.id === r.id) && have.has(r.from) && have.has(r.to)) ch.rels.push(r); });
+    touch(ch); if (chart === ch) { renderFamily(); renderAll(); }
+  });
+}
+// szülő ↔ gyermek irány megfordítása (ha egy régi kapcsolatot fordított értelemben vettél fel, pl. „A → B: apja” = „B az A apja”)
+function flipParentLinks(a, b) {
+  const g = famGraph(), list = (g.rels.get(pairKey(a, b)) || []).filter(x => x.kind.type === "parent").map(x => x.rel);
+  if (!list.length) return;
+  const ch = chart, swap = () => { list.forEach(r => { const f = r.from; r.from = r.to; r.to = f; }); touch(ch); if (chart === ch) { renderFamily(); renderAll(); } };
+  swap();
+  undoToast("Irány megfordítva", swap);
+}
+function createRelative(ref, type, name) {
+  let p = { x: ref.x + (type === "spouse" ? 170 : (Math.random() - 0.5) * 220), y: ref.y + (type === "parent" ? -180 : type === "child" ? 180 : 20) };
+  for (let i = 0; i < 40 && chart.chars.some(o => Math.hypot(o.x - p.x, o.y - p.y) < 130); i++) { const a = i * 2.4, d = 140 + i * 14; p = { x: p.x + Math.cos(a) * d * .5, y: p.y + Math.sin(a) * d * .5 }; }
+  const c = { id: newId("c"), name, title: "", x: Math.round(p.x), y: Math.round(p.y), color: PALETTE[chart.chars.length % PALETTE.length], avatar: null, desc: "", fields: [], gallery: [] };
+  chart.chars.push(c); touch();
+  return c;
+}
+function openFamilyCard(id) {
+  const c = getChar(id); if (!c) return;
+  const body = el("div");
+  const m = modal(`${c.name || "Névtelen"} családja`, body, [
+    el("button", { class: "btn left", title: "Az ősei és az utódai világítanak, a többiek elhalványulnak", onclick: () => { m.close(); ftFocus = ftFocus === id ? null : id; if (mode === "fam") renderFamily(); } }, ftFocus === id ? "Kiemelés ki" : "🧬 Ősök és utódok"),
+    el("button", { class: "btn", title: "A karakter a kapcsolati térképen", onclick: () => { m.close(); setMode("map"); centerOn(c); openMenu(c.id); } }, "🕸 Térképen"),
+    el("button", { class: "btn primary", onclick: () => m.close() }, "Kész")
+  ]);
+  const draw = () => {
+    const g = famGraph();
+    const sib = new Set([...setOf(g.sibs, id), ...famSiblings(g, id)]);
+    const row = (o, type, removable, note) => el("div", { class: "fam-row" }, miniAv(getChar(o)),
+      el("button", { class: "who", type: "button", title: "Az ő családja", onclick: () => { m.close(); if (mode === "fam") ftCenterOn(o); openFamilyCard(o); } }, getChar(o).name || "Névtelen"),
+      (type === "parent" || type === "child") ? el("button", { class: "xbtn", type: "button", title: "Irány megfordítása: ha fordítva rajzolódott, a szülőből gyermek lesz és fordítva", onclick: () => { flipParentLinks(id, o); draw(); } }, "⇅") : null,
+      removable ? el("button", { class: "xbtn", type: "button", title: "Rokonság törlése (a kapcsolat is törlődik a térképről)", onclick: () => { removeFamLinks(id, o, type); draw(); if (mode === "fam") renderFamily(); } }, "×") : el("span", { class: "note" }, note));
+    const sec = (title, list, type, explicit) => el("div", { class: "fam-sec" }, el("h4", {}, title),
+      list.size ? [...list].sort(byName).map(o => row(o, type, explicit ? explicit.has(o) : true, "közös szülő")) : el("div", { class: "fam-none" }, "—"));
+    const typeSel = el("select", { class: "inp" }, FAM_TYPES.map(([k, l]) => el("option", { value: k }, l)));
+    const others = chart.chars.filter(o => o.id !== id).sort((a, b) => (a.name || "").localeCompare(b.name || "", "hu"));
+    const whoSel = el("select", { class: "inp" }, el("option", { value: "" }, "Válassz karaktert…"), others.map(o => el("option", { value: o.id }, o.name || "Névtelen")), el("option", { value: "__new" }, "＋ Új karakter…"));
+    body.replaceChildren(
+      sec("Szülei", setOf(g.parents, id), "parent"),
+      sec("Házastársa", setOf(g.spouses, id), "spouse"),
+      sec("Testvérei", sib, "sibling", setOf(g.sibs, id)),
+      sec("Gyermekei", setOf(g.kids, id), "child"),
+      el("div", { class: "fam-sec" }, el("h4", {}, "Új rokon"),
+        el("div", { class: "fam-add" }, typeSel, whoSel,
+          el("button", { class: "btn primary", type: "button", onclick: async () => {
+            let other = whoSel.value, type = typeSel.value;
+            if (!other) { whoSel.focus(); return; }
+            if (other === "__new") {
+              const nm = await promptDialog("Az új karakter neve", "", "Létrehozás");
+              if (!nm) return;
+              other = createRelative(c, type, nm).id;
+            }
+            if (addFamLink(id, other, type)) { draw(); if (mode === "fam") renderFamily(); else renderAll(); }
+          } }, "Hozzáadás"))),
+      el("div", { class: "hint" }, "A rokonság rendes kapcsolatként a térképen is megjelenik (szülője, házastársa, testvére).")
+    );
+  };
+  draw();
+}
+function openFamilyPicker() {
+  if (!chart.chars.length) { toast("Előbb vegyél fel karaktereket a Kapcsolatok nézetben."); return; }
+  const g = famGraph();
+  const chars = [...chart.chars].sort((a, b) => (g.ids.has(b.id) - g.ids.has(a.id)) || (a.name || "").localeCompare(b.name || "", "hu"));
+  const m = modal("Kinek a családját bővíted?", el("div", { class: "castpick", style: "max-height:300px" }, chars.map(o =>
+    el("button", { type: "button", class: "cp", style: `--oc:${o.color}`, onclick: () => { m.close(); openFamilyCard(o.id); } }, miniAv(o), el("span", {}, o.name || "Névtelen")))),
+    [el("button", { class: "btn", onclick: () => m.close() }, "Mégse")]);
+}
+$("#ftEmptyAdd").addEventListener("click", openFamilyPicker);
+$("#ftHelpBtn").addEventListener("click", () => {
+  const m = modal("Hogyan készül a családfa?", el("div", {},
+    el("p", { style: "margin:0 0 10px;line-height:1.5" }, "A térkép kapcsolataiból rajzolódik ki, a kapcsolat neve alapján:"),
+    el("ul", { class: "helplist" },
+      el("li", {}, el("b", {}, "A → B: szülője, apja, anyja"), " = A a B szülője"),
+      el("li", {}, el("b", {}, "A → B: gyermeke, fia, lánya"), " = A a B gyermeke"),
+      el("li", {}, el("b", {}, "házastársa, férje, felesége"), " – iránytól függetlenül"),
+      el("li", {}, el("b", {}, "testvére, bátyja, öccse, nővére, húga, ikertestvére"), " – iránytól függetlenül")),
+    el("p", { class: "hint", style: "margin-top:10px" }, "Ha egy régi kapcsolatod fordítva rajzolódik ki (pl. a szülő lett a gyerek), a karakter családjában a ⇅ gombbal megfordíthatod. Kattints egy karakterre a rokonai megadásához. A születés és halál éve az Adatok fül „Születés” / „Halál” mezőjéből vagy az idővonal „… születése” / „… halála” eseményéből jön.")),
+    [el("button", { class: "btn primary", onclick: () => m.close() }, "Értem")]);
+});
+
+/* ================= misc UI wiring ================= */
+$("#addCharBtn").addEventListener("click", () => mode === "tl" ? openEventEditor(null) : mode === "fam" ? openFamilyPicker() : addCharModal());
+$("#emptyAdd").addEventListener("click", addCharModal);
+$("#galleryAddBtn").addEventListener("click", openGalleryPicker);
+$("#zLayout").addEventListener("click", autoLayout);
+$("#emptyGallery").addEventListener("click", openGalleryPicker);
+const zoomCenter = f => {
+  if (mode === "tl") { const { w, left } = tlSize(); tlZoomAt(left + w / 2, f); return; }
+  if (mode === "fam") { const r = ftEl.getBoundingClientRect(); ftZoomAt(r.left + r.width / 2, r.top + r.height / 2, f); return; }
+  const r = stage.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f);
+};
+$("#zIn").addEventListener("click", () => zoomCenter(1.25));
+$("#zOut").addEventListener("click", () => zoomCenter(1 / 1.25));
+$("#zFit").addEventListener("click", () => mode === "tl" ? tlFit() : mode === "fam" ? ftFit() : fitView());
+const search = $("#search");
+const rerenderView = () => mode === "tl" ? renderTimeline() : mode === "fam" ? renderFamily() : renderNodes();
+search.addEventListener("input", rerenderView);
+search.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    const q = search.value.trim().toLowerCase(); if (!q) return;
+    if (mode === "tl") {
+      const ev = [...tlEvents()].sort((a, b) => a.year - b.year).find(x => tlMatch(x, q));
+      if (ev) tlReveal(ev); else toast("Nincs ilyen esemény.");
+      return;
+    }
+    if (mode === "fam") {
+      const g = famGraph(), c = chart.chars.find(x => g.ids.has(x.id) && x.name.toLowerCase().includes(q));
+      if (c) ftCenterOn(c.id); else toast("Nincs ilyen családtag a fán.");
+      return;
+    }
+    const c = chart.chars.find(x => x.name.toLowerCase().includes(q));
+    if (c) { centerOn(c); openMenu(c.id); } else toast("Nincs ilyen karakter.");
+  } else if (e.key === "Escape") { search.value = ""; rerenderView(); search.blur(); }
+});
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || document.querySelector(".overlay,.lb")) return;
+  if (ddEl) closeDD();
+  else if (connectFrom) cancelConnect();
+  else if (sel && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) closeMenu();
+  else if (sel) document.activeElement.blur();
+  else if (mode === "tl" && tlFocus) { tlFocus = null; renderTimeline(); }
+  else if (mode === "fam" && ftFocus) { ftFocus = null; renderFamily(); }
+  else if (EMBED) closeEmbed();
+});
+// Bezáráskor / elrejtéskor a függő mentések azonnal kiíródnak (szinkron localStorage).
+addEventListener("beforeunload", flushAll);
+addEventListener("pagehide", flushAll);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushAll(); });
+
+/* ================= téma (világos / sötét) ================= */
+// Kézi választás az "ocrel.theme" kulcsban; ha nincs, a rendszer (Windows) sötét/világos beállítását követi.
+const THEME_KEY = "ocrel.theme";
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : darkMq.matches; };
+function applyTheme(t) {
+  if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const b = $("#themeBtn"); const d = isDark();
+  b.textContent = d ? "☀️" : "🌙";
+  b.title = d ? "Világos mód" : "Sötét mód (szemkímélő)";
+}
+$("#themeBtn").addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+});
+darkMq.addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
+addEventListener("storage", e => { if (e.key === THEME_KEY) applyTheme(e.newValue); });
+applyTheme(document.documentElement.dataset.theme);
+
+/* ================= VTT-be ágyazva ================= */
+const EMBED = window.parent !== window;
+// A karakter oldala a Világ-wikiben: a VTT-ben átvált a wikire, önállóan új lapon nyitja meg.
+// Ha az oldal még nem létezik, a wiki a karakter adataival és leírásával hozza létre.
+function openInWiki(c) {
+  flushAll();
+  const name = (c.name || "").trim() || "Névtelen";
+  const body = [
+    c.title ? `*${c.title}*` : "",
+    c.fields.filter(f => f.k.trim() || f.v.trim()).map(f => `**${f.k.trim() || "Adat"}:** ${f.v.trim()}`).join("\n"),
+    c.desc.trim()
+  ].filter(Boolean).join("\n\n");
+  if (EMBED) { try { window.parent.postMessage({ type: "feli-open-tool", tool: "wiki", page: name, cat: "person", body }, "*"); } catch (e) {} }
+  else window.open(`lore-codex.html?page=${encodeURIComponent(name)}&cat=person`, "_blank");
+}
+function closeEmbed() { flushAll(); try { window.parent.postMessage({ type: "ocrel-close" }, "*"); } catch (e) {} }
+// Beágyazva a logó csak logó (nem link); a visszalépés a ✕ Vissza gombbal történik.
+if (EMBED) { $("#backVtt").removeAttribute("href"); $("#backVtt").removeAttribute("title"); $("#closeEmbed").hidden = false; $("#closeEmbed").addEventListener("click", closeEmbed); }
+
+/* ================= másik lap / ablak változásai ================= */
+// Ha ugyanez a térkép (vagy a VTT-be ágyazott példány) egy másik lapon is nyitva van, a változásokat átvesszük.
+function hydrateChart(c) {
+  if (media.resolveSync(c) === 0) return;
+  media.hydrate(c).then(changed => { if (changed && c === chart) { renderAll(); if (sel) buildMenu(); } }).catch(() => {});
+}
+// A főmenü keresőjéből: adott térkép, adott karakter (a betöltés előtt érkezett kérést megvárja)
+addEventListener("message", e => {
+  if (e.source !== window.parent || !e.data || e.data.type !== "feli-ocrc-focus") return;
+  const m = e.data; let tries = 0;
+  (function go() {
+    const ch = charts.find(x => x.id === m.chart);
+    if (!ch) { if (++tries < 40) setTimeout(go, 150); return; }
+    if (chart !== ch) switchChart(ch.id);
+    if (mode !== "map") setMode("map");
+    const c = getChar(m.char); if (!c) return;
+    menuTab = "desc"; openMenu(c.id); centerOn(c);
+  })();
+});
+function applyRemoteChart(id) {
+  if (isPending(id)) return;                 // nálunk is szerkesztés alatt: a mi mentésünk lesz az utolsó
+  const raw = Store.readChart(id);
+  const i = charts.findIndex(c => c.id === id);
+  if (!raw) return;
+  const c = normalizeChart(raw); hydrateChart(c);
+  if (i >= 0) charts[i] = c; else charts.push(c);
+  if (chart && chart.id === id) {
+    chart = c;
+    $("#chartName").textContent = c.name;
+    if (connectFrom && !getChar(connectFrom)) cancelConnect();
+    if (sel && !getChar(sel)) closeMenu(true);
+    const typing = sel && menu.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    renderAll();
+    if (mode === "tl" && !tlG && !document.querySelector(".overlay")) renderTimeline();
+    if (mode === "fam" && !ftG) renderFamily();
+    if (sel) { if (typing) closeMenu(); else { buildMenu(); positionMenu(); } }
+  }
+}
+addEventListener("storage", e => {
+  if (e.storageArea !== localStorage || !charts.length) return;
+  if (e.key && e.key.startsWith(CH_PREFIX)) {
+    const id = e.key.slice(CH_PREFIX.length);
+    if (e.newValue == null) {
+      if (isPending(id)) return;
+      charts = charts.filter(c => c.id !== id);
+      if (chart && chart.id === id) { if (!charts.length) { const c = newChart("Első térképem"); charts.push(c); flush(c.id); } switchChart(charts[0].id); toast("Ezt a térképet egy másik lapon törölték."); }
+    } else applyRemoteChart(id);
+  } else if (e.key === IDX_KEY) {
+    Store.readIndex().forEach(id => { if (!charts.some(c => c.id === id) && !deletedIds.has(id)) applyRemoteChart(id); });
+  }
+});
+
+/* ================= boot ================= */
+(async function boot() {
+  let list = [];
+  try { list = Store.loadAll(); } catch (e) { list = []; }
+  charts = list.map(normalizeChart);
+  try { await media.hydrate(charts); } catch (e) { console.warn("Képek betöltése sikertelen:", e); }
+  if (!charts.length) { const c = newChart("Első térképem"); charts.push(c); flush(c.id); }
+  let last = null; try { last = localStorage.getItem("ocrel.last"); } catch (e) {}
+  const start = charts.find(c => c.id === last) || [...charts].sort((a, b) => b.updated - a.updated)[0];
+  $("#loading").remove();
+  switchChart(start.id);
+  setMode(mode);
+  setStatus("saved");
+})();
+</script>
+</body>
+</html>

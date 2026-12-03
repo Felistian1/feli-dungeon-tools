@@ -1,0 +1,23 @@
+# Írj át bármit! A # jellel kezdődő sorokat a játék kihagyja. Részletek: HOGYAN.txt
+
+# A neve a mappa neve lesz. Ha mást szeretnél, vedd ki a következő sor elejéről a # jelet:
+# Név: Valaki Más
+Foglalkozás: hivatásos példa
+Gyakran: igen
+
+--- első rendelés
+Mondja: „Szép estét! Én csak egy példa vagyok, de egy példának is kiszárad a torka.”
+Mondja: „Megint én. Még mindig példa vagyok.”
+Kér: forró tej, csoki, málna
+Csavar: Felhőpehely
+Ha jó: „Kurvajó”
+Ha nem jó: „Ez...baszottrossz.”
+
+--- második rendelés: kitalált hozzávalókkal
+Mondja: „Ma valami mást szeretnék.
+Olyat, amit még soha senki nem ivott.”
+Kér: jeges kávé, 🥓 szalonna, 🐉 sárkánytejföl
+Csavar: 🧦 Elveszett zokni
+Hatás: „Érzem… érzem a párját!”
+Ha jó: „Ezt fel kell írni a Könyvtárban. A tiltott részlegen.”
+Ha nem jó: „Hiányzik belőle a szalonna lelke.”

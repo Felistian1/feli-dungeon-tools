@@ -1,0 +1,87 @@
+/* 🎵 Zene lenyíló a VTT fejlécében (music-remote.js) */
+.music-picker { position: relative; display: inline-flex; }
+.music-btn { position: relative; gap: 4px; }
+.music-btn .mz-eq { display: none; align-items: flex-end; gap: 2px; height: 12px; }
+.music-btn .mz-eq i { width: 3px; height: 40%; border-radius: 1px; background: rgb(var(--t-gold, 198, 161, 91)); animation: mzEq .9s ease-in-out infinite; }
+.music-btn .mz-eq i:nth-child(2) { animation-delay: -.3s; }
+.music-btn .mz-eq i:nth-child(3) { animation-delay: -.6s; }
+.music-btn.playing .mz-eq { display: inline-flex; }
+.music-btn.playing { box-shadow: 0 0 0 1px rgba(var(--t-gold, 198, 161, 91), .55), 0 0 14px rgba(var(--t-gold, 198, 161, 91), .25); }
+@keyframes mzEq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+.music-popover { width: 320px; padding: 12px; gap: 9px; }
+.music-popover [hidden] { display: none !important; }
+.music-popover .mz-on { display: flex; flex-direction: column; gap: 10px; }
+.music-popover .mz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.music-popover .mz-head strong { font: 700 14px/1.2 Georgia, "Palatino Linotype", serif; letter-spacing: .02em; }
+.music-popover button { min-height: 0; margin: 0; font: inherit; cursor: pointer; }
+html .music-popover .mz-link {
+  padding: 4px 9px; border-radius: 7px; font-size: 12px;
+  border: 1px solid rgba(var(--t-line, 226, 206, 170), .2); background: transparent; color: var(--t-fg2, #ab9f8b);
+}
+html .music-popover .mz-link:hover { color: var(--t-fg, #efe5d2); border-color: rgba(var(--t-gold, 198, 161, 91), .7); }
+.music-popover .mz-off p { margin: 0 0 10px; color: var(--t-fg2, #ab9f8b); font-size: 13px; line-height: 1.45; }
+html .music-popover .mz-primary {
+  width: 100%; padding: 9px 12px; border-radius: 9px; font-weight: 700;
+  border: 1px solid rgba(var(--t-gold, 198, 161, 91), .9); color: var(--t-on-btn, #21170b);
+  background: linear-gradient(135deg, var(--t-btn, #c29a50), color-mix(in srgb, var(--t-btn, #c29a50) 78%, black));
+}
+.music-popover .mz-now { display: flex; align-items: center; gap: 11px; }
+.music-popover .mz-disc {
+  flex: 0 0 44px; height: 44px; border-radius: 50%;
+  background: radial-gradient(circle, #0b0908 0 8%, rgb(var(--t-gold, 198, 161, 91)) 9% 28%, transparent 29%), repeating-radial-gradient(circle, #15110f 0 2px, #221c18 2px 3px);
+  box-shadow: 0 0 0 1px rgba(var(--t-gold, 198, 161, 91), .5), 0 4px 10px rgba(0, 0, 0, .5);
+}
+.music-popover .mz-disc.spin { animation: mzSpin 4s linear infinite; }
+@keyframes mzSpin { to { transform: rotate(360deg); } }
+.music-popover .mz-meta { display: grid; min-width: 0; }
+.music-popover .mz-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.music-popover .mz-list { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(214, 96, 150); font-size: 12px; font-weight: 600; }
+.music-popover .mz-prog { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 6px; }
+.music-popover .mz-prog span { color: var(--t-fg2, #ab9f8b); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.music-popover input[type=range] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; --p: 0%;
+}
+.music-popover input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--t-gold, 198, 161, 91)) var(--p), rgba(var(--t-line, 226, 206, 170), .15) var(--p)); }
+.music-popover input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #ecd08f; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.music-popover input[type=range]::-moz-range-progress { height: 4px; border-radius: 99px; background: rgb(var(--t-gold, 198, 161, 91)); }
+.music-popover input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #ecd08f; }
+.music-popover .mz-ctl { display: flex; align-items: center; justify-content: center; gap: 8px; }
+html .music-popover .mz-ib {
+  width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; border-radius: 8px; font-size: 15px;
+  border: 1px solid transparent; background: transparent; color: var(--t-fg, #efe5d2); opacity: .8; filter: grayscale(.4);
+}
+html .music-popover .mz-ib:hover { opacity: 1; border-color: rgba(var(--t-line, 226, 206, 170), .2); }
+html .music-popover .mz-ib.on { opacity: 1; filter: none; border-color: rgba(var(--t-gold, 198, 161, 91), .6); background: rgba(var(--t-gold, 198, 161, 91), .12); }
+html .music-popover .mz-play {
+  width: 46px; height: 46px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; font-size: 18px;
+  border: 1px solid #e5c67f; color: #21170b; background: linear-gradient(180deg, #ecd08f, #c29a50); box-shadow: 0 3px 14px rgba(198, 161, 91, .3);
+}
+html .music-popover .mz-play:hover { filter: brightness(1.08); transform: scale(1.04); }
+.music-popover .mz-vol { display: flex; align-items: center; gap: 6px; }
+.music-popover .mz-hint { margin: 0; padding: 7px 9px; border-radius: 8px; font-size: 12px; line-height: 1.4; color: #f3d9a4; background: rgba(201, 138, 43, .14); border: 1px solid rgba(201, 138, 43, .4); }
+.music-popover .mz-chips { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 6px; border-top: 1px solid rgba(var(--t-line, 226, 206, 170), .14); }
+.music-popover .mz-chips:empty { display: none; }
+html .music-popover .mz-chip {
+  padding: 3px 9px; border-radius: 99px; font-size: 12px; line-height: 1.5;
+  border: 1px solid rgba(var(--t-line, 226, 206, 170), .2); background: rgba(var(--t-line, 226, 206, 170), .05); color: var(--t-fg2, #ab9f8b);
+}
+html .music-popover .mz-chip small { opacity: .7; }
+html .music-popover .mz-chip:hover { color: var(--t-fg, #efe5d2); border-color: rgba(var(--t-gold, 198, 161, 91), .6); }
+html .music-popover .mz-chip.on { color: #21170b; font-weight: 700; border-color: #e5c67f; background: linear-gradient(180deg, #ecd08f, #c29a50); }
+html .music-popover .mz-chip.mz-playlist { margin-left: auto; color: rgb(var(--t-gold, 198, 161, 91)); border-style: dashed; }
+.music-popover .mz-q {
+  width: 100%; height: 30px; padding: 0 9px; border-radius: 7px; font-size: 12.5px;
+  border: 1px solid rgba(var(--t-line, 226, 206, 170), .2); background: rgba(0, 0, 0, .2); color: var(--t-fg, #efe5d2);
+}
+.music-popover .mz-tracks { list-style: none; margin: 0 -4px; padding: 0; max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
+.music-popover .mz-tr { display: grid; padding: 5px 8px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+.music-popover .mz-tr:hover { background: rgba(var(--t-gold, 198, 161, 91), .1); }
+.music-popover .mz-tr.cur { background: rgba(var(--t-gold, 198, 161, 91), .16); }
+.music-popover .mz-tr.cur .mz-tn { color: #ecd08f; font-weight: 600; }
+.music-popover .mz-tr.cur .mz-tn::before { content: "♪ "; }
+.music-popover .mz-tn, .music-popover .mz-tr small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-popover .mz-tr small { color: var(--t-fg2, #ab9f8b); font-size: 11px; }
+.music-popover .mz-empty { padding: 8px; color: var(--t-fg2, #ab9f8b); font-size: 12.5px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .music-btn .mz-eq i, .music-popover .mz-disc.spin { animation: none; } }
+html.perf-mode .music-btn .mz-eq i, html.perf-mode .music-popover .mz-disc.spin { animation: none; }

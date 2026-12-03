@@ -1,0 +1,11 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+# Amíg nincs benne rendelés, a játék talál ki neki. Vedd ki a # jeleket, és írd át:
+
+Név: Tádé
+# Foglalkozás: 
+
+# Mondja: „Jó estét!”
+# Kér: Forró csoki
+# Csavar: mindegy
+# Ha jó: „Köszönöm!”
+# Ha nem jó: „Hát… köszönöm.”

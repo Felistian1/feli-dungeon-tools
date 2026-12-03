@@ -1,0 +1,18 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Marinette/marinette.png",
+  "name": "Mariette",
+  "epithet": "Mariette Der Volnikov (Maria)",
+  "race": "Szellem",
+  "role": "",
+  "age": "",
+  "home": "Anglia, 1980-as évek",
+  "desc": "Lét: Szellem.\n\nTermészet: Végtelenül kedves, gondoskodó, békés.\n\nEredet: Anglia, 1980-as évek.\n\nStátusz: Elhunyt (terhesen).",
+  "note": "Lehetséges harci formája (ha védekeznie kell): a képlapon látható sötét, szarvas, vörös hajú alak.",
+  "tags": [],
+  "accent": "blood",
+  "createdAt": 1795987528206,
+  "updatedAt": 1796053992041,
+  "image": "Mariette.png"
+}

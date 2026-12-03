@@ -1,0 +1,33 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Elenora
+Foglalkozás: a Könyvtáros
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Egy csokitejet kérek. Hideget. A meleg csokitej az kakaó, és az egy teljesen más könyv.”
+Kér: Csokitej
+Csavar: mindegy
+Ha jó: „Tíz pontból tizenegy. Beírom a katalógusba.”
+Ha nem jó: „Ez… érdekes. Nem csokitej, de érdekes.”
+
+--- 2. látogatás
+Mondja: „Csokitejet! De a felső polcot nem érem el. Nem tudnál bele valami… magasságot?”
+Kér: Csokitej
+Csavar: Felhőpehely
+Ha jó: „Hihi, elértem! Ott volt a 400 éve keresett könyv. Egy süti volt benne könyvjelzőnek.”
+Ha nem jó: „Finom… de még mindig alacsony vagyok.”
+
+--- 3. látogatás
+Mondja: „Ma a mesék nem hagynak aludni. Valami forró csokisat kérek, amitől csend lesz a fejemben.”
+Kér: Forró csoki
+Csavar: Holdpor
+Ha jó: „A könyvek is ásítanak. Köszönöm… jó… éjt…”
+Ha nem jó: „Kortyolgatom. A mesék még mindig fecsegnek.”
+
+--- 4. látogatás
+Mondja: „Van egy sötét folyosó, ahová sose merek bemenni. Csokitejjel talán. És egy kis fénnyel!”
+Kér: Csokitej
+Csavar: Csillagcukor
+Ha jó: „Ragyogok! Tudod, mi volt a folyosó végén? Egy ajtó. Rajta: »Feli üstje«. Egész idő alatt ide vezetett.”
+Ha nem jó: „Majd holnap bemegyek. Vagy holnapután.”

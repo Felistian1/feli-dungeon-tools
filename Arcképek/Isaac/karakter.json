@@ -1,0 +1,18 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Isaac/Isaac.png",
+  "name": "Isaac",
+  "epithet": "Sir Isaac Emerywytton",
+  "race": "",
+  "role": "Űrhajós, tudós",
+  "age": "30 év",
+  "home": "Amerikai",
+  "desc": "Eredet: 2010-ből származó amerikai űrhajós és kutató. Egy küldetés során ismeretlen körülmények között több fekete lyukon sodródott keresztül, majd holtan érkezett a Végtelen Könyvtárba, ahol Elenora újraalkotta őt.\n\nStátusz: Elhunyt, Elenora által újraalkotott.",
+  "note": "",
+  "tags": [],
+  "accent": "brass",
+  "createdAt": 1795987528205,
+  "updatedAt": 1795988300000,
+  "image": "Isaac.png"
+}

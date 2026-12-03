@@ -1,0 +1,31 @@
+/* Egységes sötét „bronz” kinézet (2026-12-01): a főmenü színei az OCRC-ben, a Világ-wikiben és az NPC-generátorban.
+   Csak a sötét témát írja felül (kézi sötét, vagy a rendszer szerinti sötét, ha nincs kézi világos); a világos téma marad.
+   Mindhárom eszköz </head> előtt, a saját stílusa UTÁN tölti be. */
+:root[data-theme="dark"]{
+  --paper:#14100d; --card:#1e1814; --card2:#261e18; --ink:#ece2cf; --muted:#ab9f8b; --line:#3a2f25;
+  --accent:#c6a15b; --accent-ink:#21170b; --accent-soft:#3a2d1b; --link:#e2c07a;
+  --field:#17120f; --hover:#2e2419; --btn-hover:#2a2119; --btn-hover-line:#6b5532; --header:rgba(20,16,13,.93); --dot:#2f261d;
+  --tt-bg:rgba(20,16,13,.88); --toast:#2e2419; --empty-icon:#5d4b33;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#14100d; --card:#1e1814; --card2:#261e18; --ink:#ece2cf; --muted:#ab9f8b; --line:#3a2f25;
+    --accent:#c6a15b; --accent-ink:#21170b; --accent-soft:#3a2d1b; --link:#e2c07a;
+    --field:#17120f; --hover:#2e2419; --btn-hover:#2a2119; --btn-hover-line:#6b5532; --header:rgba(20,16,13,.93); --dot:#2f261d;
+    --tt-bg:rgba(20,16,13,.88); --toast:#2e2419; --empty-icon:#5d4b33;
+  }
+}
+/* a közös részletek csak sötétben */
+:root[data-theme="dark"] body{background:radial-gradient(1200px 700px at 50% -10%,#2a1f16 0%,transparent 60%),var(--paper)}
+:root[data-theme="dark"] header{border-bottom:1px solid rgba(198,161,91,.28);box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}
+:root[data-theme="dark"] .logo{color:#ecd08f;letter-spacing:.01em}
+:root[data-theme="dark"] .btn.primary{background:linear-gradient(180deg,#ecd08f,#c29a50);border-color:#e5c67f;color:#21170b}
+:root[data-theme="dark"] .btn.primary:hover{background:linear-gradient(180deg,#f3dba0,#cfa75c)}
+:root[data-theme="dark"] ::selection{background:rgba(198,161,91,.35)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body{background:radial-gradient(1200px 700px at 50% -10%,#2a1f16 0%,transparent 60%),var(--paper)}
+  :root:not([data-theme="light"]) header{border-bottom:1px solid rgba(198,161,91,.28);box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}
+  :root:not([data-theme="light"]) .logo{color:#ecd08f;letter-spacing:.01em}
+  :root:not([data-theme="light"]) .btn.primary{background:linear-gradient(180deg,#ecd08f,#c29a50);border-color:#e5c67f;color:#21170b}
+  :root:not([data-theme="light"]) .btn.primary:hover{background:linear-gradient(180deg,#f3dba0,#cfa75c)}
+}

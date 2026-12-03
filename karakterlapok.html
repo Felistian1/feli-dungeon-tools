@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0b0a">
+<title>Karakterlapok – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<link rel="stylesheet" href="charsheet5e.css">
+<style>
+:root{
+  --ink:#0d0b0a; --panel:#1a1513; --panel-2:#241c18;
+  --line:rgba(198,161,91,.2); --line-strong:rgba(198,161,91,.48);
+  --brass:#c6a15b; --brass-hi:#ecd08f; --bone:#ece2cf; --mute:#b0a490; --blood:#c9524d;
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --gutter:clamp(16px,4vw,48px);
+  /* a lap (charsheet5e.css) a VTT „Feli's Dungeon” témájának színeit kapja */
+  --t-bg:#14100d; --t-surface:#241c17; --t-deep:#0b0908; --t-acc:214,178,112; --t-btn:#c29a50;
+  --t-fg:#efe5d2; --t-fg2:#ab9f8b; --t-line:226,206,170; --t-shadow:0,0,0; --t-gold:198,161,91; --t-on-btn:#21170b;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scrollbar-gutter:stable;background:var(--ink);-webkit-text-size-adjust:100%}
+html.locked{overflow:hidden}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--bone);font:400 16px/1.55 var(--sans);
+  background:
+    radial-gradient(1100px 620px at 50% -180px,rgba(150,74,38,.26),transparent 68%),
+    radial-gradient(900px 700px at 100% 100%,rgba(40,70,70,.18),transparent 65%),
+    var(--ink);
+  background-attachment:fixed;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .75 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
+::selection{background:rgba(198,161,91,.35)}
+*{scrollbar-width:thin;scrollbar-color:rgba(198,161,91,.35) transparent}
+
+/* Parázs */
+.embers{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.embers i{position:absolute;bottom:-12px;width:3px;height:3px;border-radius:50%;background:#ffb765;box-shadow:0 0 8px 2px rgba(255,128,48,.55);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate3d(0,0,0) scale(1);opacity:0}12%{opacity:.75}70%{opacity:.35}100%{transform:translate3d(var(--drift),-104vh,0) scale(.3);opacity:0}}
+
+/* Fejléc */
+.hero{position:relative;z-index:1;padding:clamp(64px,6vw,78px) var(--gutter) clamp(16px,2.6vw,26px);text-align:center}
+.hero>svg{width:46px;height:46px;color:var(--brass);display:block;margin:0 auto 10px;filter:drop-shadow(0 0 12px rgba(198,161,91,.35))}
+.hero h1{margin:0 0 -.16em;padding-bottom:.16em;font:400 clamp(2.3rem,7vw,4.2rem)/1.08 var(--serif);letter-spacing:.035em;background:linear-gradient(180deg,#f6e6bd 12%,#c6a15b 58%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .suite{margin:0 0 14px;font:600 .74rem/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.hero p:not(.suite){margin:10px auto 0;max-width:52ch;color:var(--mute);font:italic 1.08rem/1.45 var(--serif)}
+.back{position:absolute;top:14px;left:var(--gutter);display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 8px;border:1px solid transparent;border-radius:8px;color:var(--mute);text-decoration:none;font-size:.9rem;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.back:hover{color:var(--bone);border-color:var(--line);background:rgba(198,161,91,.06)}
+
+/* Eszköztár */
+.bar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px var(--gutter);background:rgba(13,11,10,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
+.search{position:relative;flex:1 1 240px;min-width:0}
+.search svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mute);pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.search input{width:100%;height:44px;padding:0 14px 0 40px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035);transition:border-color .2s,background .2s}
+.search input::placeholder{color:var(--mute)}
+.search input:focus{outline:none;border-color:var(--brass);background:rgba(255,255,255,.06)}
+.tally{color:var(--mute);font-size:.88rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sort{height:44px;padding:0 32px 0 12px;border:1px solid var(--line);border-radius:8px;appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.035) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c6a15b' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center/11px}
+.sort option{background:var(--panel);color:var(--bone)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 15px;border-radius:8px;border:1px solid var(--line-strong);background:rgba(198,161,91,.06);color:var(--bone);white-space:nowrap;transition:background .2s,border-color .2s,transform .15s,box-shadow .2s}
+.btn:hover{background:rgba(198,161,91,.15);border-color:var(--brass)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn.primary{border-color:#e5c67f;color:#21170b;font-weight:600;background:linear-gradient(180deg,#ecd08f,#c29a50);box-shadow:0 2px 14px rgba(198,161,91,.22),inset 0 1px rgba(255,255,255,.4)}
+.btn.primary:hover{background:linear-gradient(180deg,#f6dea4,#cfa75c);box-shadow:0 3px 22px rgba(198,161,91,.42),inset 0 1px rgba(255,255,255,.45)}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:230px;padding:6px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.6);animation:pop .16s var(--ease)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border:0;border-radius:7px;background:none;text-align:left;font-size:.92rem}
+.menu button:hover{background:rgba(198,161,91,.12)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+
+/* Kártyák */
+main{position:relative;z-index:1;padding:clamp(20px,3.5vw,38px) var(--gutter) 72px}
+.grid{list-style:none;margin:0 auto;padding:0;max-width:1500px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:clamp(14px,2vw,24px);perspective:1400px}
+.grid li{min-width:0}
+.grid li.deal{animation:deal .6s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
+@keyframes deal{from{opacity:0;transform:translateY(30px) rotateX(-18deg) scale(.95)}to{opacity:1;transform:none}}
+.card{
+  --acc:198,161,91;
+  position:relative;display:flex;flex-direction:column;gap:12px;width:100%;padding:18px 18px 16px;text-align:left;overflow:hidden;
+  border:1px solid rgba(var(--acc),.4);border-radius:14px;color:var(--bone);
+  background:radial-gradient(130% 70% at 50% 0%,rgba(var(--acc),.15),transparent 62%),linear-gradient(172deg,var(--panel),var(--panel-2) 75%);
+  box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px rgba(255,236,190,.06);
+  transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;
+}
+.card::before{content:"";position:absolute;inset:6px;border-radius:9px;border:1px solid rgba(var(--acc),.2);pointer-events:none;transition:inset .3s var(--ease),border-color .3s}
+.card:hover,.card:focus-visible{transform:translateY(-6px);border-color:rgba(var(--acc),.95);box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 30px rgba(var(--acc),.22)}
+.card:hover::before{inset:9px;border-color:rgba(var(--acc),.5)}
+.card-top{display:flex;align-items:center;gap:14px}
+.pic{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid rgba(var(--acc),.85);background:radial-gradient(circle at 35% 30%,rgba(var(--acc),.5),#0b0908);box-shadow:0 0 0 3px rgba(0,0,0,.5),0 0 16px rgba(var(--acc),.3);font:700 22px/1 var(--serif)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.who{min-width:0;display:grid;gap:2px}
+.who strong{font:400 1.45rem/1.15 var(--serif);color:#f7edd9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{color:color-mix(in srgb,rgb(var(--acc)) 70%,#f0e2c6);font-size:.82rem;font-weight:600;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who em{color:var(--mute);font-size:.8rem;font-style:normal}
+.vitals{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.shield{display:grid;place-items:center;width:44px;height:48px;border:1px solid rgba(var(--acc),.5);border-radius:10px 10px 50% 50%/10px 10px 36% 36%;background:rgba(0,0,0,.25);font:700 1.1rem/1 var(--serif)}
+.shield small{display:block;font:700 .55rem/1 var(--sans);letter-spacing:.12em;color:rgb(var(--acc))}
+.hp{display:grid;gap:4px}
+.hp span{font-size:.78rem;color:var(--mute)}
+.hp span b{color:var(--bone);font-size:.92rem}
+.hp i{display:block;height:6px;border-radius:99px;background:rgba(0,0,0,.5);overflow:hidden}
+.hp i::after{content:"";display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#2f9e58,#6ad38b);border-radius:inherit}
+.hp.low i::after{background:linear-gradient(90deg,#b8401f,#e8823a)}
+.lvl{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(var(--acc),.5);background:rgba(0,0,0,.25);font:700 1.15rem/1 var(--serif)}
+.lvl small{display:block;font:700 .5rem/1 var(--sans);letter-spacing:.1em;color:rgb(var(--acc))}
+.abils{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.abils span{display:grid;justify-items:center;padding:5px 0 4px;border:1px solid rgba(var(--acc),.18);border-radius:8px;background:rgba(0,0,0,.18)}
+.abils small{font:700 .58rem/1 var(--sans);letter-spacing:.1em;color:var(--mute)}
+.abils b{font:700 1rem/1.2 var(--serif)}
+.abils em{font-style:normal;font-size:.68rem;color:var(--mute)}
+
+/* Üres állapot */
+.empty{max-width:520px;margin:6vh auto 0;text-align:center;color:var(--mute)}
+.empty svg{width:92px;height:92px;color:var(--brass);opacity:.8;filter:drop-shadow(0 0 18px rgba(198,161,91,.3))}
+.empty h2{margin:12px 0 6px;color:var(--bone);font:400 1.9rem/1.2 var(--serif)}
+.empty p{margin:0 auto 18px;max-width:44ch}
+.empty .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.nores{text-align:center;color:var(--mute);font-style:italic;margin-top:40px}
+
+/* Lap mögötti sötétítés */
+.veil{position:fixed;inset:0;z-index:8500;background:rgba(5,4,3,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}}
+
+/* Dobások és üzenetek */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:9500;display:flex;flex-direction:column-reverse;gap:8px;align-items:flex-end;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:420px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;background:linear-gradient(180deg,#2a211b,#17120f);box-shadow:0 14px 34px rgba(0,0,0,.6);animation:tin .28s var(--ease) both;font-size:.92rem}
+.toast.out{animation:tout .25s ease-in both}
+@keyframes tin{from{opacity:0;transform:translateX(30px) scale(.96)}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+.toast button{margin-left:6px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:7px;background:rgba(198,161,91,.12)}
+.roll .die{flex:0 0 48px;height:48px;display:grid;place-items:center;font:700 1.45rem/1 var(--serif);color:#21170b;background:linear-gradient(180deg,#ecd08f,#c29a50);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:spin .5s var(--ease)}
+.roll.crit .die{background:linear-gradient(180deg,#b7f5c8,#3fbf6c)}
+.roll.fumble .die{color:#fff;background:linear-gradient(180deg,#e36a5f,#8f2d2a)}
+@keyframes spin{from{transform:rotate(-200deg) scale(.4)}}
+.roll .txt{display:grid;gap:1px;min-width:0}
+.roll .txt b{font-weight:600}
+.roll .txt small{color:var(--mute);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (max-width:640px){
+  .bar .btn span.lbl{display:none}
+  .bar{gap:8px}
+  .search{flex-basis:100%}
+  .tally{display:none}
+  .sort{flex:1 1 0;min-width:0;width:0}
+  .bar .btn{padding:0 13px}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.embers{display:none}.grid li.deal,.card,.toast,.roll .die{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="embers" id="embers" aria-hidden="true"></div>
+
+<header class="hero">
+  <a class="back" id="backLink" href="index.html" title="Vissza a főmenübe"><span id="backIcon">←</span> <span id="backText">Főmenü</span></a>
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8" opacity=".6"/><path d="M18 22h14M18 28h14M18 34h9" opacity=".7"/><circle cx="34" cy="36" r="6" fill="#0d0b0a"/><path d="M34 32.5v7M30.5 36h7"/></svg>
+  <p class="suite">Feli's Dungeon Tools</p>
+  <h1>Karakterlapok</h1>
+  <p>D&amp;D 5E karakterlapok egy helyen – nulláról vagy a kitölthető PDF-ből. Innen mehetnek a VTT kampányába vagy a Világ-wikibe.</p>
+</header>
+
+<div class="bar">
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Keresés név, nép, kaszt, játékos szerint…" autocomplete="off"></label>
+  <span class="tally" id="tally"></span>
+  <select class="sort" id="sort" aria-label="Rendezés">
+    <option value="recent">Legutóbb módosított</option>
+    <option value="name">Név szerint</option>
+    <option value="level">Szint szerint</option>
+  </select>
+  <button class="btn primary" id="newBtn" type="button">＋ <span class="lbl">Új karakterlap</span></button>
+  <button class="btn" id="pdfBtn" type="button" title="Új karakter a hivatalos kitölthető 5E karakterlap (PDF) adataiból. Az oldalra húzva is működik.">📄 <span class="lbl">PDF-ből</span></button>
+  <div class="menu-wrap">
+    <button class="btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Mentés és betöltés">⋯</button>
+    <div class="menu" id="moreMenu" hidden>
+      <button type="button" id="exportBtn">⬇ Összes lap mentése (JSON)</button>
+      <button type="button" id="importBtn">⬆ Lapok betöltése (JSON)</button>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+</div>
+
+<main>
+  <ul class="grid" id="grid"></ul>
+  <p class="nores" id="nores" hidden>Nincs találat.</p>
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8" opacity=".6"/><path d="M18 22h14M18 28h14M18 34h9" opacity=".7"/></svg>
+    <h2>Még üres a polc</h2>
+    <p>Készíts egy új 5E karakterlapot, vagy olvasd be a kitöltött hivatalos PDF-et – akár ráhúzással.</p>
+    <div class="row"><button class="btn primary" type="button" data-empty="new">＋ Új karakterlap</button><button class="btn" type="button" data-empty="pdf">📄 PDF-ből</button></div>
+  </section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* Karakterlapok: önálló 5E karakterlap-könyvtár. A lapot a VTT-vel közös charsheet5e.js rajzolja;
+   ez az oldal egy kis „VTT-helyettesítő” API-t ad neki (window.FeliVTT.api), az adat IndexedDB-ben él. */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const safeImg = s => (/^(data:image\/|blob:|https?:\/\/)/i.test(String(s || "")) ? String(s) : "");
+const num = v => { const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10); return Number.isFinite(n) ? n : null; };
+
+/* ---------- parázs ---------- */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = $("embers");
+  for (let i = 0; i < 16; i++) {
+    const e = document.createElement("i"), s = 1.5 + Math.random() * 2.4;
+    e.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;--drift:${(Math.random() * 140 - 70).toFixed(0)}px;animation-duration:${(13 + Math.random() * 16).toFixed(1)}s;animation-delay:-${(Math.random() * 26).toFixed(1)}s`;
+    box.appendChild(e);
+  }
+})();
+
+/* ---------- üzenetek ---------- */
+function toast(html, ms = 3200, cls = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + cls;
+  t.innerHTML = html;
+  $("toasts").appendChild(t);
+  const kill = () => { t.classList.add("out"); setTimeout(() => t.remove(), 250); };
+  const timer = setTimeout(kill, ms);
+  return { el: t, kill: () => { clearTimeout(timer); kill(); } };
+}
+let lastRollAt = 0;
+function rollToast(who, text) {
+  lastRollAt = Date.now();
+  const m = /^(.*?):\s(.*)$/.exec(text) || [null, "Dobás", text];
+  const total = (/=\s*(-?\d+)\s*$/.exec(text) || [])[1] ?? "?";
+  let raw = null;
+  if (/1d20/.test(text)) { const k = /→\s*(\d+)/.exec(text) || /\[(\d+)\]/.exec(text); raw = k ? Number(k[1]) : null; }
+  const cls = raw === 20 ? "roll crit" : raw === 1 ? "roll fumble" : "roll";
+  toast(`<span class="die">${esc(total)}</span><span class="txt"><b>${esc(who)} · ${esc(m[1])}</b><small>${esc(m[2])}${raw === 20 ? " · kritikus!" : raw === 1 ? " · balszerencse" : ""}</small></span>`, 5200, cls);
+}
+
+/* ---------- tároló (IndexedDB) ---------- */
+const DB_NAME = "feli-karakterlapok", STORE = "sheets";
+let db = null;
+function openDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: "id" }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const tx = (mode, fn) => new Promise((res, rej) => { const t = db.transaction(STORE, mode); const out = fn(t.objectStore(STORE)); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); });
+const dbAll = () => tx("readonly", s => s.getAll());
+const dbPut = obj => tx("readwrite", s => s.put(obj));
+const dbDel = id => tx("readwrite", s => s.delete(id));
+
+/* ---------- állapot + VTT-helyettesítő API a charsheet5e.js-nek ---------- */
+const ST = { role: "gm", system: "dnd5e", characters: [], scenes: [{ id: "lap", tokens: [] }], activeSceneId: "lap", chat: [], selectedCharacterId: null };
+const savedJson = new Map();
+function normChar(c, i = 0) {
+  c.id = c.id || uid();
+  c.name = c.name || `Karakter ${i + 1}`;
+  ["playerName", "ancestry", "className", "notes"].forEach(k => { if (typeof c[k] !== "string") c[k] = c[k] == null ? "" : String(c[k]); });
+  ["level", "ac", "hp", "maxHp"].forEach(k => { if (c[k] === undefined || c[k] === null) c[k] = ""; });
+  c.stats = c.stats && typeof c.stats === "object" ? c.stats : {};
+  ["str", "dex", "con", "int", "wis", "cha"].forEach(k => { if (!(k in c.stats)) c.stats[k] = ""; });
+  c.createdAt = c.createdAt || Date.now();
+  c.updatedAt = c.updatedAt || c.createdAt;
+  return c;
+}
+let saveT = 0;
+function scheduleSave() {
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    for (const c of ST.characters) {
+      const { updatedAt, ...rest } = c;
+      const j = JSON.stringify(rest);
+      if (savedJson.get(c.id) === j) continue;
+      c.updatedAt = Date.now();
+      savedJson.set(c.id, j);
+      try { await dbPut(c); } catch (err) { console.warn("Mentés:", err); toast("⚠ Nem sikerült menteni a böngésző tárolójába."); }
+    }
+    scheduleGrid();
+  }, 350);
+}
+function fileToDataUrl(file, { maxDimension = 600, quality = 0.9 } = {}) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxDimension / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/webp", quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("A kép nem tölthető be.")); };
+    img.src = url;
+  });
+}
+function rollFormula(f) {
+  const m = String(f).replace(/\s+/g, "").toLowerCase().match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  if (!m) throw new Error("Formátum: 1d8+3");
+  const n = Math.min(100, Number(m[1] || 1)), s = Number(m[2]), mod = Number(m[3] || 0);
+  const rolls = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * s));
+  return { expr: `${n}d${s}${mod ? (mod > 0 ? "+" + mod : mod) : ""}`, rolls, mod, total: rolls.reduce((a, b) => a + b, 0) + mod };
+}
+
+const API = {
+  standalone: true,
+  getState: () => ST,
+  activeScene: () => ST.scenes[0],
+  uid,
+  isPlayerWindow: () => false,
+  characterById: id => ST.characters.find(c => c.id === id) || null,
+  selectedCharacter: () => ST.characters.find(c => c.id === ST.selectedCharacterId) || null,
+  normalizeCharacter: normChar,
+  uiZoom: () => 1,
+  save: scheduleSave,
+  render() {}, renderTokenEditor() {}, renderCharacterEditor() {},
+  renderCharacters: () => scheduleGrid(),
+  syncUi() { scheduleGrid(); document.dispatchEvent(new Event("feli:sync")); },
+  pushHistory() {},
+  setStatus(t) { if (Date.now() - lastRollAt > 150) toast(esc(t)); },
+  addChat(type, who, text) { if (type === "roll") rollToast(who, text); else toast(esc(text), 3500); },
+  rollTokenAction(tok, action) {
+    try { const r = rollFormula(action.formula); rollToast(tok.name || "Karakter", `${action.name}: ${r.expr}: [${r.rolls.join(", ")}]${r.mod ? (r.mod > 0 ? " + " + r.mod : " - " + Math.abs(r.mod)) : ""} = ${r.total}`); }
+    catch (err) { toast(esc(err.message)); }
+  },
+  applyHpChange() {}, addRenderHook() {}, openBetaSheet() {},
+  fileToDataUrl,
+  // A lap fejlécének saját gombjai ezen az oldalon
+  sheetExtraTools: ch => `
+    <button type="button" class="cs5e-btn host-vtt" data-act="host-vtt" ${vttCampaign ? "" : 'aria-disabled="true"'} title="${esc(vttTitle(ch))}">🎲 VTT-be</button>
+    <button type="button" class="cs5e-btn" data-act="host-wiki" title="A karakter oldala a Világ-wikiben (ha még nincs, létrehozza a lap adataival)">📖 Wikibe</button>
+    <button type="button" class="cs5e-btn" data-act="host-dup" title="Másolat a lapról">⧉</button>
+    <button type="button" class="cs5e-btn" data-act="host-del" title="Lap törlése">🗑</button>`,
+  sheetAction: (act, ch) => hostAction(act, ch),
+  onSheetClose: () => setTimeout(() => {
+    if (document.querySelector(".cs5e-win:not(.closing)")) return; // másik lap nyílt helyette (pl. másolat)
+    $("veil")?.remove(); document.documentElement.classList.remove("locked"); scheduleGrid();
+  }, 0)
+};
+window.FeliVTT = { api: API };
+
+/* ---------- VTT-be ágyazva ---------- */
+const EMBED = window.parent !== window;
+let reqSeq = 0, vttCampaign = null; const pending = new Map();
+function askParent(type, data = {}) {
+  if (!EMBED) return Promise.resolve(null);
+  const reqId = "kl" + (++reqSeq);
+  return new Promise(res => {
+    pending.set(reqId, res);
+    try { window.parent.postMessage({ type, reqId, ...data }, "*"); } catch (e) { pending.delete(reqId); res(null); return; }
+    setTimeout(() => { if (pending.has(reqId)) { pending.delete(reqId); res(null); } }, 4000);
+  });
+}
+addEventListener("message", e => {
+  if (e.source !== window.parent || !e.data || !pending.has(e.data.reqId)) return;
+  const res = pending.get(e.data.reqId); pending.delete(e.data.reqId); res(e.data);
+});
+// A főmenü keresőjéből: adott lap megnyitása (a betöltés előtt érkezett kérést megvárja)
+addEventListener("message", e => {
+  if (e.source !== window.parent || !e.data || e.data.type !== "feli-sheet-open") return;
+  const id = e.data.id; let tries = 0;
+  (function go() { if (db && window.FeliSheet5e) openSheet(id); else if (++tries < 40) setTimeout(go, 150); })();
+});
+function vttTitle(ch) {
+  if (!EMBED) return "Csak a VTT-ből megnyitva működik (főmenü → Karakterlapok, vagy ☰ Menü → 📜 Karakterlapok)";
+  if (!vttCampaign) return "Előbb nyiss meg egy kampányt a VTT-ben";
+  return `„${ch.name}” a(z) „${vttCampaign.name}” kampány karakterei közé (ha már ott van, frissül)`;
+}
+async function refreshVtt() {
+  const r = await askParent("feli-vtt-status");
+  vttCampaign = r && r.campaign ? r.campaign : null;
+  document.querySelectorAll('[data-act="host-vtt"]').forEach(b => {
+    const ch = API.characterById(b.closest(".cs5e-win")?.dataset.char || "") || { name: "" };
+    if (vttCampaign) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true");
+    b.title = vttTitle(ch);
+  });
+}
+function closeEmbed() { try { window.parent.postMessage({ type: "feli-tool-close" }, "*"); } catch (e) { /* nem kritikus */ } }
+if (EMBED) {
+  const b = $("backLink"); b.removeAttribute("href"); b.setAttribute("role", "button"); b.tabIndex = 0; b.title = "Vissza (Esc)";
+  $("backIcon").textContent = "✕"; $("backText").textContent = "Vissza";
+  b.addEventListener("click", closeEmbed);
+  b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closeEmbed(); } });
+  addEventListener("focus", refreshVtt);
+}
+
+/* ---------- a lap gombjai: VTT, wiki, másolat, törlés ---------- */
+function wikiBody(ch) {
+  const d = ch.dnd5e || {}, s = ch.stats || {};
+  const mod = v => { const n = num(v); if (n == null) return ""; const m = Math.floor((n - 10) / 2); return ` (${m >= 0 ? "+" : ""}${m})`; };
+  const head = [ch.ancestry, [ch.className, ch.level !== "" ? `${ch.level}. szint` : ""].filter(Boolean).join(" "), d.background, d.alignment].filter(Boolean).join(" · ");
+  const ab = [["str", "Erő"], ["dex", "Ügyesség"], ["con", "Állóképesség"], ["int", "Intelligencia"], ["wis", "Bölcsesség"], ["cha", "Karizma"]]
+    .filter(([k]) => num(s[k]) != null).map(([k, l]) => `**${l}** ${s[k]}${mod(s[k])}`).join(" · ");
+  const vit = [ch.ac !== "" ? `**AC:** ${ch.ac}` : "", ch.maxHp !== "" ? `**HP:** ${ch.maxHp}` : "", d.speed ? `**Sebesség:** ${d.speed}` : ""].filter(Boolean).join(" · ");
+  const sec = (t, v) => (String(v || "").trim() ? `# ${t}\n${String(v).trim()}` : "");
+  const atk = (d.attacks || []).filter(a => a.name).map(a => `- **${a.name}** ${[a.bonus, a.damage].filter(Boolean).join(", ")}`).join("\n");
+  const spells = Object.keys(d.spells || {}).sort((a, b) => a - b).map(l => {
+    const list = (d.spells[l] || []).map(x => x.name).filter(Boolean);
+    return list.length ? `- **${l === "0" ? "Trükkök" : l + ". szint"}:** ${list.join(", ")}` : "";
+  }).filter(Boolean).join("\n");
+  const jellem = [["Személyiség", d.personality], ["Eszmék", d.ideals], ["Kötelékek", d.bonds], ["Gyengeségek", d.flaws]].filter(([, v]) => String(v || "").trim()).map(([k, v]) => `**${k}:** ${String(v).trim()}`).join("\n");
+  const looks = [["Kor", d.age], ["Magasság", d.height], ["Testsúly", d.weight], ["Szem", d.eyes], ["Bőr", d.skin], ["Haj", d.hair]].filter(([, v]) => String(v || "").trim()).map(([k, v]) => `**${k}:** ${v}`).join(" · ");
+  return [
+    head ? `*${head}*` : "",
+    ch.playerName ? `**Játékos:** ${ch.playerName}` : "",
+    vit, ab, looks,
+    jellem ? `# Jellem\n${jellem}` : "",
+    sec("Előtörténet", d.backstory),
+    sec("Képességek és jellemvonások", [d.features, d.extraFeatures].filter(Boolean).join("\n\n")),
+    atk ? `# Támadások\n${atk}` : "",
+    spells ? `# Varázslatok\n${spells}` : "",
+    sec("Felszerelés", d.equipment),
+    sec("Szövetségesek és szervezetek", [d.faction ? `**Frakció:** ${d.faction}` : "", d.allies].filter(Boolean).join("\n"))
+  ].filter(Boolean).join("\n\n");
+}
+
+async function hostAction(act, ch) {
+  if (act === "vtt") {
+    if (!EMBED) { toast("A VTT-be küldéshez nyisd meg a Karakterlapokat a VTT-ből (főmenü vagy ☰ Menü)."); return; }
+    await refreshVtt();
+    if (!vttCampaign) { toast("Előbb nyiss meg egy kampányt a VTT-ben."); return; }
+    const r = await askParent("feli-sheet-to-vtt", { character: JSON.parse(JSON.stringify(ch)) });
+    if (r && r.ok) toast(r.updated
+      ? `🎲 <b>${esc(ch.name)}</b> frissítve a(z) „${esc(r.campaign.name)}” kampányban (a kötött tokenekkel együtt).`
+      : `🎲 <b>${esc(ch.name)}</b> bekerült a(z) „${esc(r.campaign.name)}” kampányba. A tokenhez a 📜 gombbal kötheted.`, 5200);
+    else if (r && r.error === "no-campaign") toast("Előbb nyiss meg egy kampányt a VTT-ben.");
+    else toast("Nem sikerült elküldeni a VTT-nek.");
+    return;
+  }
+  if (act === "wiki") {
+    const name = (ch.name || "").trim() || "Névtelen", body = wikiBody(ch);
+    if (EMBED) { try { window.parent.postMessage({ type: "feli-open-tool", tool: "wiki", page: name, cat: "person", body }, "*"); } catch (e) { /* nem kritikus */ } }
+    else window.open(`lore-codex.html?page=${encodeURIComponent(name)}&cat=person&body=${encodeURIComponent(body.slice(0, 6000))}`, "_blank");
+    return;
+  }
+  if (act === "dup") {
+    const copy = normChar({ ...JSON.parse(JSON.stringify(ch)), id: uid(), name: `${ch.name} (másolat)`, createdAt: Date.now(), updatedAt: Date.now() });
+    ST.characters.push(copy);
+    scheduleSave();
+    openSheet(copy.id);
+    toast(`⧉ Másolat készült: <b>${esc(copy.name)}</b>`);
+    return;
+  }
+  if (act === "del") {
+    const idx = ST.characters.indexOf(ch);
+    if (idx < 0) return;
+    window.FeliSheet5e.close(ch.id);
+    ST.characters.splice(idx, 1);
+    savedJson.delete(ch.id);
+    await dbDel(ch.id).catch(() => {});
+    renderGrid();
+    const t = toast(`🗑 <b>${esc(ch.name)}</b> törölve <button type="button">Visszavonás</button>`, 7000);
+    t.el.querySelector("button").onclick = () => { ST.characters.splice(Math.min(idx, ST.characters.length), 0, ch); scheduleSave(); savedJson.delete(ch.id); renderGrid(); t.kill(); toast("Visszaállítva."); };
+  }
+}
+
+/* ---------- lap megnyitása ---------- */
+function veil() {
+  document.documentElement.classList.add("locked");
+  if (document.getElementById("veil")) return;
+  const v = document.createElement("div");
+  v.id = "veil"; v.className = "veil";
+  v.addEventListener("click", () => window.FeliSheet5e.close(ST.selectedCharacterId));
+  document.body.appendChild(v);
+}
+function markWin(id) {
+  ST.selectedCharacterId = id;
+  document.querySelector(".cs5e-win:not(.closing)")?.setAttribute("data-char", id);
+  refreshVtt();
+}
+function openSheet(id) {
+  veil();
+  window.FeliSheet5e.open(id);
+  markWin(id);
+}
+function newSheet() {
+  const c = normChar({ id: uid(), name: `Karakter ${ST.characters.length + 1}`, dnd5e: {} }, ST.characters.length);
+  ST.characters.push(c);
+  scheduleSave();
+  openSheet(c.id);
+  setTimeout(() => { const n = document.querySelector(".cs5e-win .cs5e-name"); if (n) { n.focus(); n.select(); } }, 80);
+}
+async function fromPdf(file) {
+  if (!file) { $("pdfFile").click(); return; }
+  const before = ST.characters.length;
+  await window.FeliSheet5e.newFromPdf(null, file);
+  if (ST.characters.length > before) { veil(); markWin(ST.characters.at(-1).id); }
+}
+
+/* ---------- kártyarács ---------- */
+const CLASS_COLORS = [
+  [/harcos|fighter/i, "201,82,77"], [/barb/i, "224,122,63"], [/paladin|lovag/i, "236,200,110"], [/pap|cleric/i, "230,190,90"],
+  [/varázsló|wizard|mágus/i, "107,159,209"], [/sorcer|mágiahasz|boszorkány(?!mester)/i, "214,96,120"], [/warlock|boszorkánymester|paktum/i, "165,122,214"],
+  [/druid/i, "95,168,131"], [/ranger|vadász|kósza/i, "120,170,90"], [/rogue|tolvaj|zsivány/i, "150,160,150"], [/bárd|bard/i, "200,120,200"],
+  [/szerzetes|monk/i, "72,170,170"], [/artific|feltaláló/i, "190,150,100"]
+];
+const accentOf = c => (CLASS_COLORS.find(([re]) => re.test(c.className || "")) || [0, "198,161,91"])[1];
+let gridT = 0;
+function scheduleGrid() { clearTimeout(gridT); gridT = setTimeout(renderGrid, 120); }
+let firstDeal = true;
+function renderGrid() {
+  const q = $("q").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  const list = ST.characters.filter(c => !q || [c.name, c.ancestry, c.className, c.playerName, c.dnd5e?.background].join(" ").toLowerCase().includes(q));
+  list.sort((a, b) => sort === "name" ? a.name.localeCompare(b.name, "hu") : sort === "level" ? (num(b.level) || 0) - (num(a.level) || 0) || a.name.localeCompare(b.name, "hu") : (b.updatedAt || 0) - (a.updatedAt || 0));
+  $("empty").hidden = ST.characters.length > 0;
+  $("nores").hidden = !(ST.characters.length && !list.length);
+  $("tally").textContent = ST.characters.length ? (q ? `${list.length} / ${ST.characters.length} lap` : `${ST.characters.length} lap`) : "";
+  const deal = firstDeal; firstDeal = false;
+  $("grid").innerHTML = list.map((c, i) => {
+    const d = c.dnd5e || {}, s = c.stats || {};
+    const img = safeImg(d.portrait);
+    const ini = (c.name || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    const hp = num(c.hp), max = num(c.maxHp);
+    const p = max ? Math.max(0, Math.min(100, (hp ?? max) / max * 100)) : 0;
+    const sub = [c.ancestry, c.className].filter(Boolean).join(" · ") || "5E karakter";
+    const ab = [["str", "STR"], ["dex", "DEX"], ["con", "CON"], ["int", "INT"], ["wis", "WIS"], ["cha", "CHA"]].map(([k, l]) => {
+      const n = num(s[k]); const m = n == null ? "" : Math.floor((n - 10) / 2);
+      return `<span><small>${l}</small><b>${n == null ? "–" : n}</b><em>${m === "" ? "&nbsp;" : (m >= 0 ? "+" : "−") + Math.abs(m)}</em></span>`;
+    }).join("");
+    return `<li class="${deal ? "deal" : ""}" style="--i:${Math.min(i, 14)}"><button type="button" class="card" data-id="${esc(c.id)}" style="--acc:${accentOf(c)}">
+      <span class="card-top"><span class="pic">${img ? `<img src="${esc(img)}" alt="">` : esc(ini)}</span>
+        <span class="who"><strong>${esc(c.name)}</strong><small>${esc(sub)}</small>${c.playerName ? `<em>Játékos: ${esc(c.playerName)}</em>` : ""}</span></span>
+      <span class="vitals">
+        <span class="shield"><span><small>AC</small>${esc(c.ac === "" ? "–" : c.ac)}</span></span>
+        <span class="hp ${p && p <= 30 ? "low" : ""}"><span>Életerő <b>${hp ?? (max ?? "–")} / ${max ?? "–"}</b></span><i style="--p:${p}%"></i></span>
+        <span class="lvl"><span><small>SZINT</small>${esc(c.level === "" ? "–" : c.level)}</span></span>
+      </span>
+      <span class="abils">${ab}</span>
+    </button></li>`;
+  }).join("");
+}
+
+/* ---------- mentés / betöltés ---------- */
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function importJson(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const arr = Array.isArray(data) ? data : Array.isArray(data.characters) ? data.characters : (data && data.name ? [data] : []);
+    if (!arr.length) throw new Error("Ebben a fájlban nincs karakterlap.");
+    let added = 0, updated = 0;
+    arr.forEach(raw => {
+      if (!raw || typeof raw !== "object") return;
+      const c = normChar(JSON.parse(JSON.stringify(raw)));
+      const i = ST.characters.findIndex(x => x.id === c.id);
+      if (i >= 0) { ST.characters[i] = c; updated++; } else { ST.characters.push(c); added++; }
+      savedJson.delete(c.id);
+    });
+    scheduleSave(); renderGrid();
+    toast(`⬆ Betöltve: ${added} új${updated ? `, ${updated} frissített` : ""} lap.`);
+  } catch (err) { toast("⚠ " + esc(err.message || "A fájl nem olvasható.")); }
+}
+
+/* ---------- események ---------- */
+$("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openSheet(c.dataset.id); });
+$("q").addEventListener("input", renderGrid);
+$("sort").addEventListener("change", () => { try { localStorage.setItem("karakterlapok.rendezes", $("sort").value); } catch (e) { /* nem kritikus */ } renderGrid(); });
+$("newBtn").addEventListener("click", newSheet);
+$("pdfBtn").addEventListener("click", () => fromPdf());
+$("pdfFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) fromPdf(f); });
+document.querySelectorAll("[data-empty]").forEach(b => b.addEventListener("click", () => (b.dataset.empty === "new" ? newSheet() : fromPdf())));
+$("moreBtn").addEventListener("click", e => { e.stopPropagation(); const m = $("moreMenu"); m.hidden = !m.hidden; $("moreBtn").setAttribute("aria-expanded", String(!m.hidden)); });
+document.addEventListener("click", e => { if (!e.target.closest(".menu-wrap")) { $("moreMenu").hidden = true; $("moreBtn").setAttribute("aria-expanded", "false"); } });
+$("exportBtn").addEventListener("click", () => {
+  if (!ST.characters.length) { toast("Még nincs mit menteni."); return; }
+  download(`karakterlapok-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: "feli-karakterlapok", version: 1, characters: ST.characters }, null, 1));
+  toast(`⬇ ${ST.characters.length} lap mentve.`);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) importJson(f); });
+// PDF vagy JSON ráhúzása az oldalra (a nyitott lapra húzott PDF-et a lap maga kezeli)
+addEventListener("dragover", e => { if ([...(e.dataTransfer?.items || [])].some(i => i.kind === "file")) e.preventDefault(); });
+addEventListener("drop", e => {
+  if (e.target.closest && e.target.closest(".cs5e-win")) return;
+  const f = e.dataTransfer?.files?.[0];
+  if (!f) return;
+  e.preventDefault();
+  if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) fromPdf(f);
+  else if (/json$/i.test(f.type) || /\.json$/i.test(f.name)) importJson(f);
+});
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || document.querySelector(".cs5e-win")) return;
+  if (!$("moreMenu").hidden) { $("moreMenu").hidden = true; return; }
+  if (EMBED) closeEmbed();
+});
+
+/* ---------- indulás ---------- */
+(async () => {
+  try { const s = localStorage.getItem("karakterlapok.rendezes"); if (s) $("sort").value = s; } catch (e) { /* nem kritikus */ }
+  try {
+    db = await openDb();
+    const all = await dbAll();
+    all.forEach((c, i) => { normChar(c, i); const { updatedAt, ...rest } = c; savedJson.set(c.id, JSON.stringify(rest)); });
+    ST.characters = all;
+  } catch (err) {
+    console.warn(err);
+    toast("⚠ A böngésző tárolója nem érhető el, a lapok nem mentődnek.", 6000);
+  }
+  renderGrid();
+  refreshVtt();
+})();
+</script>
+<script src="charsheet5e.js"></script>
+</body>
+</html>

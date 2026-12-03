@@ -1,0 +1,93 @@
+/* Kampány-eszközök (kampany.js): órák, partikincstár a játékos nézeten, mesélői paraván, ülésnapló, hangulat-jelenetek */
+
+/* ⏳ órák a Jegyzet fülön */
+.clock-body { display: grid; gap: 8px; }
+.clock-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px; border-radius: 10px; background: rgba(0,0,0,.18); }
+.clock-svg { display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+.clock-mid { display: grid; gap: 2px; min-width: 0; }
+.clock-mid input { width: 100%; min-width: 0; }
+.clock-acts { display: flex; gap: 3px; }
+.clock-acts button { min-width: 30px; padding: 3px 7px; }
+.clock-add { display: flex; gap: 6px; flex-wrap: wrap; }
+.clock-add input { flex: 1; min-width: 110px; }
+
+/* 🎭 hangulat-jelenetek */
+.mood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin: 6px 0 8px; }
+.mood-btn { justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.25; min-height: 38px; }
+
+/* 💰 megosztás jelölő a Csapat-készletben */
+.party-share { display: flex; align-items: center; gap: 6px; margin: 6px 0; cursor: pointer; }
+
+/* 🛡 mesélői paraván (lebegő ablak) */
+.gm-screen {
+  position: fixed; right: 24px; top: 90px; z-index: 9000; width: min(420px, 92vw); max-height: min(70vh, 640px);
+  display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(198,161,91,.45); background: linear-gradient(172deg, #221a15, #110d0b 80%); color: #ece2cf;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+.gm-screen-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; cursor: move; border-bottom: 1px solid rgba(198,161,91,.25); }
+.gm-screen-head b { color: #ecd08f; font-family: "Palatino Linotype", Georgia, serif; font-size: 16px; font-weight: 400; }
+.gm-screen-tabs { display: flex; gap: 4px; padding: 6px 8px; }
+.gm-screen-tabs button.on { background: rgba(198,161,91,.18); border-color: #c6a15b; color: #ecd08f; }
+.gm-screen-body { overflow: auto; padding: 4px 14px 14px; flex: 1; }
+.gm-screen-body section { margin-bottom: 10px; }
+.gm-screen-body h4 { margin: 8px 0 4px; color: #ecd08f; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.gm-screen-body p { margin: 2px 0; font-size: 13.5px; line-height: 1.4; color: #d9cbb0; }
+.gm-screen-body textarea { width: 100%; min-height: 300px; resize: vertical; background: rgba(0,0,0,.3); color: #ece2cf; border: 1px solid rgba(198,161,91,.3); border-radius: 8px; padding: 8px; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+
+/* 📜 ülésnapló ablak */
+.kampany-modal { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; padding: 20px; background: rgba(6,4,3,.7); }
+.kampany-modal-box { width: min(720px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 14px; border: 1px solid rgba(198,161,91,.45); background: linear-gradient(172deg, #221a15, #110d0b 80%); color: #ece2cf; }
+.kampany-modal-box h3 { margin: 0; color: #ecd08f; font-family: "Palatino Linotype", Georgia, serif; font-weight: 400; font-size: 22px; }
+.kampany-modal-box textarea { flex: 1; min-height: 340px; resize: vertical; background: rgba(0,0,0,.3); color: #ece2cf; border: 1px solid rgba(198,161,91,.3); border-radius: 8px; padding: 10px; font: 13.5px/1.5 Consolas, "Cascadia Mono", monospace; }
+.kampany-acts { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Játékos nézet: órák és partikincstár a bal alsó sarokban */
+.pv-campaign-box { position: fixed; left: 14px; bottom: 14px; z-index: 50; display: none; flex-wrap: wrap; align-items: flex-end; gap: 10px; max-width: min(640px, 60vw); pointer-events: none; }
+.pv-campaign-box.show { display: flex; }
+.pv-clock { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 8px 5px; border-radius: 12px; background: rgba(10,8,7,.72); border: 1px solid rgba(198,161,91,.35); }
+.pv-clock-name { max-width: 110px; text-align: center; font: 600 12px/1.2 "Segoe UI", system-ui, sans-serif; color: #ece2cf; }
+.pv-treasury { padding: 8px 12px; border-radius: 12px; background: rgba(10,8,7,.75); border: 1px solid rgba(198,161,91,.35); color: #ece2cf; font: 13px/1.35 "Segoe UI", system-ui, sans-serif; max-width: 320px; }
+.pv-treasury b { color: #ecd08f; display: block; margin-bottom: 2px; }
+.pv-coins { font-weight: 600; }
+.pv-items { color: #cbbd9f; font-size: 12.5px; margin-top: 2px; }
+
+/* 📖 Az előző részben… */
+.kampany-modal-box.recap-box textarea.recap-text { min-height: 200px; font: 15px/1.55 "Palatino Linotype", Georgia, serif; }
+.kampany-modal-box .hint { margin: 0; color: #ab9f8b; font-size: 13px; }
+/* 🗓 Session-idővonal */
+.timeline-box { width: min(780px, 100%); }
+.timeline-list { flex: 1; min-height: 120px; overflow: auto; padding: 4px 4px 4px 22px; position: relative; display: flex; flex-direction: column; gap: 8px; }
+.timeline-list::before { content: ''; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(180deg, rgba(198,161,91,.6), rgba(198,161,91,.1)); }
+.tl-item { position: relative; border: 1px solid rgba(198,161,91,.2); border-radius: 10px; background: rgba(0,0,0,.22); }
+.tl-item > summary, .tl-item.tl-now:not(details) { list-style: none; display: flex; gap: 10px; padding: 9px 12px; cursor: pointer; }
+.tl-item > summary::-webkit-details-marker { display: none; }
+.tl-item[open] { border-color: rgba(198,161,91,.45); }
+.tl-dot { position: absolute; left: -19px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: #c6a15b; box-shadow: 0 0 0 3px #1a1410; }
+.tl-now .tl-dot { background: #6fcf8f; box-shadow: 0 0 0 3px #1a1410, 0 0 10px rgba(111,207,143,.7); }
+.tl-main { flex: 1; min-width: 0; }
+.tl-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.tl-head b { color: #ecd08f; font: 400 17px/1.25 "Palatino Linotype", Georgia, serif; }
+.tl-head small { color: #8f8270; font-size: 12px; }
+.tl-recap { margin: 4px 0 0; color: #c9bda6; font-size: 13px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tl-body { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.tl-body input { background: rgba(0,0,0,.3); color: #ece2cf; border: 1px solid rgba(198,161,91,.3); border-radius: 7px; padding: 6px 9px; font: 14px "Segoe UI", system-ui, sans-serif; }
+.kampany-modal-box .tl-body textarea { min-height: 180px; flex: none; }
+
+/* 🏳 Frakciók és hírnév */
+.faction-body { display: flex; flex-direction: column; gap: 8px; }
+.faction-row { display: flex; flex-direction: column; gap: 6px; padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(198,161,91,.18); border-left: 3px solid var(--fc, #9a8f7c); background: rgba(0,0,0,.18); }
+.faction-top { display: flex; align-items: center; gap: 6px; }
+.faction-top input { flex: 1; min-width: 0; }
+.faction-ic { min-width: 30px; padding: 2px 4px !important; font-size: 16px; }
+.faction-tier { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.faction-mid { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.faction-bar { display: flex; gap: 3px; }
+.faction-box .faction-pip { width: 16px; height: 12px; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; border: 1px solid rgba(198,161,91,.3); background: var(--pc, rgba(255,255,255,.06)) !important; box-shadow: none; cursor: pointer; }
+.faction-box .faction-pip.zero { width: 10px; border-radius: 50%; }
+.faction-pip:hover { border-color: #ecd08f; }
+.faction-acts { display: flex; gap: 3px; }
+.faction-acts button { min-width: 28px; padding: 2px 6px; }
+.faction-row textarea { resize: vertical; min-height: 54px; }
+.faction-log { margin: 0; padding-left: 16px; color: #ab9f8b; font-size: 12px; }
+.pv-factions .pv-faction { font-size: 13px; }

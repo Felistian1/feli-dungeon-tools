@@ -1,0 +1,15 @@
+/* Naptár és időjárás panel (calendar.js) — a VTT témáinak színeit örökli */
+.calendar-panel .cal-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.calendar-panel .cal-date strong { font-size: 16px; }
+.calendar-panel .cal-weekday { font-weight: 700; opacity: .85; }
+.calendar-panel .cal-season { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, .14); border: 1px solid rgba(148, 163, 184, .25); }
+.calendar-panel .cal-holiday { margin: 4px 0 6px; padding: 5px 10px; border-radius: 10px; font-weight: 700; background: rgba(250, 204, 21, .12); border: 1px solid rgba(250, 204, 21, .35); }
+.calendar-panel .cal-moons { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; opacity: .9; margin-bottom: 8px; }
+.calendar-panel .cal-weather { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: rgba(56, 189, 248, .08); border: 1px solid rgba(56, 189, 248, .25); margin-bottom: 8px; }
+.calendar-panel .cal-wicon { font-size: 30px; line-height: 1; }
+.calendar-panel .cal-weather strong { display: block; font-size: 15px; }
+.calendar-panel .cal-weather small { display: block; opacity: .85; font-weight: 600; }
+.calendar-panel .cal-weather p { margin: 4px 0 0; font-size: 12.5px; opacity: .8; line-height: 1.4; }
+.calendar-panel .cal-actions { flex-wrap: wrap; margin-bottom: 4px; }
+.calendar-panel .cal-actions button { flex: 1 1 auto; }
+.calendar-panel .cal-settings textarea { width: 100%; resize: vertical; font-size: 12.5px; line-height: 1.45; }

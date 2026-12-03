@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Gabe/Gabe.PNG",
+  "name": "Gabe",
+  "epithet": "Gabriel „Gabe” Mercer",
+  "race": "Ember",
+  "role": "Könyvtári lakó",
+  "age": "19 év (halálakor)",
+  "home": "Egyesült Államok",
+  "desc": "Történet: Hamis vád alapján elítélték gyilkosságért, és börtönben töltött néhány hónap után egy rab megtámadta és megölte. Ártatlanul halt meg.\n\nHalál oka: Szúrt sérülés a börtön étkezdéjében.",
+  "ability": "Absolute Prison\n• Abszolút börtönt hoz létre az ellenfél körül.\n• Fogva tartja az ellenfelet.\n• Addig képes fenntartani, amíg van életereje.\n• A képesség használata a saját életenergiáját emészti fel.",
+  "note": "Rabszáma: A-4173.",
+  "tags": [],
+  "accent": "ember",
+  "createdAt": 1795987528204,
+  "updatedAt": 1795989531882,
+  "image": "Gabe.PNG"
+}

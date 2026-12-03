@@ -1,0 +1,26 @@
+# Amit itt átírsz, azt mondja és azt kéri. Útmutató: _SABLON\HOGYAN.txt
+
+Név: Ödön
+Foglalkozás: kísértet
+Történet: igen
+
+--- 1. látogatás
+Mondja: „Huuu… elnézést, szokás. 200 éve nem éreztem semmilyen ízt. Egy mentateát, jó erőset? Illatra még emlékszem.”
+Kér: Mentatea
+Csavar: mindegy
+Ha jó: „Vártam… vártam… és a végén, egészen halkan… MENTA!”
+Ha nem jó: „Átfolyt rajtam. De melegen folyt át.”
+
+--- 2. látogatás
+Mondja: „Volt egy ital, amit a feleségem főzött. Tejes, mézes… és még valami fűszer, barna, tekercsben. Segítesz emlékezni?”
+Kér: Fahéjas mézes tej
+Csavar: Emlékgyöngy
+Ha jó: „Fahéj. Fahéj volt! És Margitnak hívták. Margit… hogy is felejthettem el.”
+Ha nem jó: „Majdnem. De nem ez volt. Azért köszönöm.”
+
+--- 3. látogatás
+Mondja: „Margit kertje levendulás volt. Egy levendulás, mézes tejet, forrón. És ha lehet… most már szívesen pihennék egyet.”
+Kér: Levendulatej
+Csavar: Holdpor
+Ha jó: „Megyek, de holnap visszajövök. Csak most először nem kísérteni, hanem vendégnek.”
+Ha nem jó: „Maradok még. Úgyis van időm.”

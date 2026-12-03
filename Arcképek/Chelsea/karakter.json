@@ -1,0 +1,19 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Chelsea/Chelsea.webp",
+  "name": "Chelsea",
+  "epithet": "Chelsea Weston",
+  "race": "Human",
+  "role": "Orvos",
+  "age": "28 év (halálakor)",
+  "home": "",
+  "desc": "Természet: Kedves, empatikus, türelmes, gondoskodó; mindig másokat helyezett előtérbe, gyakran a saját kárára is.\n\nEredet: Brian Kimbler párja. Három héttel Brian halála után öngyilkosságot követett el.",
+  "note": "",
+  "tags": [],
+  "accent": "brass",
+  "marked": false,
+  "createdAt": 1795988834001,
+  "updatedAt": 1795988900000,
+  "image": "Chelsea.webp"
+}

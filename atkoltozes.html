@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mentés és költözés – Feli's Dungeon Tools</title>
+<link rel="icon" type="image/png" href="feli-icon.png">
+<style>
+:root{--ink:#0d0b0a;--panel:#1c1613;--line:rgba(198,161,91,.3);--brass:#c6a15b;--bone:#ece2cf;--mute:#ab9f8b;--bad:#e0726b;--ok:#7fbf8f;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(900px 500px at 50% -120px,rgba(170,82,38,.28),transparent 68%),var(--ink);color:var(--bone);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 18px 60px}
+a.back{color:var(--mute);text-decoration:none;font-size:14px}
+a.back:hover{color:var(--bone)}
+h1{margin:18px 0 6px;font:400 40px/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 0 26px;color:var(--mute);font:italic 17px/1.5 var(--serif)}
+section{position:relative;margin:0 0 18px;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(172deg,#221a16,#120e0c 70%)}
+section.here{border-color:var(--brass);box-shadow:0 0 30px rgba(198,161,91,.12)}
+section h2{margin:0 0 6px;font:400 24px/1.2 var(--serif);color:#f7edd9}
+section p{margin:0 0 14px;color:#c9bda8}
+.badge{position:absolute;top:16px;right:18px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(198,161,91,.55);background:rgba(198,161,91,.1);color:var(--bone);font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:rgba(198,161,91,.2)}
+.btn.primary{border-color:#e5c67f;color:#21170b;background:linear-gradient(180deg,#ecd08f,#c29a50)}
+.btn:disabled{opacity:.5;cursor:wait}
+.log{margin-top:14px;padding:10px 14px;border-radius:8px;background:rgba(0,0,0,.35);font-size:14px;white-space:pre-wrap;display:none}
+.log.on{display:block}
+.log.ok{color:var(--ok)}.log.bad{color:var(--bad)}
+ol{margin:0;padding-left:20px;color:#c9bda8}
+ol li{margin:4px 0}
+code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Vissza a főmenübe</a>
+  <h1>Mentés és költözés</h1>
+  <p class="lead">Minden adat egyetlen fájlban: kampányok, képek, OCRC-térképek, idővonal, wiki, NPC-k, Arcképcsarnok és a beállítások.</p>
+
+  <section id="secAuto" class="here" hidden>
+    <span class="badge">Visszaállítás</span>
+    <h2>🔄 Automatikus mentés visszaállítása</h2>
+    <p id="autoWhat"></p>
+    <button class="btn primary" id="autoBtn" type="button">🔄 Visszaállítás most</button>
+    <div class="log" id="autoLog"></div>
+  </section>
+
+  <section id="secSave">
+    <span class="badge" id="badgeSave"></span>
+    <h2>1. Teljes mentés letöltése</h2>
+    <p>Az ebben a böngészőben (vagy ebben a programban) tárolt összes adat egy <code>.json</code> fájlba kerül. Ezt a fájlt bármikor visszatöltheted, akár másik gépen is.</p>
+    <button class="btn primary" id="saveBtn" type="button">⬇ Teljes mentés letöltése</button>
+    <div class="log" id="saveLog"></div>
+  </section>
+
+  <section id="secLoad">
+    <span class="badge" id="badgeLoad"></span>
+    <h2>2. Mentés betöltése</h2>
+    <p>Egy korábbi teljes mentés visszatöltése ide. <b>Az itt lévő adatok felülíródnak</b> a mentésben lévőkkel.</p>
+    <button class="btn" id="loadBtn" type="button">⬆ Mentésfájl kiválasztása…</button>
+    <input type="file" id="loadFile" accept=".json,application/json" hidden>
+    <div class="log" id="loadLog"></div>
+  </section>
+
+  <section>
+    <h2>Költözés a böngészőből a programba</h2>
+    <ol>
+      <li>A régi böngészőben (pl. Brave) nyisd meg dupla kattintással a mappában lévő <code>atkoltozes.html</code> fájlt, és nyomd meg a <b>Teljes mentés letöltése</b> gombot.</li>
+      <li>Indítsd el a <code>Feli's Dungeon Tools.exe</code>-t, a főmenü alján kattints a <b>💾 Mentés és költözés</b> linkre.</li>
+      <li>Itt a <b>Mentésfájl kiválasztása…</b> gombbal töltsd be a letöltött fájlt. Kész: a főmenübe visszalépve minden ott lesz.</li>
+    </ol>
+  </section>
+</main>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const FORMAT = "feli-dungeon-tools-backup";
+const inApp = location.protocol !== "file:";
+$(inApp ? "secLoad" : "secSave").classList.add("here");
+$(inApp ? "badgeLoad" : "badgeSave").textContent = inApp ? "Ezt keresed a programban" : "Ezt keresed a böngészőben";
+
+function log(id, msg, cls) { const l = $(id); l.className = "log on" + (cls ? " " + cls : ""); l.textContent = msg; }
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const blobToDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+function bufToB64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToBuf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+
+// IndexedDB-értékek JSON-ná alakítása (képek / Blobok, bináris adat, dátum is)
+async function enc(v) {
+  if (v === null || typeof v !== "object") return v;
+  if (v instanceof Blob) return { __feli: "blob", type: v.type, data: await blobToDataUrl(v) };
+  if (v instanceof Date) return { __feli: "date", v: v.getTime() };
+  if (v instanceof ArrayBuffer) return { __feli: "ab", data: bufToB64(v) };
+  if (ArrayBuffer.isView(v)) return { __feli: "ta", kind: v.constructor.name, data: bufToB64(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)) };
+  if (Array.isArray(v)) { const out = []; for (const x of v) out.push(await enc(x)); return out; }
+  const out = {}; for (const k of Object.keys(v)) out[k] = await enc(v[k]); return out;
+}
+async function dec(v) {
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) { const out = []; for (const x of v) out.push(await dec(x)); return out; }
+  if (v.__feli === "blob") return await (await fetch(v.data)).blob();
+  if (v.__feli === "date") return new Date(v.v);
+  if (v.__feli === "ab") return b64ToBuf(v.data);
+  if (v.__feli === "ta") { const C = self[v.kind] || Uint8Array; return new C(b64ToBuf(v.data)); }
+  const out = {}; for (const k of Object.keys(v)) out[k] = await dec(v[k]); return out;
+}
+
+async function dumpDb(name) {
+  const db = await req(indexedDB.open(name));
+  const out = { name, version: db.version, stores: [] };
+  try {
+    for (const sn of [...db.objectStoreNames]) {
+      const st = db.transaction(sn, "readonly").objectStore(sn);
+      const meta = {
+        name: sn, keyPath: st.keyPath, autoIncrement: st.autoIncrement,
+        indexes: [...st.indexNames].map(i => { const ix = st.index(i); return { name: ix.name, keyPath: ix.keyPath, unique: ix.unique, multiEntry: ix.multiEntry }; }),
+        records: []
+      };
+      const raw = [];
+      await new Promise((res, rej) => {
+        const c = st.openCursor();
+        c.onsuccess = () => { const cur = c.result; if (cur) { raw.push([cur.key, cur.value]); cur.continue(); } else res(); };
+        c.onerror = () => rej(c.error);
+      });
+      for (const [k, v] of raw) meta.records.push([await enc(k), await enc(v)]);
+      out.stores.push(meta);
+    }
+  } finally { db.close(); }
+  return out;
+}
+
+$("saveBtn").addEventListener("click", async () => {
+  const btn = $("saveBtn"); btn.disabled = true;
+  try {
+    log("saveLog", "Adatok összegyűjtése…");
+    const ls = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls[k] = localStorage.getItem(k); }
+    const names = indexedDB.databases ? (await indexedDB.databases()).map(d => d.name).filter(Boolean) : [];
+    const dbs = [];
+    for (const n of names) { log("saveLog", `Adatbázis mentése: ${n}…`); dbs.push(await dumpDb(n)); }
+    const payload = { format: FORMAT, version: 1, created: new Date().toISOString(), from: location.protocol === "file:" ? "böngésző (file://)" : location.origin, localStorage: ls, indexedDB: dbs };
+    const text = JSON.stringify(payload);
+    const d = new Date(), pad = n => String(n).padStart(2, "0");
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `feli-teljes-mentes-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const recs = dbs.reduce((s, db) => s + db.stores.reduce((t, st) => t + st.records.length, 0), 0);
+    log("saveLog", `Kész! ${Object.keys(ls).length} beállítás / mentés és ${dbs.length} adatbázis (${recs} tétel, képekkel együtt) – ${(text.length / 1048576).toFixed(1)} MB.\nA fájl a Letöltések mappába került.`, "ok");
+  } catch (e) {
+    log("saveLog", "Nem sikerült a mentés: " + (e && e.message || e), "bad");
+  } finally { btn.disabled = false; }
+});
+
+function deleteDb(name) {
+  return new Promise((res, rej) => {
+    const r = indexedDB.deleteDatabase(name);
+    r.onsuccess = () => res(); r.onerror = () => rej(r.error);
+    r.onblocked = () => log("loadLog", `A(z) „${name}” adatbázist egy másik ablak használja. Zárd be a program többi ablakát (a főablakot nem kell), és várj egy kicsit…`);
+  });
+}
+async function restoreDb(d) {
+  await deleteDb(d.name);
+  const db = await new Promise((res, rej) => {
+    const r = indexedDB.open(d.name, Math.max(1, d.version || 1));
+    r.onupgradeneeded = () => {
+      for (const st of d.stores) {
+        const opts = {}; if (st.keyPath != null) opts.keyPath = st.keyPath; if (st.autoIncrement) opts.autoIncrement = true;
+        const os = r.result.createObjectStore(st.name, opts);
+        for (const ix of st.indexes || []) os.createIndex(ix.name, ix.keyPath, { unique: !!ix.unique, multiEntry: !!ix.multiEntry });
+      }
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  try {
+    for (const st of d.stores) {
+      const items = [];
+      for (const [k, v] of st.records) items.push([await dec(k), await dec(v)]);
+      await new Promise((res, rej) => {
+        const tx = db.transaction(st.name, "readwrite"), os = tx.objectStore(st.name);
+        for (const [k, v] of items) { if (st.keyPath != null) os.put(v); else os.put(v, k); }
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+      });
+    }
+  } finally { db.close(); }
+}
+
+$("loadBtn").addEventListener("click", () => $("loadFile").click());
+$("loadFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const btn = $("loadBtn"); btn.disabled = true;
+  try {
+    log("loadLog", "Fájl beolvasása…");
+    let data;
+    try { data = JSON.parse(await f.text()); } catch (_) { throw new Error("Ez nem olvasható JSON fájl."); }
+    if (!data || (data.format !== FORMAT && data.format !== "feli-dungeon-tools-full-backup") || typeof data.localStorage !== "object") throw new Error("Ez nem Feli's Dungeon Tools teljes mentés. (Az egyes eszközök saját exportját az adott eszközben kell importálni.)");
+    const hasHere = localStorage.length > 0;
+    if (hasHere && !confirm("Itt már vannak adatok. A mentés betöltése felülírja őket (ami csak itt van, az megmarad, ha a mentésben nincs ugyanolyan). Folytatod?")) { log("loadLog", "Megszakítva."); return; }
+    let n = 0;
+    for (const [k, v] of Object.entries(data.localStorage)) { localStorage.setItem(k, String(v)); n++; }
+    for (const d of data.indexedDB || []) { log("loadLog", `Adatbázis visszatöltése: ${d.name}…`); await restoreDb(d); }
+    log("loadLog", `Kész! ${n} beállítás / mentés és ${(data.indexedDB || []).length} adatbázis visszatöltve (mentve: ${new Date(data.created).toLocaleString("hu-HU")}).\nLépj vissza a főmenübe – minden ott lesz.`, "ok");
+  } catch (err) {
+    log("loadLog", "Nem sikerült a betöltés: " + (err && err.name === "QuotaExceededError" ? "betelt a tárhely." : (err && err.message || err)), "bad");
+  } finally { btn.disabled = false; }
+});
+
+// A főmenü „🔄 Visszaállítás” ablaka ide küld (?auto=<fájlnév>): ezen az oldalon a VTT nem tartja nyitva az adatbázisokat.
+const autoName = new URLSearchParams(location.search).get("auto");
+if (autoName && /^feli-automentes-[0-9_-]+\.json$/.test(autoName)) {
+  const m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})/.exec(autoName);
+  const when = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).toLocaleString("hu-HU", { year: "numeric", month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) : autoName;
+  $("secAuto").hidden = false;
+  $("secLoad").classList.remove("here"); $("badgeLoad").textContent = "";
+  $("autoWhat").innerHTML = `A program állapota visszaáll erre: <b>${when}</b>. A mostani adatok helyére ez kerül – előtte a mostani állapotról is készül egy automatikus mentés, így ez is visszavonható.`;
+  $("autoBtn").addEventListener("click", async () => {
+    const btn = $("autoBtn"); btn.disabled = true;
+    try {
+      if (!window.FeliAutoBackup || !window.FeliAutoBackup.restore) throw new Error("hiányzik az automentes.js");
+      const r = await window.FeliAutoBackup.restore(autoName, t => log("autoLog", t));
+      log("autoLog", `Kész! ${r.keys} beállítás és ${r.dbs} adatbázis visszaállítva. Visszalépés a főmenübe…`, "ok");
+      setTimeout(() => { location.href = "index.html"; }, 1500);
+    } catch (err) {
+      log("autoLog", "Nem sikerült: " + (err && err.name === "QuotaExceededError" ? "betelt a tárhely." : (err && err.message || err)), "bad");
+      btn.disabled = false;
+    }
+  });
+}
+})();
+</script>
+<script src="automentes.js"></script>
+<script src="kurzor.js"></script>
+</body>
+</html>
