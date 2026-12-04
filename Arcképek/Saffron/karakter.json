@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Saffron/Saffron.webp",
+  "name": "Saffron",
+  "epithet": "",
+  "race": "Tabaxi",
+  "role": "Futár, kézbesítő",
+  "age": "26 év",
+  "home": "Kelthar-város",
+  "desc": "Nem: nő\n\nHalál oka: Baleset – egy hegyi átkelőn lezuhant, miközben egy fontos küldeményt szállított.\n\nTörténet: Életében futárként és hírnökként járta a kontinens városait. Gyors volt, kíváncsi, és mindig tudni akarta, mi rejlik a következő kanyar mögött. Halála után Elenora hozta vissza a Könyvtárba, ahol most a különböző szintek között szállít könyveket, leveleket és csomagokat – és persze minden új pletykát is.\n\nMegjelenés: Vörösesnarancs, csíkos bundájú macskanép, hosszú csíkos farokkal. Borostyánsárga szemek, világos, kócos haj fonattal és tollakkal, homlokán szemüveg, fülében karikák. Mustársárga sál, barna mellény, sok szíj és táska, mancsmintás medál, csíkos bokapólya, bakancs.",
+  "ability": "",
+  "note": "Felszerelés: postatáska levelekkel és viaszpecsétes borítékokkal, térkép, tollpenna és tinta (mancs jellel), iránytű, viharlámpa, csengő, érmék, könyvek.",
+  "tags": ["Végtelen Könyvtár"],
+  "accent": "ember",
+  "marked": false,
+  "createdAt": 1796399132020,
+  "updatedAt": 1796399132020,
+  "image": "Saffron.webp"
+}

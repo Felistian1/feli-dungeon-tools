@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Nerissa Tideborn/Nerissa Tideborn.jpg",
+  "name": "Nerissa Tideborn",
+  "epithet": "",
+  "race": "Triton",
+  "role": "Az Ink-tenger felügyelője",
+  "age": "35 év",
+  "home": "Velthar-partvidék",
+  "desc": "Nem: nő\n\nHalál oka: Hajószerencsétlenség – legénysége mentése közben vesztette életét.\n\nTörténet: Életében a tengerek és áramlatok szakértője volt, térképeket készített, és elveszett hajókat kutatott. Halála után Elenora hozta vissza a Könyvtárba, ahol az Ink-tenger áramlatait felügyeli, és a vízi szintek rendjét tartja fenn.\n\nMegjelenés: Kékesszürke, pikkelyes bőr, uszonyszerű fülek, hosszú, hullámos türkiz haj fonatokkal, kagylós hajdísszel. Sötét, aranyhímzéses ruha bő, krémszínű ujjakkal, rétegzett szoknya, horgonyos medál, csizma.",
+  "ability": "",
+  "note": "Felszerelés: szextáns, távcső, tengeri térkép, gömb alakú navigációs eszköz, kagylók, korall, palackba zárt fénylő tinta.",
+  "tags": ["Végtelen Könyvtár", "Ink-tenger"],
+  "accent": "frost",
+  "marked": false,
+  "createdAt": 1796399132023,
+  "updatedAt": 1796399132023,
+  "image": "Nerissa Tideborn.jpg"
+}

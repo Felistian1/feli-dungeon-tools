@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Varkesh/Varkesh.jpg",
+  "name": "Varkesh",
+  "epithet": "",
+  "race": "Sárkányszülött (Dragonborn)",
+  "role": "Szakács",
+  "age": "54 év",
+  "home": "Durnkar-magaság",
+  "desc": "Nem: férfi\n\nHalál oka: Tűzvész – miközben másokat mentett a fogadójából.\n\nTörténet: Életében híres fogadó séfje volt, akinek konyhája messze földön ismert volt. A tűzvészben is a vendégeit próbálta kimenteni, de nem élte túl. Elenora hozta vissza a Könyvtárba, ahol most az étkezők és lakók számára főz, és a Könyvtár konyhájának szíve-lelke.\n\nMegjelenés: Vörösesbarna pikkelyű sárkányszülött, hátrafelé ívelő szarvakkal és tüskékkel, sárga szemek, vastag farok. Világos ing feltűrt ujjal, sötét séfkötény arany díszítéssel és keresztbe tett fakanál-villa jelvénnyel, derekán konyharuhák, nehéz bakancs.",
+  "ability": "",
+  "note": "Felszerelés: fogason lógó serpenyők, gőzölgő fazék, sült hús, fűszeres üvegek, borsőrlő, fokhagyma, receptkönyvek.",
+  "tags": ["Végtelen Könyvtár"],
+  "accent": "ember",
+  "marked": false,
+  "createdAt": 1796399132024,
+  "updatedAt": 1796399132024,
+  "image": "Varkesh.jpg"
+}

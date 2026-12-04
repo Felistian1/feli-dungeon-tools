@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Pip/Pip.webp",
+  "name": "Pip",
+  "epithet": "",
+  "race": "Kobold",
+  "role": "Feltaláló, karbantartó",
+  "age": "19 év",
+  "home": "Ismeretlen sárkányfészek szolgálata",
+  "desc": "Nem: hím\n\nHalál oka: Baleset – egy félresikerült szerkezet robbanása.\n\nTörténet: Életében egy nagyobb sárkány szolgálatában dolgozott, de titokban mindig saját találmányokat akart építeni. Egy kísérlet során felrobbant a műhelye, és életét vesztette. Halála után Elenora hozta vissza a Könyvtárba, ahol most a Könyvtár gépezeteit tartja karban, új szerkezeteket épít, és időről időre kisebb-nagyobb robbanásokat okoz.\n\nMegjelenés: Vörös pikkelyes kobold, tüskés, szarvas fej, sárga szemek, széles, fogas vigyor, hosszú farok. Homlokán szemüveg, nyakában vörös kendő. Ing, sok szíj és hám, szerszámos öv csavarkulcsokkal és fogaskerék-jelvénnyel, pólyázott karok, nehéz bakancs.",
+  "ability": "",
+  "note": "Felszerelés: szerszámosláda csavarkulcsokkal, fogaskerekek, viharlámpák, egy izzó gömb alakú szerkezet, fiolák, tervrajzkönyv egy léghajóval.",
+  "tags": ["Végtelen Könyvtár"],
+  "accent": "blood",
+  "marked": false,
+  "createdAt": 1796399132021,
+  "updatedAt": 1796399132021,
+  "image": "Pip.webp"
+}

@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Seraphine Voss/Seraphine Voss.webp",
+  "name": "Seraphine Voss",
+  "epithet": "",
+  "race": "Tiefling",
+  "role": "Alkimista, főzetkészítő",
+  "age": "31 év",
+  "home": "Dornhill, Emberi Királyságok",
+  "desc": "Nem: nő\n\nHalál oka: Járvány – miközben a faluját próbálta gyógyítani.\n\nTörténet: Életében gyógyítóként és alkimistaként dolgozott, főzeteket és gyógyszereket készített a közösségének. A Könyvtárban Elenora hívta vissza, hogy tovább folytathassa a kísérleteit, most pedig a könyvtár lakóit látja el gyógyszerekkel, tintákkal és egyéb, néha kissé… kétes főzetekkel.\n\nMegjelenés: Lilás bőr, hátrahajló szarvak aranyláncokkal díszítve, hegyes fülek, lila szemek, hosszú hullámos sötét haj, farok. A vállán pentagramm alakú jel. Fodros ujjú ing, sötét bordó, aranyhímzéses ruha sok szíjjal, övtáskákkal és lila főzetes fiolákkal, magas szárú fűzős csizma. Néha pipázik.",
+  "ability": "",
+  "note": "Felszerelés: mozsár és törő, üvegbúra alatti lila virág, kémcsőállvány lila főzetekkel, lombikok, alkímiai jegyzetkönyv növényrajzokkal, régi könyvek, levendula.",
+  "tags": ["Végtelen Könyvtár"],
+  "accent": "arcane",
+  "marked": false,
+  "createdAt": 1796399132019,
+  "updatedAt": 1796399132019,
+  "image": "Seraphine Voss.webp"
+}

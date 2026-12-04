@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Brunna Ironbell/Brunna Ironbell.webp",
+  "name": "Brunna Ironbell",
+  "epithet": "",
+  "race": "Törp",
+  "role": "Kovács, szerszámkészítő",
+  "age": "116 év",
+  "home": "Kharadûn-hegység",
+  "desc": "Nem: nő\n\nHalál oka: Bányaszerencsétlenség – a társait próbálta kimenteni.\n\nTörténet: Életében híres kovács volt, aki a közösségét mindenek elé helyezte. A halála után Elenora hozta vissza a Végtelen Könyvtárba, ahol most a lakók felszereléseit, szerszámait és sérült berendezéseit javítja.\n\nMegjelenés: Hosszú, hullámos vörös haj, vastag fonatokban, fém gyűrűkkel; homlokán hegesztőszemüveg. Borostyánszínű szemek, sebhelyek az arcán. Fülében több karika. Feltűrt ujjú ing, nehéz bőrkötény rúnás szegéllyel, sok övtáska, kesztyű, vasalt orrú bakancs.",
+  "ability": "",
+  "note": "Felszerelés: üllő, nagy kalapács, fogó, viharlámpa, fémkorsó, vastömbök, fogaskerék, szerszámtáska keresztbe tett kalapács jelvénnyel, egy torony tervrajza.",
+  "tags": ["Végtelen Könyvtár"],
+  "accent": "ember",
+  "marked": false,
+  "createdAt": 1796399132018,
+  "updatedAt": 1796399132018,
+  "image": "Brunna Ironbell.webp"
+}

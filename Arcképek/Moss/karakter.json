@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Moss/Moss.webp",
+  "name": "Moss",
+  "epithet": "",
+  "race": "Firbolg",
+  "role": "Kertész, természetgondozó (Papírkert)",
+  "age": "83 év",
+  "home": "Északi Erdőségek",
+  "desc": "Nem: férfi\n\nHalál oka: Erdőtűz – miközben az erdő élőlényeit próbálta kimenteni.\n\nTörténet: Életében egy erdő őrzőjeként élt, gondozta a növényeket, figyelte az évszakok körforgását, és segítette a környékbeli falvakat. Halála után Elenora hozta vissza a Könyvtárba, ahol most a Papírkert egyik fő gondozója, Rowan és Minty mellett.\n\nMegjelenés: Szürkéskék bőr világos, kanyargó mintákkal, hegyes fülek karikákkal, zöld szemek. Hosszú, mohazöld haj virágokkal és indákkal, fejéből ágszerű agancs nő, rajta egy kis lámpás. Világos ing, sötétzöld, indamintás kötény, bőröv, barna buggyos nadrág, mohás bakancs.",
+  "ability": "",
+  "note": "Felszerelés: öntözőkanna, metszőolló, levendulás ládika, préselt növények, magos üvegcsék, bőrkötéses napló levélmintával, virágos szalmakalap.",
+  "tags": ["Végtelen Könyvtár", "Papírkert"],
+  "accent": "moss",
+  "marked": false,
+  "createdAt": 1796399132022,
+  "updatedAt": 1796399132022,
+  "image": "Moss.webp"
+}
