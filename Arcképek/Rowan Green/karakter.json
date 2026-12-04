@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Rowan Green/Rowan Green.webp",
+  "name": "Rowan Green",
+  "epithet": "",
+  "race": "Ember",
+  "role": "Kertészsegéd (Papírkert)",
+  "age": "23 év (feltámasztott)",
+  "home": "Anglia, vidéki település",
+  "desc": "Halál oka: Tűz az üvegházban – a növények mentése közben vesztette életét.\n\nTörténet: Életében botanikus kertben dolgozott, és saját kertet szeretett volna. A halála után Elenora hozta vissza a Végtelen Könyvtárba, ahol most Minty mellett a Papírkert gondozásában segít.\n\nMegjelenés: Kócos, hullámos gesztenyebarna haj, benne egy fehér virág és egy zöld levél. Zöld szemek, szeplős arc. Fülében karikák és egy levél alakú fülbevaló. Feltűrt ujjú, világos ing, bőr hevederek, sötétzöld, indamintás kertészkötény, sötét buggyos nadrág, magas szárú fűzős bakancs, munkáskesztyű.",
+  "ability": "",
+  "note": "Felszerelés: öntözőkanna, metszőolló, spárga, munkáskesztyű, növényhatározó jegyzetfüzet virágrajzokkal, bőrkötéses napló, magos zacskó, magokkal teli üvegcse, a kötényén címke préselt virággal.",
+  "tags": ["Papírkert"],
+  "accent": "moss",
+  "marked": false,
+  "createdAt": 1796397721896,
+  "updatedAt": 1796397721896,
+  "image": "Rowan Green.webp"
+}
