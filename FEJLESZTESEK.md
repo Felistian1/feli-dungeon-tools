@@ -191,6 +191,15 @@ Csak CAIN rendszerben látszik: a jobb oldalon új **☠ CAIN** fül. *(cain.js)
 - Születés / halál éve a név alatt: az Adatok fül „Születés” / „Halál” mezőjéből, vagy az idővonal „… születése” / „… halála” eseményéből.
 - A felvett rokonság rendes kapcsolatként a kapcsolati térképen is látszik. A karakter menüjében (⋯): „Családja” és „Megnézem a családfán”. Keresés, nagyítás, ⛶, húzás ugyanúgy, mint a térképen.
 
+## 78. 🌍 Világtérkép-generátor (2026-12-04)
+- John Olsson nyílt forrású Fractal Worldmap Generatora (1999, C) JavaScriptre átültetve; net és külön program nélkül fut. Gomb a főmenü „További eszközök” sorában és a VTT ☰ menüjében.
+- Csúszkák: víz aránya, jégsapkák, tagoltság (kevés törésvonal: nagy kontinensek, sok: szigetvilág). Öt színvilág (atlasz, pergamen, eredeti 1999, tervrajz, vulkáni), domborzat-árnyék, fokhálózat, világnév, saját feliratok kattintással, mentett világok (`feli.vilagok`).
+- **🌍 Glóbusz nézet:** húzással forgatható, görgővel nagyítható gömb légkörrel; a feliratok követik. A sík térkép is körbeforgatható.
+- Kivitel: VTT-jelenet háttere, handout, wiki-borító, PNG (térkép 2048 × 1024, glóbusz 1600 × 1600; nagyobb felbontásban újraszámolva, ugyanazzal a maggal).
+- Az eredetihez képest: ismételhető mag, terület szerinti víz- és jégarány, a sarkok felé szélesedő simítás (nincsenek vízszintes sávhibák), a jégsapka a szélesség és a domborzat szerint (az eredeti kitöltése a partok mentén kúszott). Részletek: `Map Gen\Fractal Worldmap\OLVASSEL.md`.
+- **Licenc:** GPL v2 vagy újabb. Saját használatra nincs vele teendő.
+- *(vilagterkep.html, vilag-mag.js, Map Gen\Fractal Worldmap\, tools.js, topbar.js, hub.js, index.html, sugo.html)*
+
 ## 77. 🃏 Tintakártya: titkos blöffölős kártyajáték (2026-12-03)
 - **Easter egg:** a főmenüben begépelve **`tinta`**. Tinta önti el a képernyőt, és megnyílik az asztal. Látható gombja nincs, a súgóban sem szerepel; a debug ablakból is indítható.
 - **Szabály:** 20 lap (3 × 6 színes, Elenora firkája, Radír), négy játékos. Lefordítva teszel egy lapot, és azt állítod, hogy a kért színű. Bárki rákiálthat: PACA! Három paca: kiestél; ha valakinek elfogy a lapja, vége, a legtöbb pont nyer.
@@ -560,6 +569,7 @@ Csak CAIN rendszerben látszik: a jobb oldalon új **☠ CAIN** fül. *(cain.js)
 | `automentes.js` | napi automatikus mentés a mentesek\auto mappába |
 | `kampany.js`, `kampany.css` | VTT: órák, partikincstár, paraván, ülésnapló, csapatok, hangulat-jelenetek |
 | `varosgenerator.html`, `varos-mag.js`, `Map Gen\` | Városgenerátor: felület, városkészítő mag, az eredeti forrás és licenc |
+| `vilagterkep.html`, `vilag-mag.js`, `Map Gen\Fractal Worldmap\` | Világtérkép-generátor: felület, világkészítő mag, licenc és leírás |
 | `tekercs.html`, `tablak.html`, `alaprajz.html` | Tekercskészítő, Véletlen táblák, Alaprajz-rajzoló |
 
 ## Még nem készült el (korábbi ötletek)

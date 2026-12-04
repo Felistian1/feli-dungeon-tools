@@ -16,7 +16,7 @@
 
   const groups = [
     ['Játék', [$('hubBtn'), $('changeSystemBtn')]],
-    ['Eszközök', [$('openWikiBtn'), $('openNpcBtn'), $('openGalleryBtn'), $('openSheetsBtn'), $('openTokenBtn'), $('openPlannerBtn'), $('openMusicBtn'), $('openScrollBtn'), $('openTablesBtn'), $('openPlanBtn'), $('openCityBtn'), $('openAtlasBtn'), $('openBooksBtn'), $('openHelpBtn')]],
+    ['Eszközök', [$('openWikiBtn'), $('openNpcBtn'), $('openGalleryBtn'), $('openSheetsBtn'), $('openTokenBtn'), $('openPlannerBtn'), $('openMusicBtn'), $('openScrollBtn'), $('openTablesBtn'), $('openPlanBtn'), $('openCityBtn'), $('openWorldBtn'), $('openAtlasBtn'), $('openBooksBtn'), $('openHelpBtn')]],
     ['Mentés és csere', [$('exportBtn'), $('exportPlayerBtn'), $('backupBtn'), $('importInput')?.closest('label')]],
     ['Veszélyes', [$('resetBtn')]]
   ];

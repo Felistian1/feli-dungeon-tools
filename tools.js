@@ -26,6 +26,7 @@
     plan: { src: 'alaprajz.html', title: 'Alaprajz-rajzoló', button: 'openPlanBtn' },
     atlas: { src: 'atlasz.html', title: 'A Végtelen Könyvtár Atlasza', button: 'openAtlasBtn' },
     city: { src: 'varosgenerator.html', title: 'Városgenerátor', button: 'openCityBtn' },
+    world: { src: 'vilagterkep.html', title: 'Világtérkép-generátor', button: 'openWorldBtn' },
     books: { src: 'konyvek.html', title: 'Könyvespolc', button: 'openBooksBtn' },
     pot: { src: 'ust.html', title: 'Feli üstje', unload: true },   // easter egg (hub-fun.js); bezáráskor leáll, a haladás megmarad
     ink: { src: 'tinta.html', title: 'Tintakártya', unload: true },   // easter egg (hub-fun.js)

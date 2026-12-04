@@ -555,7 +555,7 @@
     else if (card.dataset.hub === 'vitrin') { e.preventDefault(); showVitrin(); }
     else if (card.dataset.hub === 'elenora') { e.preventDefault(); elenoraSay(true); }
     else if (card.dataset.hub === 'elenora-off') { e.preventDefault(); elenoraOff(); }
-    else if (['scroll', 'tables', 'plan', 'city', 'atlas', 'books'].includes(card.dataset.hub)) openTool(card.dataset.hub);
+    else if (['scroll', 'tables', 'plan', 'city', 'world', 'atlas', 'books'].includes(card.dataset.hub)) openTool(card.dataset.hub);
     else if (card.dataset.hub === 'logout') { e.preventDefault(); document.getElementById('mockLogoutBtn')?.click(); }
     else if (card.dataset.hub !== 'vtt') return;   // ismeretlen: nem visz a VTT-be
     else openVtt();
@@ -600,6 +600,7 @@
     id: '2026-12-03',
     title: 'Újdonságok – v2.5',
     items: [
+      ['🌍', 'Világtérkép-generátor', 'Egész világ egy kattintásra: kontinensek, tengerek, jégsapkák, forgatható glóbusz. A „További eszközök” sorban.'],
       ['📕', 'Könyvespolc', 'A „PDF BOOKS” mappa könyvei azonnal, élesen: lapozás, könyvjelzők és keresés az összes könyvben.'],
       ['👹', 'Szörny a könyvből a térképre', 'A könyv statblokkjából kész token: HP, AC, támadások, a lapja képe, és ha kéred, a rajza is.'],
       ['🏰', 'Városgenerátor', 'Középkori város egy kattintásra: jelenet háttere, handout vagy wiki-borító. A „További eszközök” sorban.'],
