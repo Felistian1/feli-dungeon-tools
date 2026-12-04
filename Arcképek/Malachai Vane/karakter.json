@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Malachai Vane/Malachai Vane.webp",
+  "name": "Malachai „Malk” Vane",
+  "epithet": "A The Last Horizon kapitánya",
+  "race": "Ember",
+  "role": "Kapitány, Tintalovag",
+  "age": "38 év",
+  "home": "Végtelen Könyvtár (elem: Tinta / Tenger)",
+  "desc": "Háttértörténet: Egy egyszerű matrózként kezdte, de kitartásával, eszével és karizmájával a legénység természetes vezetőjévé vált. A Kraken elleni utolsó ütközetben életét vesztette a legénységével együtt. Elenora a Könyvtárban újraalkotta őt és a többieket, hogy a Tintatengert őrizzék. Azóta nem csak kapitányként vezeti őket, hanem a Könyvtár szolgálójaként is, tudva, hogy második esélyt kaptak.\n\nSzemélyiség:\n• Határozott és nyugodt vezető\n• Hűséges a legénységéhez\n• Kemény, de igazságos\n• Erős védelmezői ösztönnel bír\n• Tiszteli Elenorát, és hálás neki\n• Cinikus humor, gyakran gúnyos, de ritkán kegyetlen\n\nSzerepe a hajón:\n• A hajó és a legénység vezetése\n• Döntéshozatal, útvonalak jóváhagyása\n• Diplomácia más, a Könyvtárhoz tartozó erőkkel\n• A legénység összetartása\n\nKapcsolatok:\n• Elenora – Mély tisztelettel és hálával tekint rá. Nem alattvalóként, hanem megmentőként és patrónusaként ismeri el. Gyakran aggódik érte.\n• Finnick Rook – Olyan, mint egy fiatalabb testvér számára. Sokszor ugratja, de rendkívül büszke rá.\n• A legénység – A családja. Mindegyiküket sajátjának tekinti, és soha többé nem akarja elveszíteni őket.",
+  "ability": "Képességek (1–6):\n• Vezetés ★★★★★★\n• Taktika ★★★★★☆\n• Kardvívás ★★★★★★\n• Navigáció ★★★★☆☆\n• Diplomácia ★★★☆☆☆\n• Tengerészeti tudás ★★★★★☆\n• Túlélés ★★★★★★\n\nErősségek:\n• Kiemelkedő vezetői képesség\n• Taktikai gondolkodás\n• Kitartás és rendkívüli stressztűrés\n• Tapasztalt harcos és tengerész\n• Erős akarat\n\nGyengeségek:\n• Makacsság, nehezen enged el egy tervet\n• Hajlamos magát hibáztatni a legénység múltbeli halála miatt\n• Túlságosan is védi a legénységét\n• Nehezen kér segítséget",
+  "note": "Jellegzetes öltözet és kiegészítők:\n• Hímzett, hosszú kapitánykabát (tinta- és csillagmotívumokkal)\n• Háromszögű kalap (a legénység előtt mindig viseli)\n• Régi iránytű – az eredeti hajójáról maradt emlék\n• Karmolt, nemesített kard\n• Több gyűrű, köztük egy tintával töltött ametiszt\n• A The Last Horizon jelvénye (horgony és csillag)",
+  "tags": ["The Last Horizon", "legénység", "Tintalovag"],
+  "accent": "arcane",
+  "marked": false,
+  "createdAt": 1796396937417,
+  "updatedAt": 1796396937417,
+  "image": "Malachai Vane.webp"
+}

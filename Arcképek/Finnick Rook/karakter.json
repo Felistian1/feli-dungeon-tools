@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Finnick Rook/Finnick Rook.webp",
+  "name": "Finnick Rook",
+  "epithet": "Matróz • Kalózlegénység",
+  "race": "Ember",
+  "role": "Kalózhajó-matróz – The Last Horizon",
+  "age": "16 év",
+  "home": "",
+  "desc": "Státusz: Elhunyt (Elenora Tintalovagként hozta vissza).\nHalál oka: A Kraken támadása során, a teljes legénységgel együtt.\n\nRövid élettörténet: Egy fiatal matróz, aki korán csatlakozott egy kalózlegénységhez. Nem volt kapitány, nem volt legendás harcos – csak egy kitartó fiú, aki hitt a legénységben, és a kapitánya parancsát a végsőkig követte. A Kraken támadásakor, amikor már nem maradt remény, a teljes legénységgel együtt énekelték a Hoist the Colours High című dalt, mielőtt a tenger elnyelte őket.\n\nKapcsolódás a Könyvtárhoz: A története a hűségről, a bajtársiasságról és a végsőkig kitartott parancsról szól. Elenora Tintalovagként hozza vissza, megőrizve a matróz múltját, a kötelességtudatát és a legénységének emlékét.\n\nSzemélyiség:\n• Hűséges\n• Engedelmes\n• Bátor (vagy inkább makacs)\n• Derűs, gyakran tréfálkozik\n• Kíváncsi a világra\n• Mélyen ragaszkodik a legénységéhez\n\nKapcsolatok:\n• Malachai Vane kapitány – olyan számára, mint egy fiatalabb testvér; sokszor ugratja, de rendkívül büszke rá.\n• Thalev Merrin – mint egy báty; gyakran együtt tanulmányozzák a térképeket.",
+  "ability": "",
+  "note": "Ikonikus motívumok: kalózzászló (koponya és keresztcsontok), a Kraken csápja, hajókormány.\n\nFelszerelés: szablya, iránytű, kötél, ónkupa, kendő.",
+  "tags": ["The Last Horizon", "legénység"],
+  "accent": "blood",
+  "marked": false,
+  "createdAt": 1796396937416,
+  "updatedAt": 1796396937416,
+  "image": "Finnick Rook.webp"
+}

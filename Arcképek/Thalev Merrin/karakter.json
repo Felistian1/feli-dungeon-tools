@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Thalev Merrin/Thalev Merrin.webp",
+  "name": "Thalev Merrin",
+  "epithet": "A Navigátor",
+  "race": "Ember",
+  "role": "Navigátor – The Last Horizon",
+  "age": "28 év",
+  "home": "A Külső Kikötők (egykori térképész család)",
+  "desc": "Háttértörténet: Térképészek családjából származik, akik generációkon át próbálták feltérképezni a világ „lehetetlen tereit”. Thalev már fiatalon felfedezte, hogy léteznek olyan vizek és helyek, amelyek nem a földrajz, hanem a történetek logikája szerint működnek. Egy sikertelen expedíció során vesztette el a családját, amikor hajójukat elnyelte a Tintasenger. Halála után Elenora hozta vissza a legénységgel együtt, mert tudta: a Tintasengernek állandó, megbízható navigátorra van szüksége.\n\nSzemélyiség:\n• Megfigyelő, elemző, türelmes\n• Kíváncsi, történet- és térképrajongó\n• Cinikus, de mélyen lojális\n• Szereti a rendet – legalábbis a saját káoszában\n• Néha túlzottan belesüllyed a kutatásba, a valóság rovására\n\nKapcsolatok:\n• Elenora – Mélyen tiszteli és csodálja. Számára Elenora a Tenger térképein túli iránypont: valami, akit nem lehet megérteni, csak követni.\n• A Kapitány (Malachai Vane) – Kölcsönös tisztelet, régi barátság. A kapitány megbízik Thalev ítéletében, még ha gyakran össze is vesznek a kockázatos útvonalak miatt.\n• Finnick – Olyan, mint egy öccs számára. Gyakran együtt tanulmányozzák a térképeket, és Finnick kíváncsiságát értékeli.\n• A legénység – A hajó „térképésze” és történetgyűjtője. Mindenki tudja, hogy ha Thalev azt mondja, amerre megyünk, ott valami fontos vár ránk.\n\nA hajón betöltött szerepe:\n• Az útvonalak megtervezése a Tintasengeren\n• A Könyvtár és a tenger közötti kapuk, örvények és történetsodrások figyelése\n• Veszélyes, instabil területek azonosítása\n• A hajó csillagtérképeinek és élő térképeinek karbantartása",
+  "ability": "Navigációs képességek:\n• Csillag- és égitest-alapú tájékozódás (megváltozott égbolton is)\n• A Tintasenger áramlatainak olvasása (történetfoszlányok, emlékáramok, tintaviharok)\n• Lehetséges valóságok közötti útvonalak érzékelése\n• A Könyvtár „élő térképeinek” használata és értelmezése\n\nKiemelt készségek: Navigáció, Térképészet, Történelem / Történetismeret, Arcana (mágikus jelenségek, kapuk), Megfigyelés, Túlélés, Nyelvek\n\nErősségek:\n• Kiemelkedő tájékozódási képesség\n• Gyors helyzetfelismerés\n• Kitartó és fegyelmezett\n• Széleskörű tudás a történetekről, helyekről és azok összefüggéseiről\n• Higgadt vészhelyzetben is\n\nGyengeségek:\n• Túlzottan kockázatvállaló, ha új terület felfedezéséről van szó\n• Néha eltávolodik a valóságtól (a kutatásban)\n• Nehezen bízza másokra a navigációt\n• A múltja és családja elvesztése még mindig kísérti\n• Alvás helyett gyakran inkább csillagokat figyel",
+  "note": "Öltözet és felszerelés:\n• Hosszú, csillagmintás navigátorköpeny (a Tintasenger térképeivel hímezve)\n• Rétegzett, utazásra alkalmas ruházat (ing, mellény, több öv és szíj)\n• Térkép- és jegyzetfüzet-tokja\n• Szekstáns / asztrolábium (Elenora ajándéka)\n• Távcső (régi, de hibátlan)\n• Szerencsehozó medál (élő térképek rajzolásához)\n\n„A vonal a térképen csak javaslat. Az igazi útvonalat mindig a tenger, a csillagok… és néha a történetek mutatják meg.”\n\nA hajó mottója: Otthon. Irány. Történet.",
+  "tags": ["The Last Horizon", "legénység"],
+  "accent": "arcane",
+  "marked": false,
+  "createdAt": 1796396937413,
+  "updatedAt": 1796396937413,
+  "image": "Thalev Merrin.webp"
+}

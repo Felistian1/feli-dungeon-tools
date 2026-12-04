@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Vivianne Vorkes/Vivianne Vorkes.webp",
+  "name": "Vivianne Vorkes",
+  "epithet": "",
+  "race": "Ember",
+  "role": "Parasztlány",
+  "age": "17 év",
+  "home": "Ardenfell",
+  "desc": "Mágia: gyenge mágikus fogékonyság.\n\nMegjelenés: Hosszú, hullámos vörösesbarna haj, laza copfba fonva, fehér szalaggal. Zöldesbarna szemek, szeplős arc. Egyszerű, sokat hordott paraszti ruha: krémszínű ing, fűzős barna mellény, foltozott kötény, rétegzett zöld szoknya, magas szárú fűzős bakancs. Az övén bőrtarsoly, benne búzakalászok.",
+  "ability": "",
+  "note": "Felszerelés: fonott kosár gyógynövényekkel és levendulával, bőrtarsoly, sarló, kötél, búzakalászok.",
+  "tags": [],
+  "accent": "moss",
+  "marked": false,
+  "createdAt": 1796396937415,
+  "updatedAt": 1796396937415,
+  "image": "Vivianne Vorkes.webp"
+}

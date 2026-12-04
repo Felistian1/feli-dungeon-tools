@@ -1,0 +1,20 @@
+{
+  "format": "feli-karakter",
+  "version": 1,
+  "id": "mappa:Arcképek/Bram Pot Kettle/Bram Pot Kettle.webp",
+  "name": "Bram „Pot” Kettle",
+  "epithet": "A hajó szakácsa",
+  "race": "Ember",
+  "role": "Szakács, ellátmányfelelős – The Last Horizon",
+  "age": "38 év",
+  "home": "Tengerparti kikötőváros",
+  "desc": "Állapot: Elenora által visszahozott; a kapitány legénységéhez tartozik.\n\nSzemélyiség: Melegszívű, hangos és gondoskodó. A legénység számára afféle „hajó-apa”: morog, alkudozik, de mindig odafigyel mindenkire. Hisz abban, hogy egy jó étel képes összetartani a legénységet – és néha még a reményt is visszaadni.\n\nMúlt: Egy kikötői fogadóban tanulta a főzést, mielőtt kalóznak állt. Nem a kincs vagy a hírnév miatt csatlakozott a legénységhez, hanem mert a kapitány egyszerűen jobb bort és rosszabb szakácsot ígért, mint bárhol máshol. A Kraken elleni utolsó csatában halt meg a legénységével együtt, majd Elenora hozta vissza őt is a többiekkel együtt.\n\nSzerepe a hajón:\n• A legénység ellátása és élelmezése\n• Raktárkészlet kezelése, tartalékok beosztása\n• Morálfenntartás (egy jó vacsora néha többet ér, mint egy szép beszéd)\n• Gyakran segít a sérültek ellátásában is (alapvető gyógyfüvek, főzetek)\n\nKapcsolatok:\n• Elenora – „A mi kis Könyvtárosunk.” Különleges gondossággal főz neki, mindig van nála keksz és csokis tej. Elenorát a hajó „kabala-kincsének” tartja.\n• A Kapitány – Régi barát, szinte testvér. Gyakran veszekednek (főleg a készletek miatt), de feltétel nélkül bíznak egymásban.\n• A legénység – Mindenkit a családjának tart. Tudja, ki mit szeret enni, és ki mire érzékeny. A legénység pedig nélküle nem tartaná igazi otthonnak a hajót.",
+  "ability": "Képességek:\n• Kiváló bajtárs\n• Találékony és leleményes\n• Nyugodt marad\n• Kiváló készletgazdálkodás\n• Mindenkire odafigyel, mindig van egy jó szava\n\nKulináris specialitások:\n• Tengerészragu (bármi, ami még ehető)\n• Füstölt húsok és sós tartós ételek\n• Csokoládés keksz – Elenora kedvence\n• Levendulás-mézes sütemények\n• „Tintaleves” – a Tintatenger alapanyagaiból készült különlegesség (meglepően finom)\n• Bármiből ehetőt varázsol\n\nGyengeségek:\n• Hajlamos túlterhelni magát\n• Nehezen beszél az érzéseiről\n• Túlságosan félti a legénységet\n• Nem bírja, ha ételt pazarolnak",
+  "note": "Felszerelés és jellegzetességek:\n• Masszív, foltos kötény\n• Konyhai eszközök (bárd, serpenyő, merőkanál – sokszor fegyverként is)\n• Fűszeres övtáska és gyógynövények\n• Polipmotívumos medál (a legénység régi jelvénye)\n• Több kar- és alkartetoválás (tenger, polip, horgony)\n• Mindig magánál hord egy receptfüzetet: benne hagyományos ételek, saját kísérletek és Elenora rajzai\n\n„Egy hajó akkor él igazán, ha van, aki főzzön rá.”",
+  "tags": ["The Last Horizon", "legénység"],
+  "accent": "ember",
+  "marked": false,
+  "createdAt": 1796396937414,
+  "updatedAt": 1796396937414,
+  "image": "Bram Pot Kettle.webp"
+}
