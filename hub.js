@@ -600,7 +600,8 @@
     id: '2026-12-03',
     title: 'Újdonságok – v2.5',
     items: [
-      ['🌍', 'Világtérkép-generátor', 'Egész világ egy kattintásra: kontinensek, tengerek, jégsapkák, forgatható glóbusz. A „További eszközök” sorban.'],
+      ['🌍', 'Világtérkép-generátor', 'Egész világ egy kattintásra: folyók, éghajlati övek, országok, városok, forgatható glóbusz, kinagyítható régiók. A városra kattintva a Városgenerátor megrajzolja.'],
+      ['📍', 'Városok helyekkel és vízzel', 'A Városgenerátorban folyó, tengerpart és kikötő, és kattintható fogadók, templomok, műhelyek. Minden mehet a wikibe, onnan vissza a térképre.'],
       ['📕', 'Könyvespolc', 'A „PDF BOOKS” mappa könyvei azonnal, élesen: lapozás, könyvjelzők és keresés az összes könyvben.'],
       ['👹', 'Szörny a könyvből a térképre', 'A könyv statblokkjából kész token: HP, AC, támadások, a lapja képe, és ha kéred, a rajza is.'],
       ['🏰', 'Városgenerátor', 'Középkori város egy kattintásra: jelenet háttere, handout vagy wiki-borító. A „További eszközök” sorban.'],

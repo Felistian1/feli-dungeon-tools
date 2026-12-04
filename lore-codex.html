@@ -358,6 +358,7 @@ function normalizeWorld(w) {
       created: +p.created || Date.now(), updated: +p.updated || Date.now(),
       ...(typeof p.gid === "string" && p.gid ? { gid: p.gid.slice(0, 80) } : {}),   // Arcképcsarnokból készült oldal: a kártya azonosítója
       ...(typeof p.ghash === "string" ? { ghash: p.ghash.slice(0, 16) } : {}),     // a csarnokból jött szöveg / borítókép lenyomata (frissítéshez:
+      ...(okMap(p.map) ? { map: { tool: p.map.tool, state: p.map.state || null, focus: p.map.focus || null } } : {}),   // térképről készült oldal (Világtérkép / Városgenerátor): visszaút oda
       ...(typeof p.ghc === "string" ? { ghc: p.ghc.slice(0, 16) } : {})            // ha ez egyezik, az oldalt azóta nem írtad át)
     };
   });
@@ -544,6 +545,9 @@ function ocrcBlock(p) {
     el("p", { class: "hint", style: "margin:10px 0 0" }, "Az OCRC kapcsolati térképéről, automatikusan. Ott szerkesztheted."));
 }
 
+// a Világtérkép-generátorból és a Városgenerátorból készült oldalak „vissza a térképre” adata
+function okMap(m) { try { return !!m && typeof m === "object" && /^(world|city)$/.test(m.tool) && JSON.stringify(m).length < 60000; } catch (e) { return false; } }
+function openMap(p) { if (!EMBED || !okMap(p.map)) return; flushAll(); try { window.parent.postMessage({ type: "feli-open-tool", tool: p.map.tool, forward: { type: "feli-map-open", state: p.map.state, focus: p.map.focus } }, "*"); } catch (e) {} }
 function pageView(p) {
   const back = backlinksOf(p);
   const c = catOf(p.cat);
@@ -559,6 +563,7 @@ function pageView(p) {
     back.length ? el("div", { class: "backlinks" }, el("h4", {}, `Hivatkozik rá (${back.length})`), el("div", { class: "wrap" }, back.map(b => el("button", { class: "chiplink", type: "button", onclick: () => openPage(b.id) }, `${catOf(b.cat).icon} ${b.title}`)))) : null,
     el("div", { class: "pactions" },
       el("button", { class: "btn primary", type: "button", onclick: () => editPage(p.id) }, "✏️ Szerkesztés"),
+      okMap(p.map) && EMBED ? el("button", { class: "btn", type: "button", title: p.map.tool === "city" ? "Megnyitja ezt a várost a Városgenerátorban" : "Megnyitja ezt a helyet a Világtérkép-generátorban", onclick: () => openMap(p) }, "🗺 Megnyitás a térképen") : null,
       el("button", { class: "btn", type: "button", id: "toHandoutBtn", title: "Handoutként a VTT megnyitott kampányába (a titkok nélkül)", onclick: () => sendHandout(p) }, "📜 Handoutként a VTT-be"),
       el("button", { class: "btn", type: "button", title: "A játékosoknak szánt szöveg (titkok nélkül) a vágólapra – pl. Discordra", onclick: async () => toast((await copyText(`${p.title}\n\n${playerText(p.body)}`)) ? "📋 Játékos-szöveg kimásolva (titkok nélkül)" : "Nem sikerült a másolás") }, "📋 Játékos-szöveg"),
       el("div", { class: "spacer" }),
@@ -942,6 +947,23 @@ addEventListener("message", e => {
   if (e.source !== window.parent || !e.data || typeof e.data !== "object") return;
   if (pendingReq.has(e.data.reqId)) { const res = pendingReq.get(e.data.reqId); pendingReq.delete(e.data.reqId); res(e.data); return; }
   // Másik eszközből (pl. Feli's OCRC) kért oldal
+  // Térképről (Világtérkép / Városgenerátor) egyszerre több oldal: ami még nincs, létrejön, a meglévőkhöz csak a térkép-hivatkozás kerül
+  if (e.data.type === "feli-wiki-ensure" && Array.isArray(e.data.pages)) {
+    const m = e.data; let tries = 0;
+    (function go() {
+      if (!booted) { if (++tries < 40) setTimeout(go, 150); return; }
+      finishEdit(true); let made = 0;
+      for (const q of m.pages.slice(0, 300)) {
+        const title = String(q.title || "").trim().slice(0, 120); if (!title) continue;
+        let p = pageByTitle(title);
+        if (!p) { p = { id: newId("p"), title, cat: CAT[q.cat] ? q.cat : "place", tags: (Array.isArray(q.tags) ? q.tags : []).map(t => String(t).slice(0, 30)).slice(0, 8), body: String(q.body || ""), gmOnly: false, cover: "", created: Date.now(), updated: Date.now() }; world.pages.push(p); made++; }
+        if (okMap(q.map) && !okMap(p.map)) { p.map = q.map; p.updated = Date.now(); }
+      }
+      touch(); renderSidebar();
+      const o = m.open && pageByTitle(String(m.open)); if (o) openPage(o.id); else render();
+      toast(made ? `📖 ${made} új oldal a wikiben` : "📖 Ezek az oldalak már megvoltak (a térkép-hivatkozás frissítve)", 3500);
+    })();
+  }
   if (e.data.type === "feli-wiki-open") { if (booted) openByTitle(e.data.title, { cat: e.data.cat, body: e.data.body }); else pendingOpen = e.data; }
   // Másik eszközből (pl. Alaprajz-rajzoló) jött kép: az adott oldal borítóképe lesz (ha nincs ilyen oldal, létrejön)
   if (e.data.type === "feli-wiki-set-cover" && safeImg(e.data.src)) {

@@ -18,7 +18,7 @@ A visszaállítását nem próbáltam ki. Hordozható mentéshez használd a pro
 - **Feli's Dungeon Tools**: főmenü, benne a **Feli's Cauldron VTT** és az eszközök.
 - Indítás: `Feli's Dungeon Tools.exe` (helyi szerver: `localhost:47321`, Edge-ablak). A portot soha ne változtasd, mert a mentett adatok ahhoz kötődnek.
 - Exe újraépítése: `launcher\build.ps1`. Csak a `launcher` kódjának módosítása után kell.
-- A változások listája: `FEJLESZTESEK.md` (utolsó: 78. pont).
+- A változások listája: `FEJLESZTESEK.md` (utolsó: 79. pont).
 
 ## Amit ezekben a napokban csináltunk (mind a laptop port verzióban)
 1. **Session-naptár** (főmenü `9`): magyar naptár, ki mikor ér rá, session kitűzése, másolható üzenet.

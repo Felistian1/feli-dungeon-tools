@@ -20,6 +20,7 @@ A `vilag-mag.js` az eredeti C-program (`worldgen.c`) eljárásának JavaScript-�
 - A víz és a jég aránya a gömb valódi területe szerint számolva.
 - Simítás, ami a sarkok felé szélesebb kelet–nyugat irányban (a gömbön ott egy pixel kisebb terület).
 - A jégsapka a sarkoktól a szélesség és a domborzat szerint nő. Az eredeti elárasztásos kitöltése nagy felbontásnál a partok mentén végigkúszott.
-- Domborzat-árnyékolás, további színvilágok, glóbusz nézet, feliratok. Ezek a `vilagterkep.html`-ben vannak.
+- Domborzat-árnyékolás, további színvilágok, glóbusz nézet, feliratok.
+- Saját kiegészítések (nem Olsson munkája): folyók és tavak (elárasztás + vízgyűjtő), éghajlati övek, városok és országok, kinagyított régió részletzajjal, díszítés. A mag a `vilag-mag.js`-ben, a felület a `vilagterkep.html`-ben.
 
 Saját használatra nincs vele teendő. Ha a programot egyszer nyilvánosan terjeszted, a GPL feltételeit be kell tartani: ez a leírás maradjon a forrás mellett.

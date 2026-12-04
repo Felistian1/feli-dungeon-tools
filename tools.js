@@ -106,7 +106,7 @@
       open(msg.tool, { onClose: keepOnClose });
       if (msg.tool === 'wiki' && msg.page) post(layers.wiki, { type: 'feli-wiki-open', title: String(msg.page).slice(0, 120), cat: msg.cat || 'other', body: String(msg.body || '').slice(0, 20000) });
       // tetszőleges „nyisd meg ezt” üzenet továbbítása a cél-eszköznek (pl. Atlasz → Arcképcsarnok kártya, OCRC karakter)
-      else if (msg.forward && typeof msg.forward === 'object' && /^feli-(gallery-open|ocrc-focus|sheet-open)$/.test(msg.forward.type || '')) post(layers[msg.tool], msg.forward);
+      else if (msg.forward && typeof msg.forward === 'object' && /^feli-(gallery-open|ocrc-focus|sheet-open|map-open)$/.test(msg.forward.type || '')) post(layers[msg.tool], msg.forward);
     } else if (msg.type === 'feli-scene-map') {
       // Egy eszköz képe (pl. az Atlasz térképlapja) a megnyitott VTT-jelenet háttere lesz
       const campaign = api && api.currentCampaign ? api.currentCampaign() : null;
@@ -136,6 +136,12 @@
       if (!campaign || !api.addChat) { reply({ type: 'feli-chat-result', ok: false, error: 'no-campaign' }); return; }
       api.addChat('system', String(msg.who || 'Eszköz').slice(0, 40), String(msg.text || '').slice(0, 2000), msg.gmOnly ? { gmOnly: true } : {});
       reply({ type: 'feli-chat-result', ok: true, campaign });
+    } else if (msg.type === 'feli-wiki-ensure') {
+      // Térképről egyszerre több wikioldal (Világtérkép: királyságok, városok, feliratok; Városgenerátor: a város és a helyei)
+      const keepOnClose = onClose;
+      open('wiki', { onClose: keepOnClose });
+      post(layers.wiki, { type: 'feli-wiki-ensure', pages: Array.isArray(msg.pages) ? msg.pages.slice(0, 300) : [], open: String(msg.open || '').slice(0, 120) });
+      reply({ type: 'feli-wiki-ensure-result', ok: true });
     } else if (msg.type === 'feli-wiki-cover') {
       // Egy kép (pl. alaprajz) borítóképnek a Világ-wiki adott oldalára (ha nincs ilyen oldal, létrejön)
       const keepOnClose = onClose;

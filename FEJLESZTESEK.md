@@ -191,6 +191,18 @@ Csak CAIN rendszerben látszik: a jobb oldalon új **☠ CAIN** fül. *(cain.js)
 - Születés / halál éve a név alatt: az Adatok fül „Születés” / „Halál” mezőjéből, vagy az idővonal „… születése” / „… halála” eseményéből.
 - A felvett rokonság rendes kapcsolatként a kapcsolati térképen is látszik. A karakter menüjében (⋯): „Családja” és „Megnézem a családfán”. Keresés, nagyítás, ⛶, húzás ugyanúgy, mint a térképen.
 
+## 79. 🗺 Térképek 2.: folyók, éghajlat, országok, régió, kikötők, helyek, wiki (2026-12-04)
+- **Világtérkép – folyók és tavak:** a domborzatból számolt vízgyűjtő (elárasztás a tengertől befelé, a mélyedésekből tó), a folyók a nagyságuk szerint szélesebbek. *Folyók* gomb.
+- **Éghajlati övek:** hőmérséklet (szélesség, magasság) és nedvesség (a tengertől való távolság, szélességi övek) szerint: tundra, tajga, erdő, puszta, sztyepp, sivatag, szavanna, bozót, esőerdő, hegyvidék, örök hó. Új színvilág: *🌿 Éghajlati övek*; a súgócímke mindenhol mondja, mi van az egér alatt.
+- **Városok és országok:** a part és a folyók mentén, a mérsékelt övben szívesebben; 2–7 ország fővárossal, határral és névvel (*Városok*, *Országok* gomb). Kattintás egy városra: kártya (átnevezés, országnév, wikioldal) és **🏰 Megnyitás a Városgenerátorban**: a város mérete, fala, vára és vize (kikötő, folyó) a világ adataiból jön, mindig ugyanaz a város.
+- **🔍 Régió:** egy kijelölt téglalapból részletes tájtérkép (nagyobb felbontásban, részletzajjal, saját patakokkal és tavakkal, a világ folyói kanyargós vonalként, falvak és várak). ← Vissza a világhoz.
+- **Díszítés:** keret, iránytű, mérföldskála (km), tengeri kígyó, bálna, vitorlás a nagy, üres vizeken.
+- **Városgenerátor – víz:** folyó (hidakkal), tengerpart mólókkal, vagy mindkettő; a víz alá eső házak, utak és falszakaszok elmaradnak. *Víz* választó (véletlen is).
+- **Városgenerátor – 📍 helyek:** fogadók, kocsma, templom, piac, vár, városháza, könyvtár, őrség, kúria, boltok, műhelyek, tolvajcéh, kikötő, a negyedek fajtája szerint, névvel, tulajdonossal és leírással. Kártya: 🎲 másik, átnevezés, leírás, elrejtés, wikioldal. A képre is rákerülnek.
+- **Wiki-kapcsolat:** *📖 Minden hely a wikibe* (Világtérkép: világ, országok, városok, feliratok; Városgenerátor: a város és a helyei), egymásra hivatkozó oldalakkal; ami már megvan, megmarad. Az így készült oldalakon **🗺 Megnyitás a térképen**: visszaugrik pontosan oda (a várost, a helyet is megnyitja).
+- Új üzenetek az eszközök között: `feli-wiki-ensure` (több oldal egyszerre), `feli-map-open` (térkép megnyitása állapottal); a wikioldal új mezője: `map`.
+- *(vilag-mag.js, vilagterkep.html, varosgenerator.html, lore-codex.html, tools.js, sugo.html, hub.js)*
+
 ## 78. 🌍 Világtérkép-generátor (2026-12-04)
 - John Olsson nyílt forrású Fractal Worldmap Generatora (1999, C) JavaScriptre átültetve; net és külön program nélkül fut. Gomb a főmenü „További eszközök” sorában és a VTT ☰ menüjében.
 - Csúszkák: víz aránya, jégsapkák, tagoltság (kevés törésvonal: nagy kontinensek, sok: szigetvilág). Öt színvilág (atlasz, pergamen, eredeti 1999, tervrajz, vulkáni), domborzat-árnyék, fokhálózat, világnév, saját feliratok kattintással, mentett világok (`feli.vilagok`).

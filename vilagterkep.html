@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Világtérkép-generátor: felület. A világ a vilag-mag.js-ben készül (John Olsson Fractal Worldmap Generatorának átirata, GPL v2+). Mentés: feli.vilagok -->
+<!-- Világtérkép-generátor: felület. A világ a vilag-mag.js-ben készül (John Olsson Fractal Worldmap Generatorának átirata, GPL v2+, kiegészítve). Mentés: feli.vilagok -->
 <html lang="hu">
 <head>
 <meta charset="utf-8">
@@ -17,19 +17,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px clamp(12px,2vw,28px) 8px}
 .suite{margin:0;font:600 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
 h1{margin:2px 0 0;padding-bottom:.12em;font:400 clamp(24px,2.6vw,34px)/1.1 var(--serif);background:linear-gradient(180deg,#f8e9c2 10%,#c6a15b 60%,#8a6a35);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);cursor:pointer}
-.btn:hover{background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(198,161,91,.4);background:rgba(198,161,91,.07);cursor:pointer}
+.btn:hover:not(:disabled){background:rgba(198,161,91,.17);border-color:var(--brass)}
+.btn:disabled{opacity:.4;cursor:default}
 .btn.on{background:rgba(198,161,91,.24);border-color:var(--hi);color:var(--hi)}
 .btn.primary{color:#21170b;font-weight:700;border-color:#e5c67f;background:linear-gradient(180deg,#ecd08f,#c29a50)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;padding:4px clamp(12px,2vw,28px) 16px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:4px clamp(12px,2vw,28px) 16px}
 aside{overflow:auto;border:1px solid var(--line);border-radius:14px;background:linear-gradient(172deg,#211915,#110d0b 70%);padding:14px}
 h2{margin:16px 0 7px;font:600 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 h2:first-child{margin-top:0}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.g2+.g2,.g3+.g2,.g2+.g3,.g3+.g3{margin-top:6px}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .row label{flex:1}
 .inp,select{width:100%;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#16110e}
-.row select{width:150px;flex:none}
+.row select{width:165px;flex:none}
 .wide{width:100%;margin-bottom:6px}
 .sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-bottom:8px;font-size:14px}
 .sl input{grid-column:1/-1;width:100%;accent-color:var(--brass)}
@@ -37,12 +39,19 @@ h2:first-child{margin-top:0}
 .hint{margin:6px 0;color:var(--mute);font-size:12.5px}
 .stage{position:relative;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#16233a,#06080d 75%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-canvas.drag{cursor:grabbing}
-#tip{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:8px;background:rgba(20,14,10,.88);border:1px solid var(--brass);pointer-events:none}
+canvas.drag{cursor:grabbing}canvas.sel{cursor:crosshair}
+#tip{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:8px;background:rgba(20,14,10,.88);border:1px solid var(--brass);pointer-events:none;font-size:14px}
+#back2{position:absolute;left:12px;top:12px;z-index:3}
+#card{position:absolute;z-index:4;width:290px;padding:12px 14px;border-radius:12px;background:#1f1712;border:1px solid var(--brass);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+#card b{display:block;font:400 21px/1.2 var(--serif);color:var(--hi);padding-right:26px}
+#card .sub{color:var(--mute);font-size:13px;margin:2px 0 9px}
+#card .acts{display:grid;gap:6px}
+#card .x{position:absolute;right:6px;top:6px;min-height:28px;padding:0 9px}
 .saved{display:flex;gap:4px;margin-bottom:4px}.saved .btn:first-child{flex:1;justify-content:flex-start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221a15;border:1px solid var(--brass);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;padding:10px 16px;border-radius:10px;background:#221a15;border:1px solid var(--brass);opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-@media (max-width:820px){body{height:auto}main{grid-template-columns:1fr}.stage{height:60vh;order:-1}}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,8,13,.45);font:400 20px var(--serif);color:var(--hi);z-index:5;pointer-events:none}
+@media (max-width:820px){body{height:auto}main{grid-template-columns:1fr}.stage{height:62vh;order:-1}}
 </style>
 </head>
 <body>
@@ -57,34 +66,41 @@ canvas.drag{cursor:grabbing}
     <div class="sl"><label for="water">Víz</label><output id="waterO"></output><input type="range" id="water" min="5" max="95" step="1"></div>
     <div class="sl"><label for="ice">Jégsapkák</label><output id="iceO"></output><input type="range" id="ice" min="0" max="40" step="1"></div>
     <div class="sl"><label for="faults" title="Hány törésvonal formálja a világot: kevés = nagy, egyszerű kontinensek, sok = tagolt partok, szigetek">Tagoltság</label><output id="faultsO"></output><input type="range" id="faults" min="100" max="6000" step="50"></div>
-    <h2>Kinézet</h2>
-    <div class="row"><input class="inp" id="name" maxlength="60" aria-label="A világ neve"><button class="btn" id="rename" type="button" title="Másik név" aria-label="Másik név">🎲</button></div>
+    <h2>Nézet</h2>
+    <div class="g3"><button class="btn" id="vMap" type="button" title="Az egész világ sík térképen">🗺 Térkép</button><button class="btn" id="vGlobe" type="button" title="Forgatható földgömb">🌍 Glóbusz</button><button class="btn" id="vRegion" type="button" title="Jelölj ki egy részt a térképen, és részletes tájtérkép lesz belőle">🔍 Régió</button></div>
+    <div class="row" style="margin-top:8px"><input class="inp" id="name" maxlength="60" aria-label="A világ neve"><button class="btn" id="rename" type="button" title="Másik név" aria-label="Másik név">🎲</button></div>
     <div class="row"><label for="look">Színek</label><select id="look"></select></div>
-    <div class="g2"><button class="btn" id="vMap" type="button">🗺 Térkép</button><button class="btn" id="vGlobe" type="button">🌍 Glóbusz</button></div>
-    <div class="g2" style="margin-top:6px"><button class="btn" id="showName" type="button">Világnév</button><button class="btn" id="showGrid" type="button">Fokhálózat</button></div>
-    <p class="hint">Húzás: a világ forgatása · görgő a glóbuszon: nagyítás · dupla kattintás: alaphelyzet · kattintás: saját felirat (meglévőre kattintva átírod vagy törlöd).</p>
+    <div class="g3"><button class="btn" id="showRivers" type="button" title="Folyók és tavak">Folyók</button><button class="btn" id="showCities" type="button" title="Városok és fővárosok">Városok</button><button class="btn" id="showKingdoms" type="button" title="Országok határai és nevei">Országok</button></div>
+    <div class="g3"><button class="btn" id="showName" type="button">Név</button><button class="btn" id="showGrid" type="button" title="Fokhálózat">Háló</button><button class="btn" id="deco" type="button" title="Iránytű, mérföldskála, keret, tengeri szörnyek">Díszítés</button></div>
+    <p class="hint">Húzás: forgatás · görgő a glóbuszon: nagyítás · dupla kattintás: alaphelyzet · kattintás egy városra: kártya · máshova: saját felirat (meglévőre kattintva átírod vagy törlöd).</p>
     <h2>Felhasználás</h2>
-    <button class="btn wide" id="toScene" type="button" title="A megnyitott kampány aktív jelenetének háttere lesz">🗺 VTT-jelenet háttere</button>
+    <button class="btn wide" id="toScene" type="button" title="A megnyitott kampány aktív jelenetének háttere lesz (a látott nézet)">🗺 VTT-jelenet háttere</button>
     <button class="btn wide" id="toHandout" type="button">📜 Handout a kampányba</button>
-    <button class="btn wide" id="toWiki" type="button">📖 A wikibe, borítóképnek</button>
+    <button class="btn wide" id="toWiki" type="button" title="A világ wikioldala, ez a kép a borítóképe">📖 A wikibe, borítóképnek</button>
+    <button class="btn wide" id="allWiki" type="button" title="A világ, az országok, a városok és a saját feliratok mind kapnak egy wikioldalt (ami már megvan, megmarad); az oldalakról vissza lehet ugrani a térképre">📖 Minden hely a wikibe</button>
     <button class="btn wide" id="png" type="button">⬇ PNG letöltése</button>
     <h2>Mentett világok</h2>
     <button class="btn wide" id="keep" type="button">⭐ Ennek a mentése</button>
     <div id="saved"></div>
-    <p class="hint">A világkészítő alapja John Olsson Fractal Worldmap Generatora (1999), GPL v2+ licenccel.</p>
+    <p class="hint">A domborzat alapja John Olsson Fractal Worldmap Generatora (1999), GPL v2+ licenccel.</p>
   </aside>
-  <div class="stage"><canvas id="cv" aria-label="A világ térképe"></canvas><div id="tip" hidden></div></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="A világ térképe"></canvas><button class="btn" id="back2" type="button" hidden>← Vissza a világhoz</button><div id="tip" hidden></div><div id="card" hidden></div><div class="busy" id="busy" hidden>Számolom…</div></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script src="vilag-mag.js"></script>
 <script>
 'use strict';
-const $ = id => document.getElementById(id), { generate, texture, STYLES } = window.FeliVilag;
+const $ = id => document.getElementById(id), V = window.FeliVilag, { STYLES, BIOMES } = V;
 const EMBED = window.parent !== window, R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const leave = () => { if (EMBED) window.parent.postMessage({ type: 'feli-tool-close' }, '*'); else location.href = 'index.html'; };
-let tT; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3400); };
+let tT; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3600); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let reqN = 0; const waiting = new Map();
-addEventListener('message', e => { if (e.source === window.parent && e.data && waiting.has(e.data.reqId)) { waiting.get(e.data.reqId)(e.data); waiting.delete(e.data.reqId); } });
+addEventListener('message', e => {
+  if (e.source !== window.parent || !e.data) return;
+  if (waiting.has(e.data.reqId)) { waiting.get(e.data.reqId)(e.data); waiting.delete(e.data.reqId); return; }
+  if (e.data.type === 'feli-map-open') openFrom(e.data.state, e.data.focus);   // a wikiből: „Megnyitás a térképen”
+});
 const ask = (type, data) => new Promise(res => { if (!EMBED) { res(null); return; } const reqId = 'vt' + (++reqN); waiting.set(reqId, res); window.parent.postMessage({ type, reqId, ...data }, '*'); setTimeout(() => { if (waiting.delete(reqId)) res(null); }, 5000); });
 
 const KEY = 'feli.vilagok';
@@ -94,39 +110,65 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a)), any = a => a[rnd(0, a.length)];
 const newSeed = () => rnd(1, 2147483000);
 const newName = () => { const s = any(['Al', 'Ery', 'Mor', 'Tha', 'Vel', 'Zar', 'Ond', 'Kar', 'Is', 'Bel', 'Nor', 'Sy', 'Ark', 'Lum', 'Dra', 'Fel']) + any(['', 'a', 'e', 'o', 'i']) + any(['dor', 'thia', 'vane', 'mir', 'gard', 'heim', 'lon', 'ria', 'des', 'nar', 'wyn', 'thar', 'oss', 'eth']); return s[0].toUpperCase() + s.slice(1).toLowerCase(); };
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// T: { seed, water, ice, faults, name, look, view ('map' | 'globe'), lon0, lat0, zoom, showName, showGrid, labels: [{ lon, lat, s }] }
-let T = Object.assign({ seed: newSeed(), water: 62, ice: 6, faults: 2000, name: newName(), look: 'atlasz', view: 'map', lon0: 0, lat0: 20, zoom: 1, showName: true, showGrid: false, labels: [] }, D.cur);
+// T: a világ minden beállítása (ez kerül mentésbe és a wikioldalak „vissza a térképre” adatába)
+const defaults = () => ({ seed: newSeed(), water: 62, ice: 6, faults: 2000, name: newName(), look: 'atlasz', view: 'map', lon0: 0, lat0: 20, zoom: 1, showName: true, showGrid: false, showRivers: true, showCities: true, showKingdoms: true, deco: false, labels: [], cityNames: {}, kingNames: {}, region: null });
+let T = Object.assign(defaults(), D.cur);
 if (!STYLES[T.look]) T.look = 'atlasz';
-let world = null, tex = null, texData = null, wide = null;   // tex: canvas (a fokhálózattal), texData: a pixelei a glóbuszhoz
-const BASE_W = 1024;
+let world = null, P = null, tex = null, wide = null, texData = null, hiCache = null, R = null, Rtex = null, towns = [], rlines = [], hits = [], selecting = false;
+const BASE_W = 1024, pkey = () => [T.seed, T.water, T.ice, T.faults].join('|');
+const cname = c => T.cityNames[c.id] || c.name, kname = K => T.kingNames[K.id] || K.name;
 
 function make(fresh) {
-  if (fresh) { T.seed = newSeed(); T.name = newName(); T.labels = []; T.lon0 = 0; }
-  world = generate({ W: BASE_W, seed: T.seed, faults: T.faults, water: T.water, ice: T.ice });
-  paintTex(); D.cur = T; save(); sync(); draw();
+  if (fresh) { Object.assign(T, { seed: newSeed(), name: newName(), labels: [], cityNames: {}, kingNames: {}, region: null }); if (T.view === 'region') T.view = 'map'; T.lon0 = 0; }
+  world = V.generate({ W: BASE_W, seed: T.seed, faults: T.faults, water: T.water, ice: T.ice }); V.analyze(world); P = V.places(world, { seed: T.seed });
+  R = null; paintTex(); if (T.view === 'region' && T.region) buildRegion(); else if (T.view === 'region') T.view = 'map';
+  D.cur = T; save(); sync(); closeCard(); draw();
 }
-function gridOn(g, W, H, color) {
+function gridOn(g, W, H, color, f) {   // f: { lon0, span, lat1, latSpan } – a rács mely részét mutatja a kép
   g.strokeStyle = color; g.lineWidth = Math.max(1, W / 1024); g.beginPath();
-  for (let l = 30; l < 360; l += 30) { const x = l / 360 * W; g.moveTo(x, 0); g.lineTo(x, H); }
-  for (let b = -60; b <= 60; b += 30) { const y = (90 - b) / 180 * H; g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+  const step = f.span > 120 ? 30 : f.span > 40 ? 10 : 5;
+  for (let l = Math.ceil(f.lon0 / step) * step; l < f.lon0 + f.span; l += step) { const x = (l - f.lon0) / f.span * W; g.moveTo(x, 0); g.lineTo(x, H); }
+  for (let b = Math.ceil((f.lat1 - f.latSpan) / step) * step; b <= f.lat1; b += step) { if (Math.abs(b) >= 90) continue; const y = (f.lat1 - b) / f.latSpan * H; g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
 }
 function paintTex() {
-  const img = texture(world, T.look); tex = document.createElement('canvas'); tex.width = world.W; tex.height = world.H; const g = tex.getContext('2d'); g.putImageData(img, 0, 0);
-  if (T.showGrid) gridOn(g, world.W, world.H, STYLES[T.look].grid);
+  const img = V.texture(world, T.look, { rivers: T.showRivers, kmap: T.showKingdoms ? P.kmap : null, kingdoms: P.kingdoms }); tex = document.createElement('canvas'); tex.width = world.W; tex.height = world.H; const g = tex.getContext('2d'); g.putImageData(img, 0, 0);
+  if (T.showGrid) gridOn(g, world.W, world.H, STYLES[T.look].grid, { lon0: -180, span: 360, lat1: 90, latSpan: 180 });
   texData = g.getImageData(0, 0, world.W, world.H).data;
-  wide = document.createElement('canvas'); wide.width = world.W * 2; wide.height = world.H; const w2 = wide.getContext('2d'); w2.drawImage(tex, 0, 0); w2.drawImage(tex, world.W, 0);   // kétszer egymás mellett: így a körbeforduló térkép egy darabban rajzolható
+  wide = document.createElement('canvas'); wide.width = world.W * 2; wide.height = world.H; const w2 = wide.getContext('2d'); w2.drawImage(tex, 0, 0); w2.drawImage(tex, world.W, 0);   // kétszer egymás mellett: a körbeforduló térkép egy darabban
+  if (R) paintRegionTex();
+}
+function hi() { if (!hiCache || hiCache.key !== pkey()) hiCache = { key: pkey(), w: V.generate({ W: 2048, seed: T.seed, faults: T.faults, water: T.water, ice: T.ice }) }; return hiCache.w; }
+const inBox = (b, lon, lat) => { let l = lon; while (l < b.lon0) l += 360; while (l > b.lon1) l -= 360; return l >= b.lon0 && lat >= b.lat0 && lat <= b.lat1; };
+function buildRegion(Wpx) {
+  const b = T.region; R = V.region(world, hi(), b, { kmap: P.kmap, W: Wpx || 1024 });
+  const inside = P.cities.filter(c => inBox(b, c.lon, c.lat)).map(c => ({ ...c, name: cname(c) }));
+  towns = V.hamlets(R, inside, Math.round(clampN(R.W * R.H / 45000 * (Wpx ? 1024 * 1024 / (Wpx * Wpx) : 1), 6, 26)));
+  rlines = V.riverLines(world, 1).filter(l => l.some(p => inBox(b, p.lon, p.lat)));
+  paintRegionTex();
+}
+function paintRegionTex() {
+  const img = V.texture(R, T.look, { rivers: T.showRivers, kmap: T.showKingdoms ? R.kmap : null, kingdoms: P.kingdoms }); Rtex = document.createElement('canvas'); Rtex.width = R.W; Rtex.height = R.H; const g = Rtex.getContext('2d'); g.putImageData(img, 0, 0);
+  if (T.showGrid) gridOn(g, R.W, R.H, STYLES[T.look].grid, { lon0: T.region.lon0, span: R.span, lat1: T.region.lat1, latSpan: R.latSpan });
 }
 
-// ───── rajz ─────
-const cv = $('cv'), ctx = cv.getContext('2d');
-const STY = () => STYLES[T.look], ink = () => T.look === 'pergamen' ? ['#3a2612', '#efe2bd'] : T.look === 'tervrajz' ? ['#f2f6ff', '#1c2f5a'] : ['#fffaf0', '#14100c'];
-function mapBox(W, H) { const w = Math.min(W * .96, H * .92 * 2), h = w / 2; return { x: (W - w) / 2, y: (H - h) / 2, w, h }; }
-function globeBox(W, H, zoom) { const r = Math.min(W, H) * .44 * zoom; return { cx: W / 2, cy: H / 2, r }; }
-// gömb: hosszúság/szélesség → képernyő (vagy null, ha a túloldalon van)
-function project(lon, lat, b, v) { const l = (lon - v.lon0) * D2R, p = lat * D2R, f = v.lat0 * D2R, x = Math.cos(p) * Math.sin(l), y = Math.sin(p), z = Math.cos(p) * Math.cos(l); const y2 = y * Math.cos(f) - z * Math.sin(f), z2 = y * Math.sin(f) + z * Math.cos(f); return z2 < 0 ? null : { x: b.cx + x * b.r, y: b.cy - y2 * b.r }; }
-function unproject(px, py, b, v) { const nx = (px - b.cx) / b.r, ny = -(py - b.cy) / b.r, r2 = nx * nx + ny * ny; if (r2 > 1) return null; const z = Math.sqrt(1 - r2), f = v.lat0 * D2R, y = ny * Math.cos(f) + z * Math.sin(f), z2 = -ny * Math.sin(f) + z * Math.cos(f); let lon = Math.atan2(nx, z2) * R2D + v.lon0; lon = ((lon + 540) % 360) - 180; return { lon, lat: Math.asin(Math.max(-1, Math.min(1, y))) * R2D }; }
-function globe(g, b, v, W, H) {
+// ───── vetületek ─────
+const STY = () => STYLES[T.look], ink = () => STY().ink;
+function mapBox(W, H, aspect = 2) { const w = Math.min(W * .95, H * .88 * aspect), h = w / aspect; return { x: (W - w) / 2, y: (H - h) / 2 + H * .025, w, h }; }
+function frame(W, H) {
+  if (T.view === 'region' && R) { const b = T.region; return { box: mapBox(W, H, R.W / R.H), lonL: b.lon0, span: b.lon1 - b.lon0, latT: b.lat1, latSpan: b.lat1 - b.lat0, wrap: false }; }
+  return { box: mapBox(W, H), lonL: T.lon0 - 180, span: 360, latT: 90, latSpan: 180, wrap: true };
+}
+function toXY(f, lon, lat) {
+  let fx; if (f.wrap) fx = ((((lon - f.lonL) / 360) % 1) + 1) % 1; else { let l = lon; while (l < f.lonL - 90) l += 360; while (l > f.lonL + f.span + 90) l -= 360; fx = (l - f.lonL) / f.span; }
+  const fy = (f.latT - lat) / f.latSpan; return { x: f.box.x + fx * f.box.w, y: f.box.y + fy * f.box.h, ok: fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1 };
+}
+function fromXY(f, x, y) { const fx = (x - f.box.x) / f.box.w, fy = (y - f.box.y) / f.box.h; if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return null; return { lon: ((f.lonL + fx * f.span + 540) % 360) - 180, lat: f.latT - fy * f.latSpan }; }
+function globeBox(W, H, zoom) { const r = Math.min(W, H) * .43 * zoom; return { cx: W / 2, cy: H / 2 + H * .025, r }; }
+function project(lon, lat, b, v) { const l = (lon - v.lon0) * D2R, p = lat * D2R, f = v.lat0 * D2R, x = Math.cos(p) * Math.sin(l), y = Math.sin(p), z = Math.cos(p) * Math.cos(l); const y2 = y * Math.cos(f) - z * Math.sin(f), z2 = y * Math.sin(f) + z * Math.cos(f); return z2 < .05 ? null : { x: b.cx + x * b.r, y: b.cy - y2 * b.r, ok: true }; }
+function unproject(px, py, b, v) { const nx = (px - b.cx) / b.r, ny = -(py - b.cy) / b.r, r2 = nx * nx + ny * ny; if (r2 > 1) return null; const z = Math.sqrt(1 - r2), f = v.lat0 * D2R, y = ny * Math.cos(f) + z * Math.sin(f), z2 = -ny * Math.sin(f) + z * Math.cos(f); let lon = Math.atan2(nx, z2) * R2D + v.lon0; lon = ((lon + 540) % 360) - 180; return { lon, lat: Math.asin(clampN(y, -1, 1)) * R2D }; }
+function globe(g, b, v) {
   const S = Math.ceil(b.r * 2), x0 = Math.floor(b.cx - b.r), y0 = Math.floor(b.cy - b.r), img = g.createImageData(S, S), d = img.data, TW = world.W, TH = world.H, f = v.lat0 * D2R, cf = Math.cos(f), sf = Math.sin(f);
   for (let py = 0; py < S; py++) { const ny = -((y0 + py + .5) - b.cy) / b.r; for (let px = 0; px < S; px++) {
     const nx = ((x0 + px + .5) - b.cx) / b.r, r2 = nx * nx + ny * ny; if (r2 > 1) continue;
@@ -136,107 +178,308 @@ function globe(g, b, v, W, H) {
   const tmp = document.createElement('canvas'); tmp.width = tmp.height = S; tmp.getContext('2d').putImageData(img, 0, 0); g.drawImage(tmp, x0, y0);
   const a = g.createRadialGradient(b.cx, b.cy, 0, b.cx, b.cy, b.r * 1.12); a.addColorStop(0, 'rgba(130,180,255,0)'); a.addColorStop(.82, 'rgba(130,180,255,0)'); a.addColorStop(.893, 'rgba(130,180,255,.38)'); a.addColorStop(1, 'rgba(130,180,255,0)'); g.fillStyle = a; g.beginPath(); g.arc(b.cx, b.cy, b.r * 1.12, 0, 7); g.fill();
 }
-function paint(g, W, H, v, bg) {
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); }
-  const [fg, halo] = ink(), text = (s, x, y, px, wgt) => { g.font = `${wgt} ${px}px "Palatino Linotype",Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = halo; g.lineWidth = px / 3.5; g.strokeText(s, x, y); g.fillStyle = fg; g.fillText(s, x, y); };
-  const px = Math.min(W, H) / 40; let pt;
-  if (v.view === 'globe') { const b = globeBox(W, H, v.zoom); globe(g, b, v, W, H); pt = l => project(l.lon, l.lat, b, v); }
-  else {
-    const b = mapBox(W, H), sx = (((v.lon0 / 360) % 1) + 1) % 1 * world.W; g.imageSmoothingEnabled = true;
-    // a térkép körbefordul: a középvonala a lon0 hosszúság
-    const cut = (sx + world.W / 2) % world.W;
-    g.drawImage(wide, cut, 0, world.W, world.H, b.x, b.y, b.w, b.h);
-    g.strokeStyle = STY().coast || 'rgba(198,161,91,.6)'; g.lineWidth = Math.max(1, W / 900); g.strokeRect(b.x, b.y, b.w, b.h);
-    pt = l => { const x = ((((l.lon - v.lon0) / 360 + .5) % 1) + 1) % 1; return { x: b.x + x * b.w, y: b.y + (90 - l.lat) / 180 * b.h }; };
-  }
-  for (const l of T.labels) { const p = pt(l); if (p) text(l.s, p.x, p.y, px * .85, 700); }
-  if (T.showName && T.name) text(T.name, W / 2, v.view === 'globe' ? H * .06 : Math.max(px, mapBox(W, H).y * .5 || px), Math.min(W, H) / 17, 400);
-}
-let raf = 0; const view = () => ({ view: T.view, lon0: T.lon0, lat0: T.lat0, zoom: T.zoom });
-const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (world) paint(ctx, cv.width, cv.height, view()); }); };
-new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; draw(); } }).observe(cv);
 
-// ───── egér: forgatás, nagyítás, feliratok ─────
-const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
-function lonlat(p) {
-  if (T.view === 'globe') return unproject(p.x, p.y, globeBox(cv.width, cv.height, T.zoom), view());
-  const b = mapBox(cv.width, cv.height); if (p.x < b.x || p.x > b.x + b.w || p.y < b.y || p.y > b.y + b.h) return null;
-  return { lon: ((((p.x - b.x) / b.w - .5) * 360 + T.lon0 + 540) % 360) - 180, lat: 90 - (p.y - b.y) / b.h * 180 };
+// ───── rajz ─────
+function text(g, s, x, y, px, wgt, o = {}) {
+  const [fg, halo] = ink(); g.font = `${o.it ? 'italic ' : ''}${wgt} ${px}px "Palatino Linotype",Georgia,serif`; g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  try { g.letterSpacing = o.sp ? o.sp + 'px' : '0px'; } catch (e) { /* régebbi böngésző */ }
+  g.globalAlpha = o.a == null ? 1 : o.a; g.strokeStyle = halo; g.lineWidth = px / 3.5; g.strokeText(s, x, y); g.fillStyle = o.color || fg; g.fillText(s, x, y); g.globalAlpha = 1;
+  const w = g.measureText(s).width; try { g.letterSpacing = '0px'; } catch (e) { /* — */ }
+  return { x0: (o.align === 'left' ? x : x - w / 2) - 2, x1: (o.align === 'left' ? x + w : x + w / 2) + 2, y0: y - px * .6, y1: y + px * .6 };
 }
-function near(p) { const px = Math.min(cv.width, cv.height) / 40; for (let i = T.labels.length - 1; i >= 0; i--) { const l = T.labels[i], q = T.view === 'globe' ? project(l.lon, l.lat, globeBox(cv.width, cv.height, T.zoom), view()) : (() => { const b = mapBox(cv.width, cv.height), x = ((((l.lon - T.lon0) / 360 + .5) % 1) + 1) % 1; return { x: b.x + x * b.w, y: b.y + (90 - l.lat) / 180 * b.h }; })(); if (q && Math.abs(q.x - p.x) < px * .3 * l.s.length + px * .5 && Math.abs(q.y - p.y) < px * .6) return i; } return -1; }
-function height(ll) { if (!ll || !world) return ''; const x = Math.floor(((ll.lon + 180) / 360) * world.W) % world.W, y = Math.min(world.H - 1, Math.floor((90 - ll.lat) / 180 * world.H)), k = x + y * world.W, v = world.h[k]; return world.ice[k] ? (v < 0 ? 'Jeges tenger' : 'Jégmező') : v < -.55 ? 'Mélytenger' : v < 0 ? 'Tenger' : v < .12 ? 'Partvidék' : v < .45 ? 'Síkság, dombok' : v < .75 ? 'Hegyvidék' : 'Magas hegycsúcsok'; }
-cv.addEventListener('wheel', e => { if (T.view !== 'globe') return; e.preventDefault(); T.zoom = Math.max(.5, Math.min(4, T.zoom * Math.exp(-e.deltaY * .0012))); draw(); }, { passive: false });
+const overlaps = (bx, boxes) => boxes.some(b => bx.x0 < b.x1 && bx.x1 > b.x0 && bx.y0 < b.y1 && bx.y1 > b.y0);
+function dot(g, x, y, kind, px) {
+  const [fg, halo] = ink(); g.lineWidth = Math.max(1.5, px * .09); g.strokeStyle = halo; g.fillStyle = fg;
+  if (kind === 3) {   // főváros: kis vár három fogazattal
+    const s = px * .42; g.beginPath(); g.rect(x - s, y - s * .55, s * 2, s * 1.25); for (let i = -1; i <= 1; i++) g.rect(x + i * s * .72 - s * .22, y - s * 1.05, s * .44, s * .5); g.fill(); g.stroke();
+    g.fillStyle = halo; g.fillRect(x - s * .22, y + s * .12, s * .44, s * .58);
+  } else if (kind === 'vár') { const s = px * .3; g.beginPath(); g.moveTo(x - s, y + s); g.lineTo(x, y - s); g.lineTo(x + s, y + s); g.closePath(); g.fill(); g.stroke(); }
+  else { const r = kind === 2 ? px * .27 : kind === 1 ? px * .21 : px * .14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); if (kind === 2) { g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * .45, 0, 7); g.fill(); } }
+}
+function smoothLine(g, pts) { if (pts.length < 2) return; g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length - 1; i++) { const m = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 }; g.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y); } const l = pts[pts.length - 1]; g.lineTo(l.x, l.y); g.stroke(); }
+function paint(g, W, H, v, opt = {}) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (opt.bg) { g.fillStyle = opt.bg; g.fillRect(0, 0, W, H); }
+  const px = Math.min(W, H) / 46, boxes = [], live = g === ctx; let pt, f = null; if (live) hits = [];
+  if (v.view === 'globe') { const b = globeBox(W, H, v.zoom); globe(g, b, v); pt = (lon, lat) => project(lon, lat, b, v); }
+  else {
+    f = frame(W, H); const b = f.box; g.imageSmoothingEnabled = true;
+    if (v.view === 'region') g.drawImage(Rtex, b.x, b.y, b.w, b.h);
+    else { const sx = (((v.lon0 / 360) % 1) + 1) % 1 * world.W, cut = (sx + world.W / 2) % world.W; g.drawImage(wide, cut, 0, world.W, world.H, b.x, b.y, b.w, b.h); }
+    pt = (lon, lat) => { const p = toXY(f, lon, lat); return p.ok ? p : null; };
+    if (v.view === 'region' && T.showRivers) {   // a világ nagy folyói vonalként, a régió saját patakjai a képen
+      g.save(); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip(); g.strokeStyle = STY().river; g.lineCap = g.lineJoin = 'round';
+      for (const l of rlines) { const a = l[Math.max(0, l.length - 2)].a; g.lineWidth = clampN(Math.log2(a / world.riverThr + 1) * px * .09, px * .06, px * .34); smoothLine(g, l.map(p => toXY(f, p.lon, p.lat))); }
+      g.restore();
+    }
+    if (T.deco) decorate(g, f, px);
+    g.strokeStyle = STY().coast || 'rgba(198,161,91,.6)'; g.lineWidth = Math.max(1, W / 900); g.strokeRect(b.x, b.y, b.w, b.h);
+  }
+  // országnevek (halványan, ritkítva betűzve), aztán a városok fontosság szerint, végül a saját feliratok
+  if (T.showKingdoms && v.view !== 'region') for (const K of P.kingdoms) {
+    const p = pt(K.lon, K.lat); if (!p) continue; const s = kname(K).toUpperCase(), fs = px * 1.02;
+    if (f) { g.font = `italic 600 ${fs}px "Palatino Linotype",Georgia,serif`; const hw = (g.measureText(s).width + s.length * fs * .25) / 2 + 4; p.x = clampN(p.x, f.box.x + hw, f.box.x + f.box.w - hw); }   // a térkép szélén ne vágódjon le
+    if (!g.font.includes('italic')) g.font = `italic 600 ${fs}px "Palatino Linotype",Georgia,serif`;
+    const hw2 = (g.measureText(s).width + s.length * fs * .25) / 2 + 4; let yy = p.y;   // ha egy másik országnévre esne, kicsit kitér
+    for (const dy of [0, fs * 1.4, -fs * 1.4, fs * 2.8, -fs * 2.8]) { if (!overlaps({ x0: p.x - hw2, x1: p.x + hw2, y0: p.y + dy - fs * .6, y1: p.y + dy + fs * .6 }, boxes)) { yy = p.y + dy; break; } }
+    boxes.push(text(g, s, p.x, yy, fs, 600, { sp: fs * .25, a: .78, it: true }));
+  }
+  if (T.showCities) {
+    const list = P.cities.map(c => ({ c, name: cname(c), kind: c.rank, town: false })).concat(v.view === 'region' ? towns.map(t => ({ c: t, name: t.name, kind: t.kind === 'vár' ? 'vár' : 0, town: true })) : []);
+    const w8 = k => k === 'vár' ? .5 : k; list.sort((a, b) => w8(b.kind) - w8(a.kind));
+    const sc = v.view === 'region' ? 1.25 : 1;
+    for (const it of list) {
+      const p = pt(it.c.lon, it.c.lat); if (!p) continue; dot(g, p.x, p.y, it.kind, px * sc);
+      if (live) hits.push({ x: p.x, y: p.y, c: it.c, town: it.town });
+      const fs = px * (it.kind === 3 ? .95 : it.kind === 2 ? .8 : it.kind === 1 ? .7 : .62) * sc, bx = { x0: p.x + px * .4, x1: p.x + px * .4 + it.name.length * fs * .52, y0: p.y - fs * .95, y1: p.y + fs * .15 };
+      if (it.kind === 3 || !overlaps(bx, boxes)) boxes.push(text(g, it.name, p.x + px * .45 * sc, p.y - fs * .42, fs, it.kind === 3 ? 700 : 600, { align: 'left' }));
+    }
+  }
+  for (const l of T.labels) { const p = pt(l.lon, l.lat); if (p) boxes.push(text(g, l.s, p.x, p.y, px * .95, 700, { it: true })); }
+  if (T.showName && T.name) {
+    const title = v.view === 'region' ? `${T.name} · ${regionName()}` : T.name;
+    text(g, title, W / 2, v.view === 'globe' ? H * .055 : Math.max(px * 1.1, (f ? f.box.y : H * .1) * .5), Math.min(W, H) / (v.view === 'region' ? 22 : 18), 400);
+  }
+}
+function regionName() { const b = T.region, f = n => Math.abs(n).toFixed(0) + '°'; const lo = ((b.lon0 + b.lon1) / 2 + 540) % 360 - 180, la = (b.lat0 + b.lat1) / 2; return `${f(la)} ${la >= 0 ? 'É' : 'D'}, ${f(lo)} ${lo >= 0 ? 'K' : 'Ny'}`; }
+
+// ───── díszítés: keret, tengeri lények és hajók, iránytű, mérföldskála ─────
+function sampleH(gr, lon, lat) {
+  if (!gr) return 0;
+  if (gr.wrap) { const x = ((Math.floor((lon + 180) / 360 * gr.W) % gr.W) + gr.W) % gr.W, y = clampN(Math.floor((90 - lat) / 180 * gr.H), 0, gr.H - 1); return gr.h[x + y * gr.W]; }
+  let l = lon; while (l < gr.lon0) l += 360; const x = Math.floor((l - gr.lon0) / gr.span * gr.W), y = Math.floor((gr.box.lat1 - lat) / gr.latSpan * gr.H); if (x < 0 || y < 0 || x >= gr.W || y >= gr.H) return 0; return gr.h[x + y * gr.W];
+}
+function decorate(g, f, px) {
+  const [fg, halo] = ink(), b = f.box;
+  g.save(); g.strokeStyle = fg; g.lineWidth = Math.max(1.2, px * .08); g.strokeRect(b.x - px * .35, b.y - px * .35, b.w + px * .7, b.h + px * .7);
+  for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) { g.fillStyle = halo; g.fillRect(x - px * .55, y - px * .55, px * 1.1, px * 1.1); g.strokeRect(x - px * .55, y - px * .55, px * 1.1, px * 1.1); g.beginPath(); g.arc(x, y, px * .22, 0, 7); g.fillStyle = fg; g.fill(); }
+  // tengeri lények és hajók a nagy, üres vizeken (a világ magjából, így mindig ugyanott)
+  const rand = V.rng((T.seed ^ (f.wrap ? 77 : Math.round(f.lonL * 31 + f.latT * 7))) >>> 0), spots = [], step = f.span / 14, grid = f.wrap ? world : R;
+  for (let la = f.latT - f.latSpan * .14; la > f.latT - f.latSpan * .86; la -= f.latSpan / 9) for (let lo = f.lonL + step; lo < f.lonL + f.span - step; lo += step) {
+    let deep = true; for (const [dx, dy] of [[0, 0], [step * .7, 0], [-step * .7, 0], [0, f.latSpan / 13], [0, -f.latSpan / 13]]) { if (sampleH(grid, lo + dx, la + dy) > -.3) { deep = false; break; } }
+    if (deep) spots.push([lo, la, rand()]);
+  }
+  spots.sort((a, c) => a[2] - c[2]); const used = [];
+  for (const s of spots) { if (used.length >= (f.wrap ? 4 : 2)) break; const p = toXY(f, s[0], s[1]); if (!p.ok || used.some(u => Math.hypot(u.x - p.x, u.y - p.y) < b.w * .2)) continue; used.push(p); creature(g, p.x, p.y, px * 1.6, used.length % 3, fg, halo); }
+  // iránytű
+  const cx = b.x + b.w - px * 3.2, cy = b.y + b.h - px * 3.4, r = px * 2.3; g.lineWidth = Math.max(1, px * .06);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 - Math.PI / 2, l = i % 2 ? r * .55 : r, s = r * .16;
+    for (const side of [-1, 1]) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + side * .5) * s, cy + Math.sin(a + side * .5) * s); g.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.closePath(); g.fillStyle = (side < 0) === !(i % 2) ? fg : halo; g.fill(); g.stroke(); }
+  }
+  g.beginPath(); g.arc(cx, cy, r * .78, 0, 7); g.stroke(); text(g, 'É', cx, cy - r - px * .7, px * .9, 700);
+  // mérföldskála a kép közepének szélességén (a sík térképen az egyenlítőn)
+  const mid = f.latT - f.latSpan / 2, kmPx = 40075 * Math.cos((f.wrap ? 0 : mid) * D2R) * f.span / 360 / b.w, tgt = b.w * .16 * kmPx, p10 = Math.pow(10, Math.floor(Math.log10(tgt))), km = [1, 2, 5, 10].map(m => m * p10).filter(k => k <= tgt).pop() || p10, len = km / kmPx;
+  const x0 = b.x + px * 1.4, y0 = b.y + b.h - px * 1.6, hh = px * .32; g.strokeStyle = fg;
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? halo : fg; g.fillRect(x0 + len / 4 * i, y0, len / 4, hh); } g.strokeRect(x0, y0, len, hh);
+  text(g, `${km.toLocaleString('hu-HU')} km${f.wrap ? ' (az egyenlítőn)' : ''}`, x0, y0 - px * .55, px * .7, 600, { align: 'left' });
+  g.restore();
+}
+function creature(g, x, y, s, kind, fg, halo) {
+  g.save(); g.translate(x, y); g.strokeStyle = fg; g.fillStyle = halo; g.lineWidth = Math.max(1.2, s * .07); g.lineCap = g.lineJoin = 'round';
+  if (kind === 1) {   // tengeri kígyó három púppal
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-s * .9 + i * s * .7, 0, s * .3, Math.PI, 0); g.fill(); g.stroke(); }
+    g.beginPath(); g.moveTo(s * .95, 0); g.quadraticCurveTo(s * 1.15, -s * .7, s * 1.45, -s * .55); g.quadraticCurveTo(s * 1.3, -s * .3, s * 1.2, 0); g.fill(); g.stroke();
+    g.beginPath(); g.arc(s * 1.32, -s * .5, s * .05, 0, 7); g.fillStyle = fg; g.fill();
+    for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(-s * 1.4 + i * s * .9, s * .12); g.quadraticCurveTo(-s * 1.2 + i * s * .9, s * .02, -s * 1.0 + i * s * .9, s * .12); g.stroke(); }
+  } else if (kind === 2) {   // bálnafarok
+    g.beginPath(); g.moveTo(0, s * .2); g.quadraticCurveTo(-s * .1, -s * .3, -s * .55, -s * .55); g.quadraticCurveTo(-s * .15, -s * .45, 0, -s * .2); g.quadraticCurveTo(s * .15, -s * .45, s * .55, -s * .55); g.quadraticCurveTo(s * .1, -s * .3, 0, s * .2); g.fill(); g.stroke();
+    for (let i = -1; i <= 1; i += 2) { g.beginPath(); g.moveTo(i * s * .25, s * .3); g.quadraticCurveTo(i * s * .6, s * .2, i * s * .9, s * .3); g.stroke(); }
+  } else {   // vitorlás
+    g.beginPath(); g.moveTo(-s * .7, 0); g.lineTo(s * .7, 0); g.quadraticCurveTo(s * .5, s * .35, 0, s * .35); g.quadraticCurveTo(-s * .5, s * .35, -s * .7, 0); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * .95); g.stroke();
+    g.beginPath(); g.moveTo(s * .04, -s * .9); g.quadraticCurveTo(s * .55, -s * .5, s * .04, -s * .12); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-s * .04, -s * .75); g.quadraticCurveTo(-s * .4, -s * .45, -s * .04, -s * .18); g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+let raf = 0, selRect = null; const view = () => ({ view: T.view, lon0: T.lon0, lat0: T.lat0, zoom: T.zoom });
+const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!world) return; paint(ctx, cv.width, cv.height, view()); if (selRect) { ctx.save(); ctx.strokeStyle = '#ecd08f'; ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.fillStyle = 'rgba(236,208,143,.12)'; ctx.fillRect(selRect.x, selRect.y, selRect.w, selRect.h); ctx.strokeRect(selRect.x, selRect.y, selRect.w, selRect.h); ctx.restore(); } }); };
+const cv = $('cv'), ctx = cv.getContext('2d');
+new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; closeCard(); draw(); } }).observe(cv);
+
+// ───── egér ─────
+const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+function lonlat(p) { if (T.view === 'globe') return unproject(p.x, p.y, globeBox(cv.width, cv.height, T.zoom), view()); return fromXY(frame(cv.width, cv.height), p.x, p.y); }
+function screenOf(lon, lat) { if (T.view === 'globe') return project(lon, lat, globeBox(cv.width, cv.height, T.zoom), view()); const p = toXY(frame(cv.width, cv.height), lon, lat); return p.ok ? p : null; }
+function near(p) { const px = Math.min(cv.width, cv.height) / 46; for (let i = T.labels.length - 1; i >= 0; i--) { const l = T.labels[i], q = screenOf(l.lon, l.lat); if (q && Math.abs(q.x - p.x) < px * .3 * l.s.length + px * .5 && Math.abs(q.y - p.y) < px * .7) return i; } return -1; }
+function nearCity(p) { const px = Math.min(cv.width, cv.height) / 46; let best = null, bd = px * .8; for (const h of hits) { const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < bd) { bd = d; best = h; } } return best; }
+function cellOf(gr, ll) {
+  if (gr.wrap) { const x = ((Math.floor((ll.lon + 180) / 360 * gr.W) % gr.W) + gr.W) % gr.W, y = clampN(Math.floor((90 - ll.lat) / 180 * gr.H), 0, gr.H - 1); return x + y * gr.W; }
+  let l = ll.lon; while (l < gr.lon0) l += 360; const x = clampN(Math.floor((l - gr.lon0) / gr.span * gr.W), 0, gr.W - 1), y = clampN(Math.floor((gr.box.lat1 - ll.lat) / gr.latSpan * gr.H), 0, gr.H - 1); return x + y * gr.W;
+}
+function describe(ll) {
+  if (!ll || !world) return '';
+  const gr = T.view === 'region' && R ? R : world, k = cellOf(gr, ll), v = gr.h[k];
+  let s = gr.ice[k] ? (v < 0 ? 'Jeges tenger' : 'Jégmező') : v < -.55 ? 'Mélytenger' : v < 0 ? 'Tenger' : BIOMES[gr.biome[k]];
+  if (v >= 0 && !gr.lake[k] && gr.river[k]) s += ' · folyó'; const km = (gr.kmap || P.kmap)[k]; if (v >= 0 && km >= 0 && P.kingdoms[km]) s += ' · ' + kname(P.kingdoms[km]);
+  return s;
+}
+cv.addEventListener('wheel', e => { if (T.view !== 'globe') return; e.preventDefault(); T.zoom = clampN(T.zoom * Math.exp(-e.deltaY * .0012), .5, 4); closeCard(); draw(); }, { passive: false });
 let drag = null, clickT = 0;
 cv.addEventListener('pointerdown', e => { drag = { p: pos(e), lon0: T.lon0, lat0: T.lat0, moved: false }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
   const p = pos(e);
-  if (drag) { const dx = p.x - drag.p.x, dy = p.y - drag.p.y; if (Math.hypot(dx, dy) > 5) drag.moved = true; if (!drag.moved) return; cv.classList.add('drag');
-    if (T.view === 'globe') { const r = globeBox(cv.width, cv.height, T.zoom).r; T.lon0 = drag.lon0 - dx / r * R2D; T.lat0 = Math.max(-85, Math.min(85, drag.lat0 + dy / r * R2D)); }
+  if (drag) {
+    const dx = p.x - drag.p.x, dy = p.y - drag.p.y; if (Math.hypot(dx, dy) > 5) drag.moved = true; if (!drag.moved) return;
+    if (selecting) { selRect = { x: Math.min(p.x, drag.p.x), y: Math.min(p.y, drag.p.y), w: Math.abs(dx), h: Math.abs(dy) }; draw(); return; }
+    if (T.view === 'region') return; cv.classList.add('drag'); closeCard();
+    if (T.view === 'globe') { const r = globeBox(cv.width, cv.height, T.zoom).r; T.lon0 = drag.lon0 - dx / r * R2D; T.lat0 = clampN(drag.lat0 + dy / r * R2D, -85, 85); }
     else T.lon0 = drag.lon0 - dx / mapBox(cv.width, cv.height).w * 360;
-    T.lon0 = ((T.lon0 + 540) % 360) - 180; draw(); return; }
-  const s = height(lonlat(p)); $('tip').hidden = !s; $('tip').textContent = s;
+    T.lon0 = ((T.lon0 + 540) % 360) - 180; draw(); return;
+  }
+  const c = selecting ? null : nearCity(p), s = c ? `${c.town ? c.c.name + ` (${c.c.kind})` : cname(c.c) + (c.c.cap ? ' (főváros)' : '')} · kattints rá` : describe(lonlat(p));
+  $('tip').hidden = !s; $('tip').textContent = s; cv.style.cursor = selecting ? 'crosshair' : c ? 'pointer' : '';
 });
 cv.addEventListener('pointerleave', () => { $('tip').hidden = true; });
-cv.addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); });
+cv.addEventListener('pointercancel', () => { drag = null; selRect = null; cv.classList.remove('drag'); draw(); });
 cv.addEventListener('pointerup', () => {
-  const d = drag; drag = null; cv.classList.remove('drag'); if (!d) return; if (d.moved) { save(); return; }
-  clearTimeout(clickT); const ll = lonlat(d.p); if (!ll) return; const i = near(d.p);
+  const d = drag; drag = null; cv.classList.remove('drag'); if (!d) return;
+  if (selecting) { const r = selRect; selRect = null; draw(); if (r && r.w > 24 && r.h > 18) pickRegion(r); return; }
+  if (d.moved) { save(); return; }
+  clearTimeout(clickT); const c = nearCity(d.p); if (c) { openCard(c); return; }
+  closeCard(); const ll = lonlat(d.p); if (!ll) return; const i = near(d.p);
   clickT = setTimeout(() => {   // a dupla kattintás ne nyisson kérdést
-    const s = prompt(i >= 0 ? 'A felirat átírása. Üresen hagyva törlöd:' : `Új felirat ide (${height(ll).toLowerCase()}), pl. egy ország, tenger vagy hegység neve:`, i >= 0 ? T.labels[i].s : ''); if (s === null) return;
+    const s = prompt(i >= 0 ? 'A felirat átírása. Üresen hagyva törlöd:' : `Új felirat ide (${describe(ll).toLowerCase()}), pl. egy tenger vagy hegység neve:`, i >= 0 ? T.labels[i].s : ''); if (s === null) return;
     if (i >= 0) { if (s.trim()) T.labels[i].s = s.trim().slice(0, 40); else T.labels.splice(i, 1); } else if (s.trim()) T.labels.push({ lon: +ll.lon.toFixed(2), lat: +ll.lat.toFixed(2), s: s.trim().slice(0, 40) });
     save(); draw();
   }, 320);
 });
-cv.addEventListener('dblclick', () => { clearTimeout(clickT); T.lon0 = 0; T.lat0 = 20; T.zoom = 1; save(); draw(); });
+cv.addEventListener('dblclick', () => { clearTimeout(clickT); if (T.view === 'region') return; T.lon0 = 0; T.lat0 = 20; T.zoom = 1; save(); closeCard(); draw(); });
+
+// ───── régió ─────
+function pickRegion(r) {
+  const f = frame(cv.width, cv.height), b = f.box, fx = x => clampN((x - b.x) / b.w, 0, 1), fy = y => clampN((y - b.y) / b.h, 0, 1);
+  let lon0 = f.lonL + fx(r.x) * f.span, lon1 = f.lonL + fx(r.x + r.w) * f.span, lat1 = f.latT - fy(r.y) * f.latSpan, lat0 = f.latT - fy(r.y + r.h) * f.latSpan;
+  lat1 = clampN(lat1, -83, 84); lat0 = clampN(lat0, -85, lat1 - 2); if (lon1 - lon0 < 3) lon1 = lon0 + 3; if (lat1 - lat0 < 2) lat1 = lat0 + 2;
+  const sh = Math.floor((lon0 + 180) / 360) * 360; lon0 -= sh; lon1 -= sh;   // a kezdő hosszúság a −180…180 tartományba
+  setSelecting(false); busy(() => { T.region = { lon0: +lon0.toFixed(3), lon1: +lon1.toFixed(3), lat0: +lat0.toFixed(3), lat1: +lat1.toFixed(3) }; T.view = 'region'; buildRegion(); save(); sync(); draw(); });
+}
+function busy(fn) { $('busy').hidden = false; setTimeout(() => { try { fn(); } finally { $('busy').hidden = true; } }, 30); }
+function setSelecting(on) { selecting = on; cv.classList.toggle('sel', on); $('vRegion').classList.toggle('on', on || T.view === 'region'); if (on) toast('Húzz egy téglalapot a térképen: abból lesz a régió. (Esc: mégse)'); }
+
+// ───── városkártya ─────
+let cardCity = null;
+function closeCard() { $('card').hidden = true; cardCity = null; }
+function kingdomOf(h) { if (!h.town) return h.c.kingdom >= 0 ? P.kingdoms[h.c.kingdom] : null; if (!R) return null; const g = R.kmap[cellOf(R, h.c)]; return g >= 0 ? P.kingdoms[g] : null; }
+const cityTitle = h => h.town ? h.c.name : cname(h.c);
+function openCard(h) {
+  const c = h.c, K = kingdomOf(h); cardCity = h;
+  const kind = h.town ? (c.kind === 'vár' ? 'Vár' : 'Falu') : c.cap ? 'Főváros' : c.rank === 2 ? 'Nagyváros' : 'Város', extra = [c.coast && 'kikötő', c.river && 'folyó mentén'].filter(Boolean).join(', ');
+  $('card').innerHTML = `<button class="btn x" type="button" data-c="x" aria-label="Bezárás">×</button><b>${esc(cityTitle(h))}</b><div class="sub">${kind}${K ? ' · ' + esc(kname(K)) : ' · független'}${extra ? ' · ' + extra : ''}</div><div class="acts">
+    <button class="btn primary" type="button" data-c="city">🏰 Megnyitás a Városgenerátorban</button>
+    <button class="btn" type="button" data-c="wiki">📖 Wikioldal</button>${K ? `<button class="btn" type="button" data-c="kwiki">👑 ${esc(kname(K))} a wikibe</button>` : ''}
+    <div class="g2"><button class="btn" type="button" data-c="ren">✏ Átnevezés</button>${K ? '<button class="btn" type="button" data-c="kren">✏ Ország neve</button>' : ''}</div></div>`;
+  const st = $('stage').getBoundingClientRect(), sx = h.x * st.width / cv.width, sy = h.y * st.height / cv.height, c2 = $('card');
+  c2.hidden = false; c2.style.left = clampN(sx + 14, 8, st.width - c2.offsetWidth - 8) + 'px'; c2.style.top = clampN(sy - 30, 8, st.height - c2.offsetHeight - 8) + 'px';
+}
+$('card').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b || !cardCity) return; const h = cardCity, c = h.c, a = b.dataset.c, K = kingdomOf(h);
+  if (a === 'x') closeCard();
+  else if (a === 'city') toCity(h);
+  else if (a === 'wiki') wiki([cityPage(h)], cityTitle(h));
+  else if (a === 'kwiki' && K) wiki([kingdomPage(K)], kname(K));
+  else if (a === 'ren') { const s = prompt('A település új neve:', cityTitle(h)); if (s && s.trim()) { if (h.town) c.name = s.trim().slice(0, 40); else T.cityNames[c.id] = s.trim().slice(0, 40); save(); draw(); setTimeout(() => { const n = hits.find(x => x.c.id === c.id); if (n) openCard(n); }, 60); } }
+  else if (a === 'kren' && K) { const s = prompt('Az ország új neve:', kname(K)); if (s && s.trim()) { T.kingNames[K.id] = s.trim().slice(0, 50); save(); draw(); setTimeout(() => { const n = hits.find(x => x.c.id === c.id); if (n) openCard(n); }, 60); } }
+};
+// a város átadása a Városgenerátornak: méret, fal, vár, víz a világ adataiból; a mag a világból és a város helyéből, így mindig ugyanaz
+function cityState(h) {
+  const c = h.c, r = h.town ? 0 : c.rank, sd = (Math.abs((Math.round(c.lon * 1000) * 7919) ^ (Math.round(c.lat * 1000) * 104729) ^ T.seed) % 2147483000) + 1, rr = V.rng(sd), span = [[6, 9], [9, 15], [15, 24], [24, 40]][r], K = kingdomOf(h);
+  return { size: span[0] + Math.floor(rr() * (span[1] - span[0])), seed: sd, name: cityTitle(h), walls: r >= 2 || c.kind === 'vár' ? 'i' : r === 0 ? 'n' : '', citadel: c.cap || c.kind === 'vár' ? 'i' : '', plaza: r >= 1 ? 'i' : '',
+    water: c.coast && c.river ? 'mindketto' : c.coast ? 'tenger' : c.river ? 'folyo' : 'nincs', look: 'pergamen', showName: true, showWards: false, showPlaces: true, labels: {}, places: {}, from: { world: T.name, kingdom: K ? kname(K) : '' } };
+}
+function toCity(h) {
+  const st = cityState(h);
+  if (EMBED) { window.parent.postMessage({ type: 'feli-open-tool', tool: 'city', forward: { type: 'feli-map-open', state: st } }, '*'); return; }
+  try { const k = 'feli.varosok', d = JSON.parse(localStorage.getItem(k) || '{}') || {}; d.cur = st; localStorage.setItem(k, JSON.stringify(d)); } catch (e) { /* — */ }
+  location.href = 'varosgenerator.html';
+}
+
+// ───── wiki ─────
+const snapshot = () => JSON.parse(JSON.stringify(T));
+const mapRef = focus => ({ tool: 'world', state: snapshot(), focus });
+function cityPage(h) {
+  const c = h.c, K = kingdomOf(h), kind = h.town ? (c.kind === 'vár' ? 'Vár' : 'Falu') : c.cap ? 'Főváros' : 'Város';
+  const where = [c.coast && 'a tengerparton fekszik, kikötővel', c.river && 'egy folyó partján épült'].filter(Boolean).join(', és ');
+  return { title: cityTitle(h), cat: 'place', tags: [kind.toLowerCase()], body: `**${kind}**${K ? ` – [[${kname(K)}]]` : ' – független'}\n\n${cityTitle(h)} ${where || 'a szárazföld belsejében fekszik'}.\n\nA [[${T.name}]] világtérképéről.`, map: mapRef({ lon: c.lon, lat: c.lat, city: c.id, region: h.town ? T.region : null }) };
+}
+function kingdomPage(K) {
+  const cities = P.cities.filter(c => c.kingdom === K.id), cap = cities.find(c => c.cap), rest = cities.filter(c => !c.cap);
+  return { title: kname(K), cat: 'place', tags: ['ország'], body: `**Ország** a(z) [[${T.name}]] világában.\n\n${cap ? `**Főváros:** [[${cname(cap)}]]\n\n` : ''}${rest.length ? `**Városok:** ${rest.map(c => `[[${cname(c)}]]`).join(', ')}` : ''}`, map: mapRef({ lon: K.lon, lat: K.lat }) };
+}
+function worldPage() {
+  return { title: T.name, cat: 'place', tags: ['világ'], body: `**Világ.**\n\n**Országok:** ${P.kingdoms.map(K => `[[${kname(K)}]]`).join(', ')}${T.labels.length ? `\n\n**Nevezetes helyek:** ${T.labels.map(l => `[[${l.s}]]`).join(', ')}` : ''}`, map: mapRef(null) };
+}
+async function wiki(pages, open) {
+  if (!EMBED) { toast('A programból megnyitva működik.'); return; }
+  const r = await ask('feli-wiki-ensure', { pages, open }); if (!r) toast('Nem sikerült elküldeni a wikinek.');
+}
+$('allWiki').onclick = () => {
+  const pages = [worldPage(), ...P.kingdoms.map(kingdomPage), ...P.cities.map(c => cityPage({ c, town: false })),
+    ...T.labels.map(l => ({ title: l.s, cat: 'place', tags: ['térkép'], body: `A [[${T.name}]] világtérképén.`, map: mapRef({ lon: l.lon, lat: l.lat }) }))];
+  if (T.view === 'region' && R) pages.push(...towns.map(t => cityPage({ c: t, town: true })));
+  wiki(pages, T.name);
+};
+function openFrom(state, focus) {
+  if (state && typeof state === 'object') { T = Object.assign(defaults(), JSON.parse(JSON.stringify(state))); if (!STYLES[T.look]) T.look = 'atlasz'; }
+  if (focus && focus.region) { T.region = focus.region; T.view = 'region'; }
+  else if (focus && focus.lon != null) { if (T.view === 'region') T.view = 'map'; T.lon0 = focus.lon; if (T.view === 'globe') T.lat0 = clampN(focus.lat, -60, 60); }
+  make(false);
+  if (focus && focus.city) setTimeout(() => { const h = hits.find(x => x.c.id === focus.city); if (h) openCard(h); }, 150);
+}
 
 // ───── vezérlők ─────
 $('look').innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
 $('look').onchange = () => { T.look = $('look').value; paintTex(); save(); draw(); };
-$('again').onclick = () => make(true);
+$('again').onclick = () => busy(() => make(true));
 let slT = 0; const lab = { water: v => v + '%', ice: v => v + '%', faults: v => v < 800 ? 'nagy kontinensek' : v < 2500 ? 'közepes' : v < 4500 ? 'tagolt' : 'szigetvilág' };
-for (const id of ['water', 'ice', 'faults']) $(id).oninput = () => { T[id] = +$(id).value; $(id + 'O').textContent = lab[id](T[id]); clearTimeout(slT); slT = setTimeout(() => make(false), 140); };
+for (const id of ['water', 'ice', 'faults']) $(id).oninput = () => { T[id] = +$(id).value; $(id + 'O').textContent = lab[id](T[id]); clearTimeout(slT); slT = setTimeout(() => busy(() => make(false)), 160); };
 $('name').oninput = () => { T.name = $('name').value; save(); draw(); };
 $('rename').onclick = () => { T.name = newName(); save(); sync(); draw(); };
-$('vMap').onclick = () => { T.view = 'map'; save(); sync(); draw(); }; $('vGlobe').onclick = () => { T.view = 'globe'; save(); sync(); draw(); };
-$('showName').onclick = () => { T.showName = !T.showName; save(); sync(); draw(); };
-$('showGrid').onclick = () => { T.showGrid = !T.showGrid; paintTex(); save(); sync(); draw(); };
+$('vMap').onclick = () => { setSelecting(false); T.view = 'map'; save(); sync(); closeCard(); draw(); };
+$('vGlobe').onclick = () => { setSelecting(false); T.view = 'globe'; save(); sync(); closeCard(); draw(); };
+$('vRegion').onclick = () => { if (selecting) { setSelecting(false); sync(); return; } closeCard(); if (T.view !== 'map') { T.view = 'map'; sync(); draw(); } setSelecting(true); };
+$('back2').onclick = () => { T.view = 'map'; R = null; save(); sync(); closeCard(); draw(); };
+for (const id of ['showName', 'showGrid', 'showRivers', 'showCities', 'showKingdoms', 'deco']) $(id).onclick = () => { T[id] = !T[id]; if (['showGrid', 'showRivers', 'showKingdoms'].includes(id)) paintTex(); save(); sync(); closeCard(); draw(); };
 function sync() {
   $('name').value = T.name; $('look').value = T.look; for (const id of ['water', 'ice', 'faults']) { $(id).value = T[id]; $(id + 'O').textContent = lab[id](T[id]); }
-  for (const [id, on] of [['vMap', T.view === 'map'], ['vGlobe', T.view === 'globe'], ['showName', T.showName], ['showGrid', T.showGrid]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+  for (const [id, on] of [['vMap', T.view === 'map' && !selecting], ['vGlobe', T.view === 'globe'], ['vRegion', T.view === 'region' || selecting], ['showName', T.showName], ['showGrid', T.showGrid], ['showRivers', T.showRivers], ['showCities', T.showCities], ['showKingdoms', T.showKingdoms], ['deco', T.deco]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+  $('back2').hidden = T.view !== 'region'; $('deco').disabled = T.view === 'globe';
   $('saved').replaceChildren(...D.saved.map((s, i) => {
     const r = document.createElement('div'); r.className = 'saved';
-    const o = document.createElement('button'); o.className = 'btn'; o.type = 'button'; o.textContent = s.name || 'Névtelen világ'; o.onclick = () => { T = Object.assign({}, T, JSON.parse(JSON.stringify(s))); make(false); };
+    const o = document.createElement('button'); o.className = 'btn'; o.type = 'button'; o.textContent = s.name || 'Névtelen világ'; o.onclick = () => busy(() => { T = Object.assign(defaults(), JSON.parse(JSON.stringify(s))); make(false); });
     const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = '×'; x.title = 'Törlés'; x.setAttribute('aria-label', `${s.name} törlése`); x.onclick = () => { if (confirm(`Törlöd: ${s.name}?`)) { D.saved.splice(i, 1); save(); sync(); } };
     r.append(o, x); return r;
   }));
 }
-$('keep').onclick = () => { const c = JSON.parse(JSON.stringify(T)), i = D.saved.findIndex(s => s.seed === c.seed); if (i < 0) D.saved.unshift(c); else D.saved[i] = c; save(); sync(); toast('⭐ Elmentve'); };
+$('keep').onclick = () => { const c = snapshot(), i = D.saved.findIndex(s => s.seed === c.seed); if (i < 0) D.saved.unshift(c); else D.saved[i] = c; save(); sync(); toast('⭐ Elmentve'); };
 
-// ───── kivitel: térkép 2048 × 1024, glóbusz 1600 × 1600 képpont, nagyobb felbontású számítással ─────
+// ───── kivitel: nagyobb felbontásban újraszámolva (térkép és régió 2048 széles, glóbusz 1600 × 1600) ─────
 function picture(type) {
-  const keep = { world, tex, texData, wide }, W = T.view === 'globe' ? 1600 : 2048, H = T.view === 'globe' ? 1600 : 1024;
-  world = generate({ W: 2048, seed: T.seed, faults: T.faults, water: T.water, ice: T.ice }); paintTex();
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const v = view();
-  if (T.view === 'map') { const sx = (((v.lon0 / 360) % 1) + 1) % 1 * world.W, cut = (sx + world.W / 2) % world.W; g.drawImage(wide, cut, 0, world.W, world.H, 0, 0, W, H); paintText(g, W, H, v); }
-  else paint(g, W, H, Object.assign(v, { zoom: 1 }), '#070a12');
-  world = keep.world; tex = keep.tex; texData = keep.texData; wide = keep.wide;
-  return c.toDataURL(type, .9);
+  const keep = { world, tex, wide, texData, R, Rtex, towns, rlines }, v = view();
+  try {
+    let W = 2048, H = 1100;
+    if (T.view === 'region') { buildRegion(2048); towns = keep.towns; H = Math.round(2048 / (R.W / R.H) * 1.12) + 40; }
+    else { world = V.generate({ W: 2048, seed: T.seed, faults: T.faults, water: T.water, ice: T.ice }); V.analyze(world); paintTex(); if (T.view === 'globe') W = H = 1600; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'), W, H, T.view === 'globe' ? Object.assign(v, { zoom: 1 }) : v, { bg: T.view === 'globe' ? '#070a12' : ink()[1] });
+    return c.toDataURL(type, .9);
+  } finally { world = keep.world; tex = keep.tex; wide = keep.wide; texData = keep.texData; R = keep.R; Rtex = keep.Rtex; towns = keep.towns; rlines = keep.rlines; }
 }
-function paintText(g, W, H, v) {   // a teljes képes térképre: feliratok és világnév
-  const [fg, halo] = ink(), px = Math.min(W, H) / 40, text = (s, x, y, p, wgt) => { g.font = `${wgt} ${p}px "Palatino Linotype",Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = halo; g.lineWidth = p / 3.5; g.strokeText(s, x, y); g.fillStyle = fg; g.fillText(s, x, y); };
-  for (const l of T.labels) { const x = ((((l.lon - v.lon0) / 360 + .5) % 1) + 1) % 1; text(l.s, x * W, (90 - l.lat) / 180 * H, px * .7, 700); }
-  if (T.showName && T.name) text(T.name, W / 2, H * .07, H / 14, 400);
-}
+async function withPicture(type) { $('busy').hidden = false; await new Promise(r => setTimeout(r, 30)); try { return picture(type); } finally { $('busy').hidden = true; } }
 const told = (r, ok) => toast(!EMBED ? 'A programból megnyitva működik.' : r && r.ok ? ok(r) : r && r.error === 'no-campaign' ? 'Előbb nyiss meg egy kampányt a VTT-ben.' : 'Nem sikerült elküldeni a VTT-nek.');
-$('png').onclick = () => { const a = document.createElement('a'); a.href = picture('image/png'); a.download = (T.name || 'vilag').replace(/[^\p{L}\p{N} _-]+/gu, '') + '.png'; a.click(); toast('⬇ Letöltve'); };
-$('toScene').onclick = async () => { if (EMBED && !confirm('A megnyitott kampány aktív jelenetének hátterét erre a világtérképre cseréled. Mehet?')) return; told(await ask('feli-scene-map', { src: EMBED ? picture('image/jpeg') : '' }), r => `🗺 Háttér lett a(z) „${r.campaign.name}” kampányban`); };
-$('toHandout').onclick = async () => told(await ask('feli-wiki-to-handout', { handout: { title: T.name || 'Világtérkép', text: '', imageSrc: EMBED ? picture('image/jpeg') : '' } }), r => `📜 Handout lett a(z) „${r.campaign.name}” kampányban`);
-$('toWiki').onclick = async () => { if (!EMBED) { told(); return; } const t = prompt('Melyik wikioldal borítóképe legyen? (ha nincs ilyen, létrejön)', T.name); if (t && t.trim()) await ask('feli-wiki-cover', { title: t.trim(), cat: 'place', src: picture('image/jpeg') }); };
+const title = () => T.view === 'region' ? `${T.name} – ${regionName()}` : T.name || 'Világtérkép';
+$('png').onclick = async () => { const a = document.createElement('a'); a.href = await withPicture('image/png'); a.download = (title().replace(/[^\p{L}\p{N} _-]+/gu, ' ').trim() || 'vilag') + '.png'; a.click(); toast('⬇ Letöltve'); };
+$('toScene').onclick = async () => { if (!EMBED) { told(); return; } if (!confirm('A megnyitott kampány aktív jelenetének hátterét erre a térképre cseréled. Mehet?')) return; told(await ask('feli-scene-map', { src: await withPicture('image/jpeg') }), r => `🗺 Háttér lett a(z) „${r.campaign.name}” kampányban`); };
+$('toHandout').onclick = async () => { if (!EMBED) { told(); return; } told(await ask('feli-wiki-to-handout', { handout: { title: title(), text: '', imageSrc: await withPicture('image/jpeg') } }), r => `📜 Handout lett a(z) „${r.campaign.name}” kampányban`); };
+$('toWiki').onclick = async () => {
+  if (!EMBED) { told(); return; } const t = prompt('Melyik wikioldal borítóképe legyen? (ha nincs ilyen, létrejön)', title()); if (!(t && t.trim())) return;
+  const src = await withPicture('image/jpeg'), page = t.trim() === T.name ? worldPage() : { title: t.trim(), cat: 'place', body: `A [[${T.name}]] világtérképéről.`, map: mapRef(T.view === 'region' ? { region: T.region } : null) };
+  await ask('feli-wiki-ensure', { pages: [page], open: '' }); await ask('feli-wiki-cover', { title: t.trim(), cat: 'place', src });
+};
 $('back').onclick = leave;
 addEventListener('keydown', e => {
   if (/INPUT|SELECT/.test(e.target.tagName)) { if (e.key === 'Escape') e.target.blur(); return; }
-  if (e.key === 'Escape') leave(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); make(true); }
+  if (e.key === 'Escape') { if (!$('card').hidden) closeCard(); else if (selecting) { setSelecting(false); sync(); } else if (T.view === 'region') $('back2').click(); else leave(); }
+  else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); busy(() => make(true)); }
 });
 make(false);
 </script>
